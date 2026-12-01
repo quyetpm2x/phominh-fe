@@ -69,7 +69,7 @@ export default async function SharedPostPage({ params }: PageProps) {
           Chưa có app? Tìm hiểu {BRAND}
         </Link>
       </div>
-      <p className="mt-3 text-[13px] leading-[1.6] text-gray-600">
+      <p className="mt-3 text-[13px] leading-[1.6] text-gray-800">
         Xem đầy đủ bình luận và trò chuyện với hàng xóm ngay trong app.
       </p>
     </main>

@@ -1,7 +1,10 @@
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { useAdminErrorText, useAdminResource } from '@/hooks/useAdminResource';
+import { adminFetch } from '@/lib/adminApi';
+import { cacheGet, cacheSet } from '@/lib/resource-cache';
+import type { TotalKind } from '@/lib/total-count';
+import { userListPath, type UserListFilter } from '@/lib/user-list-query';
 
 export interface AdminUserListItem {
   id: string;
@@ -18,12 +21,21 @@ export interface AdminUserListItem {
 interface AdminUserListResult {
   items: AdminUserListItem[];
   total: number;
+  /** exact / estimate (không lọc, bảng lớn) / atLeast (có lọc, khớp quá 10.000). */
+  totalKind?: TotalKind;
   page: number;
   pageSize: number;
 }
 
 export interface AdminUserDetail extends AdminUserListItem {
   realName: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  isCollaborator: boolean;
+  earnViaPostsEnabled: boolean;
+  affiliateEnabled: boolean;
+  deletionRequestedAt: string | null;
+  restrictedUntil: string | null;
   statusReason: string | null;
   postCount: number;
   commentCount: number;
@@ -31,93 +43,53 @@ export interface AdminUserDetail extends AdminUserListItem {
   reportsSentCount: number;
 }
 
-// Danh sách người dùng, tìm theo SĐT/tên thật/biệt danh + phân trang offset (tai-lieu-chuc-nang.md #91) —
-// đủ dùng ở quy mô vài trăm user, chưa cần cursor-based cho quy mô lớn hơn nhiều.
-export function useAdminUsersList() {
-  const router = useRouter();
+// Danh sách người dùng (C1): tìm + lọc + sắp xếp ở server, phân trang offset (tai-lieu-chuc-nang.md #91). Trang do
+// trang gọi quản lý (nằm trên URL). Gõ nhanh / đổi lọc liên tục bắn nhiều request: chỉ nhận kết quả của request mới nhất.
+export function useAdminUsersList(filter: UserListFilter, page: number) {
+  const errorText = useAdminErrorText();
   const [result, setResult] = React.useState<AdminUserListResult | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
-  const queryRef = React.useRef('');
+  const latest = React.useRef(0);
+  const path = userListPath(filter, page);
 
-  const fetchPage = React.useCallback(
-    async (query: string, page: number) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const params = new URLSearchParams({ page: String(page) });
-        if (query.trim()) params.set('query', query.trim());
-        const data = await adminFetch<AdminUserListResult>(`/api/admin/users?${params}`);
-        setResult(data);
-      } catch (err) {
-        if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-          router.push('/login');
-          return;
-        }
-        setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [router],
-  );
-
-  const search = React.useCallback(
-    (query: string) => {
-      queryRef.current = query;
-      return fetchPage(query, 1);
-    },
-    [fetchPage],
-  );
-
-  const goToPage = React.useCallback(
-    (page: number) => fetchPage(queryRef.current, page),
-    [fetchPage],
-  );
+  const load = React.useCallback(async () => {
+    const request = ++latest.current;
+    // Đã xem trang này (cùng bộ lọc) thì hiện ngay bản cũ, tải lại ngầm.
+    const cached = cacheGet<AdminUserListResult>(path);
+    if (cached) setResult(cached);
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await adminFetch<AdminUserListResult>(path);
+      cacheSet(path, data);
+      if (request === latest.current) setResult(data);
+    } catch (err) {
+      if (request === latest.current) setError(errorText(err));
+    } finally {
+      if (request === latest.current) setLoading(false);
+    }
+  }, [path, errorText]);
 
   React.useEffect(() => {
-    void fetchPage('', 1);
-  }, [fetchPage]);
+    void load();
+  }, [load]);
 
   return {
     users: result?.items ?? null,
     total: result?.total ?? 0,
-    page: result?.page ?? 1,
+    totalKind: result?.totalKind ?? null,
     pageSize: result?.pageSize ?? 30,
     error,
     loading,
-    search,
-    goToPage,
+    reload: load,
   };
 }
 
-// Chi tiết đầy đủ — bắt buộc ghi lý do trước khi xem (tai-lieu-chuc-nang.md #92).
+// Mở hồ sơ trực tiếp; backend vẫn kiểm tra quyền và ghi audit cho mỗi lần đọc.
 export function useAdminUserDetail(userId: string | null) {
-  const router = useRouter();
-  const [detail, setDetail] = React.useState<AdminUserDetail | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [revealing, setRevealing] = React.useState(false);
-
-  async function reveal(reason: string): Promise<void> {
-    if (!userId) return;
-    setRevealing(true);
-    setError(null);
-    try {
-      const data = await adminFetch<AdminUserDetail>(`/api/admin/users/${userId}/reveal`, {
-        method: 'POST',
-        body: JSON.stringify({ reason }),
-      });
-      setDetail(data);
-    } catch (err) {
-      if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-        router.push('/login');
-        return;
-      }
-      setError(err instanceof AdminApiError ? err.message : 'Không xem được');
-    } finally {
-      setRevealing(false);
-    }
-  }
-
-  return { detail, error, revealing, reveal };
+  const { data, ...state } = useAdminResource<AdminUserDetail>(
+    userId ? `/api/admin/users/${userId}` : null,
+  );
+  return { detail: data, ...state };
 }

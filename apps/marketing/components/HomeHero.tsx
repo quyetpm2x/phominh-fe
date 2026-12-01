@@ -7,7 +7,7 @@ export function HomeHero() {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(250,251,252,.62),rgba(250,251,252,.86))] backdrop-blur-[2.5px]" />
       <div className="animate-pmfloat absolute -left-[140px] -top-[120px] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(45,108,223,.18),rgba(45,108,223,0)_70%)]" />
       <div className="animate-pmfloat absolute -bottom-[160px] -right-[120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(45,108,223,.22),rgba(45,108,223,0)_70%)] [animation-direction:reverse] [animation-duration:14s]" />
-      <div className="animate-pmring border-success/50 absolute left-[2%] top-[3%] h-[60px] w-[60px] rounded-full border-2" />
+      <div className="animate-pmring border-success absolute left-[2%] top-[3%] h-[60px] w-[60px] rounded-full border-2" />
       <div className="bg-success absolute left-[2%] top-[3%] h-3.5 w-3.5 rounded-full border-[3px] border-white shadow-[0_2px_8px_rgba(0,0,0,.18)]" />
       <div className="bg-accent-dark absolute bottom-[7%] left-[6%] h-3 w-3 rounded-full border-[3px] border-white shadow-[0_2px_8px_rgba(0,0,0,.18)]" />
       <div className="bg-accent absolute right-[4%] top-[12%] h-3 w-3 rounded-full border-[3px] border-white shadow-[0_2px_8px_rgba(0,0,0,.18)]" />
@@ -33,10 +33,13 @@ export function HomeHero() {
           <div className="animate-pmup mt-[30px] flex flex-wrap gap-3 [animation-delay:0.24s]">
             <a
               href="#tai-app"
-              className="from-primary relative overflow-hidden rounded-2xl bg-gradient-to-br to-[#1A4794] px-[26px] py-4 text-base font-bold text-white no-underline shadow-[0_10px_24px_rgba(255,201,60,.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(255,201,60,.36)]"
+              className="from-primary relative overflow-hidden rounded-2xl bg-gradient-to-br to-[#1A4794] px-[26px] py-4 text-base font-bold text-white no-underline shadow-[0_10px_24px_rgba(255,201,60,.28)] transition-[transform,box-shadow] hover:shadow-[0_14px_30px_rgba(255,201,60,.36)] motion-safe:hover:-translate-y-0.5"
             >
               Tải app — dành cho cư dân
-              <span className="animate-pmsweep absolute inset-y-0 left-0 w-10 bg-[linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0))]" />
+              <span
+                aria-hidden="true"
+                className="animate-pmsweep absolute inset-y-0 left-0 w-10 bg-[linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0))]"
+              />
             </a>
           </div>
           <div className="animate-pmup mt-7 flex flex-wrap gap-2.5 [animation-delay:0.32s]">
@@ -83,7 +86,8 @@ export function HomeHero() {
 
 function HeroPhoneMockup() {
   return (
-    <div className="gap-4.5 relative flex flex-col items-center">
+    // Ảnh minh hoạ giao diện app (dữ liệu mẫu) — ẩn khỏi trình đọc màn hình để không bị đọc như tin thật.
+    <div aria-hidden="true" className="gap-4.5 relative flex flex-col items-center">
       <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(45,108,223,.16),rgba(45,108,223,0)_70%)]" />
       <div className="animate-pmup absolute left-1/2 top-[118px] z-[2] ml-[-268px] flex -rotate-[5deg] items-center gap-2 rounded-full border border-[#C9E2CE] bg-white px-3.5 py-2.5 shadow-[0_10px_26px_rgba(32,36,43,.14)] [animation-delay:0.5s]">
         <span className="animate-pmpulse bg-success h-2 w-2 flex-none rounded-full" />

@@ -1,8 +1,9 @@
-// Universal Links (iOS) / App Links (Android): 2 file xác minh để link https://phominh.vn/p/:id và /u/:id tự mở app.
+// Universal Links (iOS) / App Links (Android): 2 file xác minh để link https://phominh.vn/p/:id, /u/:id và link mời /r/:mã
+// tự mở app.
 // Bundle id / package khớp web-app/app/app.json. Team ID, vân tay chứng chỉ đọc từ env; thiếu hoặc sai định dạng thì
 // trả null (route trả 404), không bịa giá trị. Không import gì để test chạy thẳng bằng node --test.
 export const APP_ID = 'vn.phominh.app';
-const SHARED_PATHS = ['/p/*', '/u/*'];
+const SHARED_PATHS = ['/p/*', '/u/*', '/r/*'];
 
 const APPLE_TEAM_ID = /^[A-Z0-9]{10}$/;
 const SHA256_FINGERPRINT = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;

@@ -1,169 +1,117 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
+import { cn } from '@pho-minh/ui';
+import * as React from 'react';
 
-import { Pill } from '@/components/pill';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton } from '@/components/admin-loading';
+import { PaginationControls } from '@/components/pagination-controls';
+import { USER_ROW_GRID, UserListRow } from '@/components/users/user-list-row';
+import { UserListToolbar } from '@/components/users/user-list-toolbar';
+import { useAdminUserModal } from '@/hooks/useAdminUserModal';
 import { useAdminUsersList, type AdminUserListItem } from '@/hooks/useAdminUsers';
-import type { Tone } from '@/lib/types';
+import { useClampPage, useUrlPage } from '@/hooks/useUrlPage';
+import { useOnUserChanged } from '@/hooks/useUserAction';
+import { SEARCH_TOO_SHORT_TEXT, searchTooShort } from '@/lib/search-hint';
+import { countLabel } from '@/lib/total-count';
+import { DEFAULT_USER_FILTER, isFiltering, type UserListFilter } from '@/lib/user-list-query';
 
-const STATUS_LABEL: Record<AdminUserListItem['accountStatus'], string> = {
-  active: 'Hoạt động',
-  restricted: 'Hạn chế',
-  banned: 'Đã khoá',
-};
-
-const STATUS_TONE: Record<AdminUserListItem['accountStatus'], Tone> = {
-  active: 'ok',
-  restricted: 'warn',
-  banned: 'bad',
-};
-
-function initials(name: string): string {
-  return name.slice(0, 2).toUpperCase();
+/** Chữ tìm kiếm đợi ngừng gõ 300ms mới gọi server; lọc / sắp xếp áp ngay. */
+function useDebouncedFilter(filter: UserListFilter): UserListFilter {
+  const [query, setQuery] = React.useState(filter.query);
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(filter.query), 300);
+    return () => window.clearTimeout(timer);
+  }, [filter.query]);
+  return React.useMemo(() => ({ ...filter, query }), [filter, query]);
 }
 
-// Danh sách người dùng, tìm theo SĐT/tên thật/biệt danh (tai-lieu-chuc-nang.md #91) — dữ liệu THẬT từ bảng
-// users, thay hẳn mock USERS[] cũ. Chi tiết từng dòng dẫn sang C2 (mục 92).
+// Danh sách người dùng (tai-lieu-chuc-nang.md #91): tìm, lọc theo trạng thái / thời gian tham gia / cộng tác viên, sắp
+// xếp — đều ở server. Bấm 1 dòng mở modal hồ sơ; nút ⋯ cuối dòng để hạn chế / khoá.
 export default function UsersC1Page() {
-  const { users, total, page, pageSize, error, loading, search, goToPage } = useAdminUsersList();
-  const [query, setQuery] = useState('');
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const [filter, setFilter] = React.useState<UserListFilter>(DEFAULT_USER_FILTER);
+  const [page, setPage] = useUrlPage();
+  const list = useAdminUsersList(useDebouncedFilter(filter), page);
+  const openUser = useAdminUserModal();
+  const totalPages = Math.max(1, Math.ceil(list.total / list.pageSize));
+  useOnUserChanged(null, () => void list.reload());
+  useClampPage(page, totalPages, list.users !== null && !list.loading, setPage);
+  // Đổi bộ lọc / sắp xếp → về trang 1.
+  const changeFilter = (next: (old: UserListFilter) => UserListFilter) => {
+    setFilter(next);
+    if (page !== 1) setPage(1);
+  };
 
   return (
-    <>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void search(query);
-        }}
-        className="mb-4 flex gap-2"
-      >
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo SĐT, tên thật hoặc biệt danh"
-          className="border-border flex-1 rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-md bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
-        >
-          {loading ? 'Đang tìm…' : 'Tìm'}
-        </button>
-      </form>
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
+    <div className="flex flex-col gap-4">
+      <UserListToolbar
+        filter={filter}
+        onChange={(patch) => changeFilter((old) => ({ ...old, ...patch }))}
+        onReset={() => changeFilter((old) => ({ ...DEFAULT_USER_FILTER, sort: old.sort }))}
+        loading={list.loading}
+        totalText={list.users === null ? null : countLabel(list.total, list.totalKind)}
+        failed={list.error !== null}
+      />
+      <AdminError message={list.error} />
+      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+        <div className="min-w-[62rem]">
+          <div
+            className={cn(
+              USER_ROW_GRID,
+              'bg-stone-25 whitespace-nowrap border-b border-stone-200 px-5 py-2.5 text-xs font-medium text-stone-600',
+            )}
+          >
+            <span>Người dùng</span>
+            <span>Số điện thoại</span>
+            <span className="text-right">Bài đăng</span>
+            <span className="text-right">Người tin tưởng</span>
+            <span>Tham gia</span>
+            <span>Trạng thái</span>
+            <span />
+          </div>
+          {!list.error || list.users !== null ? (
+            <UsersListBody users={list.users} filter={filter} onSelect={openUser} />
+          ) : null}
         </div>
-      ) : null}
-
-      <div className="border-border bg-background overflow-hidden rounded-lg border">
-        <div className="grid grid-cols-12 gap-2 border-b border-stone-100 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          <div className="col-span-3">Tên</div>
-          <div className="col-span-2">Biệt danh</div>
-          <div className="col-span-2">SĐT</div>
-          <div className="col-span-1">Bài đăng</div>
-          <div className="col-span-1">Người tin</div>
-          <div className="col-span-2">Tham gia</div>
-          <div className="col-span-1">Trạng thái</div>
-        </div>
-        <UsersListBody users={users} />
       </div>
-
-      {total > 0 && (
+      {list.total > list.pageSize ? (
         <PaginationControls
           page={page}
           totalPages={totalPages}
-          total={total}
-          loading={loading}
-          onChange={(p) => void goToPage(p)}
+          total={list.total}
+          totalText={countLabel(list.total, list.totalKind)}
+          unit="người dùng"
+          loading={list.loading}
+          onChange={setPage}
         />
-      )}
-    </>
+      ) : null}
+    </div>
   );
 }
 
-function UsersListBody({ users }: { users: AdminUserListItem[] | null }) {
-  if (users === null) return <div className="px-5 py-4 text-sm text-stone-600">Đang tải…</div>;
-  if (users.length === 0) {
+function emptyText(filter: UserListFilter): string {
+  const query = filter.query.trim();
+  if (searchTooShort(query)) return SEARCH_TOO_SHORT_TEXT;
+  if (query) return `Không có ai khớp “${query}”. Thử số điện thoại đầy đủ hoặc một phần tên.`;
+  return isFiltering(filter) ? 'Không có ai khớp bộ lọc.' : 'Chưa có người dùng nào.';
+}
+
+function UsersListBody(props: {
+  users: AdminUserListItem[] | null;
+  filter: UserListFilter;
+  onSelect: (id: string) => void;
+}) {
+  if (props.users === null) return <AdminSkeleton />;
+  if (props.users.length === 0) {
     return (
-      <div className="px-5 py-8 text-center text-sm text-stone-600">
-        Không tìm thấy người dùng nào.
-      </div>
+      <p className="px-5 py-10 text-center text-sm text-stone-600">{emptyText(props.filter)}</p>
     );
   }
   return (
-    <>
-      {users.map((u) => (
-        <Link
-          key={u.id}
-          href={`/users/c2?id=${u.id}`}
-          className="border-stone-75 grid grid-cols-12 items-center gap-2 border-b px-5 py-3 text-sm last:border-0"
-        >
-          <div className="col-span-3 flex items-center gap-2.5">
-            <span className="bg-muted flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-semibold">
-              {initials(u.name)}
-            </span>
-            <span className="min-w-0">
-              <span className="block font-medium">{u.name}</span>
-              <span className="block text-xs text-stone-600">{u.trustBadgeLabel}</span>
-            </span>
-          </div>
-          <div className="col-span-2 truncate text-stone-700">{u.nickname ?? '—'}</div>
-          <div className="col-span-2 font-mono text-xs text-stone-700">{u.phoneNumber}</div>
-          <div className="col-span-1 text-stone-700">{u.postCount}</div>
-          <div className="col-span-1 font-semibold">{u.trusters}</div>
-          <div className="col-span-2 text-stone-700">
-            {new Date(u.createdAt).toLocaleDateString('vi-VN')}
-          </div>
-          <div className="col-span-1">
-            <Pill tone={STATUS_TONE[u.accountStatus]}>{STATUS_LABEL[u.accountStatus]}</Pill>
-          </div>
-        </Link>
+    <ul className="divide-y divide-stone-100">
+      {props.users.map((user) => (
+        <UserListRow key={user.id} user={user} onSelect={() => props.onSelect(user.id)} />
       ))}
-    </>
-  );
-}
-
-function PaginationControls({
-  page,
-  totalPages,
-  total,
-  loading,
-  onChange,
-}: {
-  page: number;
-  totalPages: number;
-  total: number;
-  loading: boolean;
-  onChange: (page: number) => void;
-}) {
-  return (
-    <div className="mt-3.5 flex items-center justify-between text-sm text-stone-600">
-      <span>
-        Trang {page}/{totalPages} — {total.toLocaleString('vi-VN')} người dùng
-      </span>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={loading || page <= 1}
-          onClick={() => onChange(page - 1)}
-          className="border-border rounded-md border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
-        >
-          Trước
-        </button>
-        <button
-          type="button"
-          disabled={loading || page >= totalPages}
-          onClick={() => onChange(page + 1)}
-          className="border-border rounded-md border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
-        >
-          Sau
-        </button>
-      </div>
-    </div>
+    </ul>
   );
 }

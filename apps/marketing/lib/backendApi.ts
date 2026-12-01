@@ -8,13 +8,15 @@ interface ErrorBody {
 
 export type PostPublicLeadResult = { ok: true } | { ok: false; error: string };
 
-// path KHÔNG có tiền tố /api/public/ (VD 'pilot-signups', 'contact').
+// path KHÔNG có tiền tố /api/public/ (VD 'contact-messages').
 export async function postPublicLead(path: string, body: unknown): Promise<PostPublicLeadResult> {
   try {
     const res = await fetch(`${BACKEND_API_URL}/api/public/${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      // Không để form treo mãi khi backend không phản hồi.
+      signal: AbortSignal.timeout(10_000),
     });
     if (res.ok) return { ok: true };
 
@@ -22,9 +24,9 @@ export async function postPublicLead(path: string, body: unknown): Promise<PostP
     const message = data?.message;
     const error = Array.isArray(message)
       ? message.join(', ')
-      : (message ?? 'Có lỗi xảy ra, thử lại sau.');
+      : (message ?? 'Chưa gửi được. Thử lại sau ít phút.');
     return { ok: false, error };
   } catch {
-    return { ok: false, error: 'Không kết nối được máy chủ, thử lại sau.' };
+    return { ok: false, error: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' };
   }
 }

@@ -28,7 +28,7 @@ const TOC = [
 export default function LegalPage() {
   return (
     <main className="mx-auto grid max-w-[1120px] grid-cols-1 items-start gap-14 px-6 pb-[90px] pt-14 lg:grid-cols-[250px_1fr]">
-      <aside className="top-[92px] flex flex-col gap-1.5 lg:sticky">
+      <nav aria-label="Mục lục" className="top-[92px] flex flex-col gap-1.5 lg:sticky">
         <div className="mb-1.5 font-mono text-[11px] tracking-[0.06em] text-gray-800">MỤC LỤC</div>
         {TOC.map((item) => (
           <a
@@ -44,13 +44,10 @@ export default function LegalPage() {
           </a>
         ))}
         <PrintButton className="mt-4.5 border-gray-450 text-foreground h-[46px] rounded-xl border-[1.5px] bg-white text-[14.5px] font-semibold" />
-      </aside>
+      </nav>
 
       <article className="max-w-[680px]">
-        <h1
-          id="dk"
-          className="scroll-mt-25 text-[38px] font-bold leading-[1.12] tracking-[-0.02em]"
-        >
+        <h1 id="dk" className="text-[38px] font-bold leading-[1.12] tracking-[-0.02em]">
           Điều khoản sử dụng
         </h1>
         <div className="mt-2.5 font-mono text-[13px] text-gray-800">
@@ -103,10 +100,7 @@ export default function LegalPage() {
         </LegalP>
 
         <div className="border-border mt-14 border-t pt-11">
-          <h1
-            id="qrt"
-            className="scroll-mt-25 text-[38px] font-bold leading-[1.12] tracking-[-0.02em]"
-          >
+          <h1 id="qrt" className="text-[38px] font-bold leading-[1.12] tracking-[-0.02em]">
             Chính sách quyền riêng tư
           </h1>
           <div className="mt-2.5 font-mono text-[13px] text-gray-800">
@@ -118,14 +112,14 @@ export default function LegalPage() {
         <LegalP>
           Số điện thoại (để xác thực tài khoản), họ tên, ngày sinh, tên hiển thị, ảnh đại diện,
           email và giới tính nếu anh chị cung cấp, ảnh và nội dung bài đăng, tin nhắn gửi trong app,
-          vị trí Nhà và Chỗ làm anh chị tự đặt, vị trí tại thời điểm đăng bài, tài khoản ngân hàng
-          nhận thưởng (số tài khoản được mã hoá), và dữ liệu sử dụng cơ bản như lần mở app gần nhất.
-          Chúng tôi không thu thập danh bạ, lịch sử trình duyệt hay tin nhắn SMS trong máy anh chị.
+          vị trí Nhà anh chị tự đặt, vị trí tại thời điểm đăng bài, tài khoản ngân hàng nhận thưởng
+          (số tài khoản được mã hoá), và dữ liệu sử dụng cơ bản như lần mở app gần nhất. Chúng tôi
+          không thu thập danh bạ, lịch sử trình duyệt hay tin nhắn SMS trong máy anh chị.
         </LegalP>
 
         <div
           id="qrt2"
-          className="mt-8.5 scroll-mt-25 border-accent-soft-border-strong p-6.5 rounded-[18px] border bg-[linear-gradient(160deg,#FFF4D3,#FFEDBE)]"
+          className="mt-8.5 border-accent-soft-border-strong p-6.5 rounded-[18px] border bg-[linear-gradient(160deg,#FFF4D3,#FFEDBE)]"
         >
           <h2 className="text-foreground text-[23px] font-bold">2. Dữ liệu vị trí GPS</h2>
           <p className="mt-3 text-[17px] leading-[1.75] text-[#4A1F0F] [text-wrap:pretty]">
@@ -139,7 +133,7 @@ export default function LegalPage() {
             </GpsPoint>
             <GpsPoint>
               Chúng tôi không lưu lịch sử di chuyển. Vị trí dùng để tính bán kính feed rồi bỏ, chỉ
-              giữ lại vị trí gắn với bài anh chị đã đăng và vị trí Nhà, Chỗ làm anh chị tự đặt.
+              giữ lại vị trí gắn với bài anh chị đã đăng và vị trí Nhà anh chị tự đặt.
             </GpsPoint>
             <GpsPoint>
               Hàng xóm thấy khoảng cách đã làm tròn và ghim bản đồ đã làm tròn, không thấy toạ độ
@@ -147,8 +141,7 @@ export default function LegalPage() {
               trí đó.
             </GpsPoint>
             <GpsPoint>
-              Từ chối quyền vị trí vẫn dùng được app: anh chị tự đặt vị trí Nhà hoặc Chỗ làm bằng
-              tay.
+              Từ chối quyền vị trí vẫn dùng được app: anh chị tự đặt vị trí Nhà bằng tay.
             </GpsPoint>
           </div>
         </div>
@@ -221,7 +214,7 @@ function LegalHeading({
   children: React.ReactNode;
 }) {
   return (
-    <h2 id={id} className={`scroll-mt-25 text-[23px] font-bold ${className ?? 'mt-8.5'}`}>
+    <h2 id={id} className={`text-[23px] font-bold ${className ?? 'mt-8.5'}`}>
       {children}
     </h2>
   );

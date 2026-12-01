@@ -1,112 +1,97 @@
 'use client';
 
-import * as React from 'react';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton } from '@/components/admin-loading';
+import { FilterChips } from '@/components/filter-chips';
+import { LegalDraftFooter } from '@/components/legal/legal-draft-footer';
+import { LegalVersionDetail } from '@/components/legal/legal-version-detail';
+import { LegalVersionList } from '@/components/legal/legal-version-list';
+import type { LegalDocType } from '@/hooks/useLegalDocuments';
+import { DOC_TYPE_LABEL, useLegalWorkspace } from '@/hooks/useLegalWorkspace';
+import { compareTarget, draftBase } from '@/lib/legal-doc-format';
 
-import { LegalDocumentForm } from '@/components/legal-document-form';
-import { Pill } from '@/components/pill';
-import {
-  useLegalDocuments,
-  type LegalDocType,
-  type LegalDocumentItem,
-} from '@/hooks/useLegalDocuments';
+const DOC_TYPE_TABS = (Object.keys(DOC_TYPE_LABEL) as LegalDocType[]).map((value) => ({
+  value,
+  label: DOC_TYPE_LABEL[value],
+}));
 
-const DOC_TYPE_LABEL: Record<LegalDocType, string> = {
-  terms: 'Điều khoản sử dụng',
-  privacy: 'Chính sách quyền riêng tư',
-};
+type Workspace = ReturnType<typeof useLegalWorkspace>;
 
-// Quản lý điều khoản/chính sách (tai-lieu-chuc-nang.md #103) — trước đây backend chỉ có hằng số
-// CURRENT_TERMS_VERSION cố định, không sửa được qua API. Publish 1 bản mới ở đây ảnh hưởng THẬT tới
-// luồng bắt buộc đồng ý điều khoản lúc onboarding mobile (mục 67), xem AccountLifecycleService.
+// Điều khoản & chính sách (tai-lieu-chuc-nang.md #103): cột trái là dòng thời gian các phiên bản, cột phải xem / sửa bản
+// đang chọn. Nháp sửa thoải mái, phát hành ngay hoặc hẹn giờ; bản đã phát hành bị khoá. Phát hành ở đây ảnh hưởng THẬT
+// tới luồng bắt buộc đồng ý điều khoản lúc onboarding mobile (mục 67), xem AccountLifecycleService.
 export default function LegalF1Page() {
-  const [docType, setDocType] = React.useState<LegalDocType>('terms');
-  const { items, error, saving, publishingId, createDraft, publish } = useLegalDocuments(docType);
-
+  const ws = useLegalWorkspace();
   return (
-    <>
-      <div className="mb-4 flex gap-2">
-        {(Object.keys(DOC_TYPE_LABEL) as LegalDocType[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setDocType(t)}
-            className={`rounded-md px-3 py-1.5 text-xs ${
-              docType === t
-                ? 'bg-stone-900 font-semibold text-white'
-                : 'border border-stone-200 text-stone-700'
-            }`}
-          >
-            {DOC_TYPE_LABEL[t]}
-          </button>
-        ))}
-      </div>
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      <LegalDocumentForm
-        saving={saving}
-        onSubmit={(version, content) => void createDraft(version, content)}
-      />
-
-      <div className="mt-4 flex flex-col gap-3">
-        <VersionList
-          items={items}
-          publishingId={publishingId}
-          onPublish={(id) => void publish(id)}
+    <div className="flex max-w-6xl flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterChips
+          label="Loại văn bản"
+          value={ws.docType}
+          options={DOC_TYPE_TABS}
+          onChange={ws.changeDocType}
         />
+        <button
+          type="button"
+          onClick={() => ws.startNew(null)}
+          className="bg-primary hover:bg-admin-wine-dark rounded-lg px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          + Bản nháp mới
+        </button>
       </div>
-    </>
+      <AdminError message={ws.error} />
+      {ws.loading ? (
+        ws.error ? null : (
+          <AdminSkeleton />
+        )
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
+          <LegalVersionList
+            docs={ws.docs}
+            selectedId={ws.isNew ? null : (ws.doc?.id ?? null)}
+            onSelect={ws.select}
+          />
+          {ws.doc || ws.isNew ? <DetailPane ws={ws} /> : null}
+        </div>
+      )}
+      {ws.confirmDialog}
+    </div>
   );
 }
 
-function VersionList({
-  items,
-  publishingId,
-  onPublish,
-}: {
-  items: LegalDocumentItem[] | null;
-  publishingId: string | null;
-  onPublish: (id: string) => void;
-}) {
-  if (items === null) return <div className="text-sm text-stone-600">Đang tải…</div>;
-  if (items.length === 0) {
-    return (
-      <div className="border-border bg-background rounded-lg border p-8 text-center text-sm text-stone-600">
-        Chưa có phiên bản nào.
-      </div>
-    );
-  }
+function DetailPane({ ws }: { ws: Workspace }) {
+  const { doc } = ws;
+  const current = ws.docs.find((item) => item.status === 'current') ?? null;
+  const base = draftBase(
+    doc,
+    ws.newSource ?? current,
+    ws.docs.map((item) => item.version),
+    new Date(),
+  );
+  const editable = doc !== null && (doc.status === 'draft' || doc.status === 'scheduled');
   return (
-    <>
-      {items.map((item) => (
-        <div key={item.id} className="border-border bg-background rounded-lg border p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="font-mono text-sm font-semibold">{item.version}</span>
-              <span className="ml-2 text-xs text-stone-500">
-                {new Date(item.createdAt).toLocaleDateString('vi-VN')}
-              </span>
-            </div>
-            {item.isCurrent ? (
-              <Pill tone="ok">Đang áp dụng</Pill>
-            ) : (
-              <button
-                type="button"
-                disabled={publishingId === item.id}
-                onClick={() => onPublish(item.id)}
-                className="rounded-md border border-stone-300 px-3 py-1.5 text-xs font-medium disabled:opacity-50"
-              >
-                {publishingId === item.id ? 'Đang publish…' : 'Publish'}
-              </button>
-            )}
-          </div>
-          <p className="mt-2 whitespace-pre-wrap text-xs text-stone-700">{item.content}</p>
-        </div>
-      ))}
-    </>
+    <LegalVersionDetail
+      key={doc?.id ?? `new-${ws.newSource?.id ?? 'current'}`}
+      doc={doc}
+      base={base}
+      compareWith={compareTarget(doc, ws.docs)}
+      pending={ws.pending}
+      onDirtyChange={ws.setDirty}
+      onSave={ws.save}
+      onDiscardNew={ws.discardNew}
+      onDuplicate={(item) => ws.startNew(item)}
+      footer={
+        editable ? (
+          <LegalDraftFooter
+            doc={doc}
+            dirty={ws.dirty}
+            pending={ws.pending}
+            onPublishNow={() => void ws.publishNow(doc)}
+            onSchedule={(iso) => void ws.schedule(doc, iso)}
+            onRemove={() => void ws.remove(doc)}
+          />
+        ) : null
+      }
+    />
   );
 }

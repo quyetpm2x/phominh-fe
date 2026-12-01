@@ -19,9 +19,9 @@ export default function ContactPage() {
 
       <div className="gap-13 mt-11 grid grid-cols-1 items-start lg:grid-cols-[1.15fr_.85fr]">
         <div>
-          <div className="text-accent-text font-mono text-[11px] tracking-[0.06em]">
+          <h2 className="text-accent-text font-mono text-[11px] tracking-[0.06em]">
             CÂU HỎI CHO CƯ DÂN
-          </div>
+          </h2>
           <div className="mt-3.5 flex flex-col gap-2.5">
             <FaqItem question="App có thu phí không?">
               Không. {BRAND} miễn phí cho mọi người dùng và không có gói trả tiền nào.
@@ -51,7 +51,7 @@ export default function ContactPage() {
         </div>
 
         <div className="border-border top-[92px] rounded-[20px] border bg-white p-7 lg:sticky">
-          <div className="text-[22px] font-bold">Gửi câu hỏi</div>
+          <h2 className="text-[22px] font-bold">Gửi câu hỏi</h2>
           <p className="mt-2 text-[14.5px] leading-[1.6] text-gray-800 [text-wrap:pretty]">
             Chúng tôi trả lời trong giờ hành chính, thường trong cùng ngày.
           </p>

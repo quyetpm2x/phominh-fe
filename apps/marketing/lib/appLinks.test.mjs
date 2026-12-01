@@ -6,12 +6,12 @@ import { androidAssetLinks, appleAppSiteAssociation, verificationResponse } from
 
 const SHA = Array(32).fill('AB').join(':');
 
-test('AASA: đúng appID = Team ID + bundle id, gồm /p/* và /u/*', () => {
+test('AASA: đúng appID = Team ID + bundle id, gồm /p/*, /u/* và link mời /r/*', () => {
   const { applinks } = appleAppSiteAssociation(' ABCDE12345 ');
   assert.deepEqual(applinks.details[0].appIDs, ['ABCDE12345.vn.phominh.app']);
   assert.equal(applinks.details[0].appID, 'ABCDE12345.vn.phominh.app');
-  assert.deepEqual(applinks.details[0].paths, ['/p/*', '/u/*']);
-  assert.deepEqual(applinks.details[0].components, [{ '/': '/p/*' }, { '/': '/u/*' }]);
+  assert.deepEqual(applinks.details[0].paths, ['/p/*', '/u/*', '/r/*']);
+  assert.deepEqual(applinks.details[0].components, [{ '/': '/p/*' }, { '/': '/u/*' }, { '/': '/r/*' }]);
 });
 
 test('AASA: thiếu hoặc sai định dạng Team ID thì null', () => {

@@ -10,8 +10,6 @@ export interface LockAction {
   danger?: boolean;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function restrictActions(prefix: string): LockAction[] {
   return [7, 30].map((days) => ({
     label: `${prefix} ${days} ngày`,
@@ -34,10 +32,4 @@ export function lockActions(status: AccountStatus): LockAction[] {
   if (status === 'banned') return [REOPEN];
   if (status === 'restricted') return [...restrictActions('Đổi thành hạn chế'), BAN, REOPEN];
   return [...restrictActions('Hạn chế'), BAN];
-}
-
-export function restrictedUntilFor(action: LockAction, now: number): string | undefined {
-  return action.restrictDays
-    ? new Date(now + action.restrictDays * DAY_MS).toISOString()
-    : undefined;
 }

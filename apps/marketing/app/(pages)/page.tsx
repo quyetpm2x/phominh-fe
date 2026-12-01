@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
+import { NewWayItem, OldWayItem, StepCard, TrustCard } from '../../components/HomeCards';
 import { HomeHero } from '../../components/HomeHero';
-import { NotifySignup } from '../../components/NotifySignup';
 
 export default function HomePage() {
   return (
@@ -20,7 +20,7 @@ export default function HomePage() {
         <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="border-border rounded-[20px] border bg-gray-100 p-[30px]">
             <div className="font-mono text-[11px] tracking-[0.06em] text-gray-800">CÁCH CŨ</div>
-            <div className="mt-2 text-[22px] font-bold">Group khu vực trên mạng xã hội</div>
+            <h3 className="mt-2 text-[22px] font-bold">Group khu vực trên mạng xã hội</h3>
             <div className="mt-[22px] flex flex-col gap-4">
               <OldWayItem
                 title="Phải xin admin duyệt rồi chờ"
@@ -38,7 +38,7 @@ export default function HomePage() {
           </div>
           <div className="border-accent-soft-border-strong rounded-[20px] border-[1.5px] bg-[linear-gradient(165deg,#FFFFFF,#FFF4D3)] p-[30px] shadow-[0_10px_28px_rgba(255,201,60,.16)]">
             <div className="text-accent-text font-mono text-[11px] tracking-[0.06em]">CÁCH MỚI</div>
-            <div className="mt-2 text-[22px] font-bold">Phố Mình</div>
+            <h3 className="mt-2 text-[22px] font-bold">Phố Mình</h3>
             <div className="mt-[22px] flex flex-col gap-4">
               <NewWayItem
                 title="Mở app là thấy ngay"
@@ -63,12 +63,12 @@ export default function HomePage() {
           <h2 className="text-4xl font-bold tracking-[-0.02em]">Ba bước, xong trong một phút</h2>
           <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3">
             <StepCard step="01">
-              <div className="mt-3 text-xl font-bold">Mở app, xác thực số điện thoại</div>
+              <h3 className="mt-3 text-xl font-bold">Mở app, xác thực số điện thoại</h3>
               <p className="mt-2 text-[14.5px] leading-[1.6] text-gray-800 [text-wrap:pretty]">
                 Một mã 6 số là xong. Không cần email, không cần tên thật. Một số điện thoại chỉ tạo
                 được một tài khoản.
               </p>
-              <div className="mt-4.5 flex gap-2">
+              <div aria-hidden="true" className="mt-4.5 flex gap-2">
                 {['4', '9', '2'].map((d) => (
                   <span
                     key={d}
@@ -81,7 +81,7 @@ export default function HomePage() {
               </div>
             </StepCard>
             <StepCard step="02">
-              <div className="mt-3 text-xl font-bold">Thấy ngay feed quanh mình</div>
+              <h3 className="mt-3 text-xl font-bold">Thấy ngay feed quanh mình</h3>
               <p className="mt-2 text-[14.5px] leading-[1.6] text-gray-800 [text-wrap:pretty]">
                 Khoảng cách hiện theo kiểu dễ hình dung — “~5 phút đi bộ” thay vì con số km khô
                 khan.
@@ -100,7 +100,7 @@ export default function HomePage() {
               </div>
             </StepCard>
             <StepCard step="03">
-              <div className="mt-3 text-xl font-bold">Bình luận, vote, hoặc tự đăng</div>
+              <h3 className="mt-3 text-xl font-bold">Bình luận, vote, hoặc tự đăng</h3>
               <p className="mt-2 text-[14.5px] leading-[1.6] text-gray-800 [text-wrap:pretty]">
                 Ai chia sẻ tin hữu ích sẽ được hàng xóm bấm tin tưởng. Có gì muốn chia sẻ thì chụp
                 một tấm rồi đăng.
@@ -136,7 +136,7 @@ export default function HomePage() {
           <TrustCard dot="bg-gray-250" title="Vị trí chỉ lấy khi mở app">
             Không theo dõi chạy nền. Bạn xóa dữ liệu cá nhân bất cứ lúc nào.{' '}
             <Link href="/legal#qrt2" className="text-accent-text hover:text-[#6E3018]">
-              Xem chính sách
+              Xem chính sách quyền riêng tư
             </Link>
           </TrustCard>
         </div>
@@ -166,15 +166,12 @@ export default function HomePage() {
                 <span className="text-accent-text font-mono text-xs font-medium">THÁNG SAU</span>
               </div>
             </div>
-            <div className="border-gray-450 mt-5 rounded-2xl border border-dashed bg-white p-5">
-              <div className="text-base font-bold">Sắp có mặt tại khu vực của bạn</div>
-              <p className="mt-1.5 text-sm leading-[1.6] text-gray-800">
-                Để lại số điện thoại, mở khu mới là chúng tôi nhắn bạn trước.
-              </p>
-              <NotifySignup />
-            </div>
           </div>
-          <div className="relative h-[420px] overflow-hidden rounded-[20px] border border-gray-400 bg-gray-200">
+          <div
+            role="img"
+            aria-label="Sơ đồ minh hoạ khu thí điểm, bán kính 5 km quanh Times City"
+            className="relative h-[420px] overflow-hidden rounded-[20px] border border-gray-400 bg-gray-200"
+          >
             <div className="absolute inset-0 bg-[linear-gradient(#D4DAE0_1px,transparent_1px),linear-gradient(90deg,#D4DAE0_1px,transparent_1px)] bg-[length:48px_48px]" />
             <div className="absolute -left-[60px] top-[150px] h-[52px] w-[700px] -rotate-[9deg] bg-[#D8DDE3]" />
             <div className="absolute -top-[60px] left-[200px] h-[560px] w-11 rotate-[8deg] bg-[#D8DDE3]" />
@@ -191,56 +188,5 @@ export default function HomePage() {
         </div>
       </section>
     </main>
-  );
-}
-
-function OldWayItem({ title, desc }: { title: string; desc: string }) {
-  return (
-    <div className="flex gap-3">
-      <span className="h-[22px] w-[22px] flex-none rounded-[7px] bg-gray-400" />
-      <div>
-        <div className="text-[15px] font-semibold">{title}</div>
-        <div className="mt-0.5 text-[13.5px] leading-[1.55] text-gray-800">{desc}</div>
-      </div>
-    </div>
-  );
-}
-
-function NewWayItem({ title, desc }: { title: string; desc: string }) {
-  return (
-    <div className="flex gap-3">
-      <span className="bg-accent-soft-100 h-[22px] w-[22px] flex-none rounded-[7px]" />
-      <div>
-        <div className="text-[15px] font-semibold">{title}</div>
-        <div className="mt-0.5 text-[13.5px] leading-[1.55] text-gray-800">{desc}</div>
-      </div>
-    </div>
-  );
-}
-
-function StepCard({ step, children }: { step: string; children: React.ReactNode }) {
-  return (
-    <div className="border-border to-background rounded-[20px] border bg-gradient-to-b from-white p-7 transition-all hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(32,36,43,.10)]">
-      <div className="text-primary-darker font-mono text-[13px] font-semibold">{step}</div>
-      {children}
-    </div>
-  );
-}
-
-function TrustCard({
-  dot,
-  title,
-  children,
-}: {
-  dot: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="border-border to-background rounded-[18px] border bg-gradient-to-b from-white p-6 transition-all hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(32,36,43,.10)]">
-      <span className={`block h-8 w-8 rounded-[10px] ${dot}`} />
-      <div className="mt-4 text-[16.5px] font-bold">{title}</div>
-      <p className="mt-2 text-sm leading-[1.6] text-gray-800 [text-wrap:pretty]">{children}</p>
-    </div>
   );
 }

@@ -1,174 +1,78 @@
 'use client';
 
-import { cn } from '@pho-minh/ui';
-
 import { BankReview } from './bank-review';
+import { PayoutsTable } from './payouts-table';
+import { PayoutsToolbar } from './payouts-toolbar';
+import { RefreshBar } from './refresh-bar';
 
-import { Pill } from '@/components/pill';
-import { useAdminPayouts, type AdminPayoutItem, type PayoutStatus } from '@/hooks/useAdminPayouts';
-import type { Tone } from '@/lib/types';
+import { AdminError } from '@/components/admin-error';
+import { PaginationControls } from '@/components/pagination-controls';
+import { useAdminBankAccounts } from '@/hooks/useAdminBankAccounts';
+import { useAdminPayouts } from '@/hooks/useAdminPayouts';
+import { useCachedQuery } from '@/hooks/useCachedQuery';
+import { useClampPage } from '@/hooks/useUrlPage';
 
-const STATUS_TABS: { value: PayoutStatus | undefined; label: string }[] = [
-  { value: 'pending', label: 'Chờ duyệt' },
-  { value: 'processing', label: 'Đang xử lý' },
-  { value: 'success', label: 'Thành công' },
-  { value: 'failed', label: 'Thất bại' },
-  { value: undefined, label: 'Tất cả' },
-];
+interface PayoutCapability {
+  canProcess: boolean;
+  mode: string;
+  message: string;
+}
 
-const STATUS_LABEL: Record<PayoutStatus, string> = {
-  pending: 'Chờ duyệt',
-  processing: 'Đang xử lý',
-  success: 'Thành công',
-  failed: 'Thất bại',
-};
+/** Đang tải lần đầu: chưa có dữ liệu để hiện và chưa lỗi. */
+const waiting = (data: unknown, error: string | null) => data === null && !error;
 
-const STATUS_TONE: Record<PayoutStatus, Tone> = {
-  pending: 'warn',
-  processing: 'neutral',
-  success: 'ok',
-  failed: 'bad',
-};
-
-const SOURCE_LABEL: Record<AdminPayoutItem['source'], string> = {
-  leaderboard: 'Xếp hạng thưởng',
-  referral: 'Giới thiệu',
-};
-
-// Hàng đợi duyệt chi hộ Momo/VNPay (tai-lieu-chuc-nang.md #115) — trước đây trang này chỉ là
-// <h1>Thanh toán</h1> trống, không có route liệt kê nào ở backend nên yêu cầu rút tiền của user
-// (mục 59, mobile) đứng yên vô thời hạn vì admin không có cách nào thấy để duyệt.
+// I1 — Rút tiền & ngân hàng. Mọi danh sách lấy từ cache: quay lại trang hay đổi bộ lọc đã xem KHÔNG gọi lại API; chỉ tải
+// khi chưa có hoặc bấm "Tải lại". Duyệt / từ chối / chi xong thì sửa đúng dòng đó tại chỗ. Bấm tên người để mở hồ sơ ở
+// tab "Rút tiền" (lịch sử rút + hoạt động) trước khi duyệt.
 export default function PaymentsPage() {
-  const { payouts, error, statusFilter, setStatusFilter, pendingId, processPayout } =
-    useAdminPayouts();
+  const capability = useCachedQuery<PayoutCapability>('/api/admin/payout-capabilities');
+  const bank = useAdminBankAccounts();
+  const payouts = useAdminPayouts();
+  const totalPages = Math.max(1, Math.ceil(payouts.total / payouts.pageSize));
+  useClampPage(payouts.page, totalPages, payouts.payouts !== null, payouts.setPage);
+  const payoutsLoading = waiting(payouts.payouts, payouts.error);
+  const firstLoad = capability.loading || waiting(bank.accounts, bank.error) || payoutsLoading;
+  const stamps = [capability.fetchedAt, bank.fetchedAt, payouts.fetchedAt].filter(
+    (value): value is number => value !== null,
+  );
 
   return (
     <div>
-      <BankReview />
-      <StatusTabs value={statusFilter} onChange={setStatusFilter} />
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      <PayoutsList payouts={payouts} pendingId={pendingId} onProcess={processPayout} />
-    </div>
-  );
-}
-
-function StatusTabs({
-  value,
-  onChange,
-}: {
-  value: PayoutStatus | undefined;
-  onChange: (v: PayoutStatus | undefined) => void;
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap gap-2">
-      {STATUS_TABS.map((tab) => (
-        <button
-          key={String(tab.value)}
-          type="button"
-          onClick={() => onChange(tab.value)}
-          className={cn(
-            'rounded-md px-3 py-1.5 text-xs',
-            tab.value === value
-              ? 'bg-stone-900 font-semibold text-white'
-              : 'border border-stone-200 text-stone-700',
-          )}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function PayoutsList({
-  payouts,
-  pendingId,
-  onProcess,
-}: {
-  payouts: AdminPayoutItem[] | null;
-  pendingId: string | null;
-  onProcess: (id: string) => void;
-}) {
-  if (payouts === null) return <div className="text-sm text-stone-600">Đang tải…</div>;
-  if (payouts.length === 0) {
-    return (
-      <div className="border-border bg-background rounded-lg border p-8 text-center text-sm text-stone-600">
-        Không có yêu cầu chi hộ nào khớp bộ lọc.
-      </div>
-    );
-  }
-  return (
-    <div className="border-border bg-background overflow-hidden rounded-lg border">
-      {payouts.map((p, i) => (
-        <PayoutRow
-          key={p.id}
-          payout={p}
-          last={i === payouts.length - 1}
-          pending={pendingId === p.id}
-          onProcess={() => onProcess(p.id)}
+      <RefreshBar
+        message={capability.data?.message ?? capability.error}
+        // Mốc cũ nhất trong các phần đang hiện — "cập nhật lúc" không được trẻ hơn dữ liệu thật.
+        fetchedAt={stamps.length ? Math.min(...stamps) : null}
+        loading={firstLoad}
+        refreshing={capability.refreshing || bank.refreshing || payouts.refreshing}
+        onReload={() => void Promise.all([capability.reload(), bank.reload(), payouts.reload()])}
+      />
+      <BankReview bank={bank} />
+      <h2 className="mb-3 text-base font-semibold text-stone-900">Yêu cầu rút tiền</h2>
+      <PayoutsToolbar
+        value={payouts.filters}
+        total={payouts.payouts === null ? null : payouts.total}
+        loading={payoutsLoading}
+        onChange={payouts.setFilters}
+      />
+      <AdminError message={payouts.error} />
+      {!payouts.error || payouts.payouts !== null ? (
+        <PayoutsTable
+          canProcess={capability.data?.canProcess === true}
+          // Chờ biết quyền chi hộ rồi mới hiện bảng — không thì cột "Chi tiền" bật ra sau.
+          payouts={capability.loading ? null : payouts.payouts}
+          pendingId={payouts.pendingId}
+          onProcess={(id) => void payouts.processPayout(id)}
         />
-      ))}
-    </div>
-  );
-}
-
-function actionLabelFor(status: PayoutStatus, pending: boolean): string {
-  if (pending) return 'Đang gọi…';
-  if (status === 'failed') return 'Thử duyệt lại';
-  return 'Duyệt & chi';
-}
-
-function PayoutRow({
-  payout,
-  last,
-  pending,
-  onProcess,
-}: {
-  payout: AdminPayoutItem;
-  last: boolean;
-  pending: boolean;
-  onProcess: () => void;
-}) {
-  const canProcess = payout.status === 'pending' || payout.status === 'failed';
-  const actionLabel = actionLabelFor(payout.status, pending);
-  return (
-    <div
-      className={cn('flex items-start gap-3.5 px-4 py-3.5', !last && 'border-b border-stone-100')}
-    >
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill tone={STATUS_TONE[payout.status]}>{STATUS_LABEL[payout.status]}</Pill>
-          {payout.requiresManualApproval ? (
-            <Pill tone="bad">Bắt buộc soát kỹ — lần đầu/vượt 2 triệu</Pill>
-          ) : null}
-          <span className="font-mono text-xs text-stone-500">
-            {new Date(payout.createdAt).toLocaleString('vi-VN')}
-          </span>
-        </div>
-        <div className="mt-1.5 text-sm leading-snug">
-          <span className="font-semibold">{payout.amount.toLocaleString('vi-VN')}₫</span> ·{' '}
-          {payout.userName} ({payout.userPhoneNumber}) · {SOURCE_LABEL[payout.source]}
-        </div>
-        <div className="mt-0.5 text-xs text-stone-600">
-          Nhận vào {payout.bankCode} · {payout.accountHolderName}
-          {payout.providerTransactionId ? ` · GD ${payout.providerTransactionId}` : ''}
-        </div>
-      </div>
-      {canProcess ? (
-        <button
-          type="button"
-          disabled={pending}
-          onClick={onProcess}
-          className="border-border flex-none rounded-md border bg-white px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
-        >
-          {actionLabel}
-        </button>
+      ) : null}
+      {payouts.total > payouts.pageSize ? (
+        <PaginationControls
+          page={payouts.page}
+          totalPages={totalPages}
+          total={payouts.total}
+          unit="yêu cầu"
+          loading={payouts.payouts === null}
+          onChange={payouts.setPage}
+        />
       ) : null}
     </div>
   );

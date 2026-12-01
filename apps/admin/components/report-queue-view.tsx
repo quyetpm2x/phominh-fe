@@ -1,25 +1,25 @@
 'use client';
 
-import { cn } from '@pho-minh/ui';
 import type { ReactNode } from 'react';
 
 import { Pill } from './pill';
 import { ReportActionBar } from './report-action-bar';
+import { ReportQueueToolbar } from './report-queue-toolbar';
+import { ReportUndoBar } from './report-undo-bar';
 
-import { useReportQueue, type ReportItem, type ReportStatus } from '@/hooks/useReportQueue';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton, LoadingButton } from '@/components/admin-loading';
+import { useReportDecisions, type ReportDecision } from '@/hooks/useReportDecisions';
+import { useReportQueue, type ReportItem } from '@/hooks/useReportQueue';
+import { formatDateTime } from '@/lib/format-time';
+import { EMPTY_REPORT_FILTER, isReportFilterActive, type ReportPage } from '@/lib/report-queue';
 import { STATUS_LABEL, STATUS_TONE } from '@/lib/reportLabels';
 
-const STATUS_TABS: { value: ReportStatus | undefined; label: string }[] = [
-  { value: 'pending', label: 'Chờ xử lý' },
-  { value: 'reviewed', label: 'Đang xem xét' },
-  { value: 'actioned', label: 'Đã xử lý' },
-  { value: 'dismissed', label: 'Đã bác' },
-  { value: undefined, label: 'Tất cả' },
-];
+type RenderContent = (report: ReportItem) => { node: ReactNode; canAct: boolean };
 
 // Khung dùng chung cho các hàng đợi report (B1/B2/B6) — phần nội dung
 // (ảnh bài đăng vs nội dung bình luận) do renderContent quyết định, phần hành động (duyệt/cảnh
-// cáo/gỡ-ẩn) giống hệt nhau.
+// cáo/gỡ-ẩn) giống hệt nhau. Lọc, tìm và phân trang chạy ở server (useReportQueue).
 export function ReportQueueView({
   endpoint,
   severeActionLabel,
@@ -29,70 +29,110 @@ export function ReportQueueView({
   endpoint: string;
   severeActionLabel?: string;
   extraField?: 'removePost' | 'hideComment' | 'removeMessage';
-  renderContent: (report: ReportItem) => { node: ReactNode; canAct: boolean };
+  renderContent: RenderContent;
 }) {
-  const { reports, error, statusFilter, setStatusFilter, pendingId, updateStatus } =
-    useReportQueue(endpoint);
+  const queue = useReportQueue(endpoint);
+  const { page, error, pendingId, patchFilter } = queue;
+  const decisions = useReportDecisions({
+    updateStatus: queue.updateStatus,
+    severeLabel: severeActionLabel,
+    extraField,
+  });
 
   return (
     <div>
-      <StatusTabs value={statusFilter} onChange={setStatusFilter} />
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      {reports === null ? (
-        <div className="text-sm text-stone-600">Đang tải…</div>
-      ) : reports.length === 0 ? (
-        <div className="border-border bg-background rounded-lg border p-8 text-center text-sm text-stone-600">
-          Không có report nào khớp bộ lọc.
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {reports.map((report) => (
+      <ReportQueueToolbar
+        status={queue.statusFilter}
+        onStatus={queue.setStatusFilter}
+        page={page}
+        loading={page === null && !error}
+        filter={queue.filter}
+        onFilter={patchFilter}
+      />
+      <AdminError message={error} />
+      {error && page === null ? null : (
+        <QueueList
+          page={page}
+          filtered={isReportFilterActive(queue.filter)}
+          onClearFilter={() => patchFilter(EMPTY_REPORT_FILTER)}
+          renderRow={(report) => (
             <ReportRow
               key={report.id}
               report={report}
               renderContent={renderContent}
-              severeActionLabel={severeActionLabel}
-              extraField={extraField}
+              severeActionLabel={extraField ? severeActionLabel : undefined}
               pending={pendingId === report.id}
-              onUpdateStatus={(input) => void updateStatus(report.id, input)}
+              onDecide={(decision, groupCount) =>
+                void decisions.decide(report.id, decision, groupCount)
+              }
             />
-          ))}
-        </div>
+          )}
+        />
       )}
+      {page?.nextCursor ? (
+        <LoadMore loading={queue.loadingMore} onMore={() => void queue.loadMore()} />
+      ) : null}
+      {decisions.confirmDialog}
+      <QueueUndoBar decisions={decisions} />
     </div>
   );
 }
 
-function StatusTabs({
-  value,
-  onChange,
-}: {
-  value: ReportStatus | undefined;
-  onChange: (v: ReportStatus | undefined) => void;
-}) {
+function LoadMore({ loading, onMore }: { loading: boolean; onMore: () => void }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
-      {STATUS_TABS.map((tab) => (
-        <button
-          key={String(tab.value)}
-          type="button"
-          onClick={() => onChange(tab.value)}
-          className={cn(
-            'rounded-md px-3 py-1.5 text-xs',
-            tab.value === value
-              ? 'bg-stone-900 font-semibold text-white'
-              : 'border border-stone-200 text-stone-700',
-          )}
-        >
-          {tab.label}
-        </button>
-      ))}
+    <div className="mt-4 flex justify-center">
+      <LoadingButton
+        type="button"
+        loading={loading}
+        onClick={onMore}
+        className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50"
+      >
+        Xem thêm báo cáo
+      </LoadingButton>
+    </div>
+  );
+}
+
+function QueueUndoBar({ decisions }: { decisions: ReturnType<typeof useReportDecisions> }) {
+  if (!decisions.undo) return null;
+  return (
+    <ReportUndoBar
+      text={decisions.undo.text}
+      onUndo={() => void decisions.runUndo()}
+      onClose={decisions.closeUndo}
+    />
+  );
+}
+
+const EMPTY_BOX =
+  'border-border rounded-2xl border bg-white p-10 text-center text-sm text-stone-600';
+
+// Phân biệt "hàng đợi trống" với "có report nhưng không cái nào khớp bộ lọc" (kèm nút xoá lọc ngay tại chỗ).
+function QueueList({
+  page,
+  filtered,
+  onClearFilter,
+  renderRow,
+}: {
+  page: ReportPage | null;
+  filtered: boolean;
+  onClearFilter: () => void;
+  renderRow: (report: ReportItem) => ReactNode;
+}) {
+  if (page === null) return <AdminSkeleton />;
+  if (page.items.length > 0)
+    return <div className="flex flex-col gap-4">{page.items.map(renderRow)}</div>;
+  if (!filtered) return <div className={EMPTY_BOX}>Không có báo cáo nào ở mục này.</div>;
+  return (
+    <div className={EMPTY_BOX}>
+      Không có báo cáo nào khớp bộ lọc.{' '}
+      <button
+        type="button"
+        onClick={onClearFilter}
+        className="text-primary font-semibold hover:underline"
+      >
+        Xoá bộ lọc
+      </button>
     </div>
   );
 }
@@ -101,47 +141,53 @@ function ReportRow({
   report,
   renderContent,
   severeActionLabel,
-  extraField,
   pending,
-  onUpdateStatus,
+  onDecide,
 }: {
   report: ReportItem;
-  renderContent: (report: ReportItem) => { node: ReactNode; canAct: boolean };
+  renderContent: RenderContent;
   severeActionLabel?: string;
-  extraField?: 'removePost' | 'hideComment' | 'removeMessage';
   pending: boolean;
-  onUpdateStatus: (input: {
-    status: ReportStatus;
-    removePost?: boolean;
-    hideComment?: boolean;
-    removeMessage?: boolean;
-  }) => void;
+  onDecide: (decision: ReportDecision, groupCount: number) => void;
 }) {
   const { node, canAct } = renderContent(report);
 
+  // Đầu thẻ: trạng thái · lý do · lúc báo cáo, nút xử lý ngay bên phải (không phải nhìn qua cột khác). Dưới: lời người
+  // báo cáo (nếu có) và nội dung bị báo cáo dạng gọn.
   return (
-    <div className="border-border bg-background rounded-lg border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="text-xs text-stone-600">
-          Lý do: <span className="font-medium text-stone-800">{report.reason}</span>
-          {report.description ? ` — ${report.description}` : ''}
-        </div>
+    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+      <header className="bg-stone-25 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-stone-200 px-4 py-2.5">
         <Pill tone={STATUS_TONE[report.status]}>{STATUS_LABEL[report.status]}</Pill>
+        <span className="text-sm font-semibold text-stone-900">{report.reason}</span>
+        <span className="text-xs text-stone-600">
+          Báo cáo lúc {formatDateTime(report.createdAt)}
+        </span>
+        {report.otherPendingCount > 0 ? (
+          <Pill tone="warn">
+            +{report.otherPendingCount.toLocaleString('vi-VN')} báo cáo khác đang chờ về nội dung
+            này
+          </Pill>
+        ) : null}
+        {canAct ? (
+          <div className="ml-auto">
+            <ReportActionBar
+              severeLabel={severeActionLabel}
+              actioned={report.status === 'actioned'}
+              pending={pending}
+              otherPending={report.otherPendingCount}
+              onDecide={onDecide}
+            />
+          </div>
+        ) : null}
+      </header>
+      <div className="flex flex-col gap-3 p-4">
+        {report.description ? (
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-700">
+            <span className="text-stone-600">Người báo cáo viết: </span>“{report.description}”
+          </p>
+        ) : null}
+        <div className="min-w-0">{node}</div>
       </div>
-      <div className="mt-2.5">{node}</div>
-      {canAct ? (
-        <ReportActionBar
-          severeLabel={severeActionLabel}
-          pending={pending}
-          onDismiss={() => onUpdateStatus({ status: 'dismissed' })}
-          onWarn={() => onUpdateStatus({ status: 'actioned' })}
-          onSevere={
-            extraField
-              ? () => onUpdateStatus({ status: 'actioned', [extraField]: true })
-              : undefined
-          }
-        />
-      ) : null}
-    </div>
+    </article>
   );
 }

@@ -1,7 +1,6 @@
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { useAdminResource } from '@/hooks/useAdminResource';
 
 export interface CollaboratorStatsItem {
   id: string;
@@ -15,6 +14,13 @@ export interface CollaboratorStatsItem {
   votesTarget: number;
   commentsTarget: number;
   peakHour: number | null;
+  /** Tài khoản đăng nhập trang admin; null = CTV cũ đánh dấu trước khi có tính năng này. */
+  adminAccount: {
+    id: string;
+    email: string;
+    permissionKeys: string[];
+    twoFactorEnabled: boolean;
+  } | null;
 }
 
 // Quản lý cộng tác viên (ngoài phạm vi tài liệu chức năng gốc — bổ sung theo yêu cầu vận hành,
@@ -22,30 +28,10 @@ export interface CollaboratorStatsItem {
 // ngày truyền vào — không lưu sẵn, xem CollaboratorsService. Các hành động sửa đổi (đánh dấu/gỡ/đặt
 // mục tiêu) tách sang useCollaboratorActions để giữ file này gọn.
 export function useCollaborators(dateFrom: string, dateTo: string) {
-  const router = useRouter();
-  const [items, setItems] = React.useState<CollaboratorStatsItem[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const load = React.useCallback(async () => {
-    setError(null);
-    try {
-      const params = new URLSearchParams({ dateFrom, dateTo });
-      const data = await adminFetch<CollaboratorStatsItem[]>(
-        `/api/admin/collaborators?${params.toString()}`,
-      );
-      setItems(data);
-    } catch (err) {
-      if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-        router.push('/login');
-        return;
-      }
-      setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
-    }
-  }, [dateFrom, dateTo, router]);
-
-  React.useEffect(() => {
-    void load();
-  }, [load]);
-
-  return { items, error, setError, reload: load };
+  const params = new URLSearchParams({ dateFrom, dateTo });
+  const { data, error, reload, loading, refreshing } = useAdminResource<CollaboratorStatsItem[]>(
+    `/api/admin/collaborators?${params}`,
+  );
+  const [actionError, setError] = React.useState<string | null>(null);
+  return { items: data, error: error ?? actionError, setError, reload, loading, refreshing };
 }

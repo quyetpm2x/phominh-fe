@@ -3,145 +3,197 @@
 import * as React from 'react';
 
 import { AdminError } from '@/components/admin-error';
+import { BroadcastAudienceField } from '@/components/broadcast-audience';
+import { BroadcastHistory } from '@/components/broadcast-history';
+import { BroadcastSendPanel } from '@/components/broadcast-send-panel';
+import { useConfirm } from '@/components/confirm-dialog';
 import { useAdminErrorText, useAdminResource } from '@/hooks/useAdminResource';
-import type { PilotAreaItem } from '@/hooks/usePilotAreas';
+import { useBroadcastAudience } from '@/hooks/useBroadcastAudience';
+import { usePendingAction } from '@/hooks/usePendingAction';
+import { PILOT_AREA_OPTIONS_PATH, type PilotAreaOption } from '@/hooks/usePilotAreas';
 import { adminFetch } from '@/lib/adminApi';
+import { audienceReady } from '@/lib/broadcast-audience';
+import { FIELD, FIELD_LABEL } from '@/lib/field-styles';
 
-const inputClass = 'border-border mt-1 w-full rounded-md border px-3 py-2 text-sm font-normal';
+const PREVIEW_PATH = '/api/admin/broadcast-previews';
+const SEND_PATH = '/api/admin/broadcasts';
+const TITLE_MAX = 80;
+const BODY_MAX = 300;
 
-// Thông báo hàng loạt: bắt buộc xem trước số người nhận rồi mới gửi được, tránh bấm nhầm gửi cho cả hệ thống.
+// Thông báo hàng loạt: soạn bên trái, bên phải xem trước như trên điện thoại + tính số người nhận rồi mới gửi được.
 function useBroadcast() {
-  const errorText = useAdminErrorText();
-  const { data: areas } = useAdminResource<PilotAreaItem[]>('/api/admin/pilot-areas');
-  const [areaId, setAreaId] = React.useState('');
+  const { call, pending, error } = useBroadcastRequest();
+  const areas = useAdminResource<PilotAreaOption[]>(PILOT_AREA_OPTIONS_PATH);
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [preview, setPreview] = React.useState<number | null>(null);
   const [sent, setSent] = React.useState<number | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const audience = areaId ? { pilotAreaId: areaId } : {};
-  const call = async (path: string, payload: object) => {
-    setError(null);
-    try {
-      return await adminFetch<{ recipients: number }>(path, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      setError(errorText(err));
-      return null;
-    }
-  };
+  // Đếm lần gửi thành công — lịch sử bên dưới tải lại mỗi lần.
+  const [sentTimes, setSentTimes] = React.useState(0);
+  const audience = useBroadcastAudience(() => setPreview(null));
   const runPreview = async () => {
     setSent(null);
-    const res = await call('/api/admin/broadcast/preview', audience);
+    const res = await call(PREVIEW_PATH, audience.audience);
     if (res) setPreview(res.recipients);
   };
   const send = async () => {
-    const res = await call('/api/admin/broadcast', {
-      ...audience,
+    const res = await call(SEND_PATH, {
+      ...audience.audience,
       title: title.trim(),
       body: body.trim(),
     });
     if (!res) return;
     setSent(res.recipients);
+    setSentTimes((n) => n + 1);
     setPreview(null);
     setTitle('');
     setBody('');
+    audience.clearPicked();
   };
+  const ready =
+    title.trim().length >= 3 &&
+    body.trim().length >= 3 &&
+    audienceReady(audience.mode, audience.areaId, audience.picked.length);
   return {
+    sentTimes,
     areas,
-    areaId,
-    setAreaId,
+    audience,
+    pending,
+    error,
     title,
     setTitle,
     body,
     setBody,
     preview,
-    setPreview,
     sent,
-    error,
+    ready,
     runPreview,
     send,
   };
 }
 
+/** Hỏi xác nhận (kèm số người nhận đã tính) trước khi gửi thật. */
+function useConfirmSend(form: ReturnType<typeof useBroadcast>) {
+  const [confirm, confirmDialog] = useConfirm();
+  const confirmAndSend = async () => {
+    if (form.preview === null) return;
+    const count = form.preview.toLocaleString('vi-VN');
+    const ok = await confirm({
+      title: `Gửi thông báo tới ${count} người?`,
+      description: 'Thông báo gửi đi không thu hồi được.',
+      confirmLabel: `Gửi tới ${count} người`,
+    });
+    if (ok) void form.send();
+  };
+  return { confirmAndSend, confirmDialog };
+}
+
 export default function BroadcastPage() {
   const form = useBroadcast();
-  const ready = form.title.trim().length >= 3 && form.body.trim().length >= 3;
-  const { preview, sent } = form;
+  const { confirmAndSend, confirmDialog } = useConfirmSend(form);
   return (
-    <div className="flex max-w-xl flex-col gap-3">
-      <AdminError message={form.error} />
-      <BroadcastFields form={form} />
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          disabled={!ready}
-          onClick={() => void form.runPreview()}
-          className="border-border rounded-md border px-4 py-2 text-xs font-semibold disabled:opacity-40"
-        >
-          Xem số người nhận
-        </button>
-        <button
-          type="button"
-          disabled={!ready || preview === null || preview === 0}
-          onClick={() => void form.send()}
-          className="rounded-md bg-stone-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
-        >
-          {preview === null ? 'Gửi' : `Gửi tới ${preview.toLocaleString('vi-VN')} người`}
-        </button>
+    <div className="flex max-w-5xl flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="flex flex-col gap-4">
+          <AdminError message={form.error} />
+          <fieldset
+            disabled={!!form.pending}
+            className="flex flex-col gap-6 rounded-xl border border-stone-200 bg-white p-5 shadow-sm"
+          >
+            <BroadcastAudienceField
+              audience={form.audience}
+              areas={form.areas.data}
+              areasError={!!form.areas.error}
+            />
+            <div className="flex flex-col gap-4 border-t border-stone-200 pt-5">
+              <h2 className="text-base font-semibold text-stone-900">Nội dung</h2>
+              <CountedField
+                label="Tiêu đề"
+                value={form.title}
+                max={TITLE_MAX}
+                onChange={form.setTitle}
+              />
+              <CountedField
+                label="Nội dung"
+                value={form.body}
+                max={BODY_MAX}
+                onChange={form.setBody}
+                multiline
+              />
+            </div>
+          </fieldset>
+        </div>
+        <BroadcastSendPanel
+          title={form.title}
+          body={form.body}
+          preview={form.preview}
+          sent={form.sent}
+          canPreview={form.ready}
+          previewing={form.pending === PREVIEW_PATH}
+          sending={form.pending === SEND_PATH}
+          onPreview={() => void form.runPreview()}
+          onSend={() => void confirmAndSend()}
+        />
+        {confirmDialog}
       </div>
-      {sent !== null ? (
-        <p className="text-sm text-stone-700">
-          Đã bắt đầu gửi tới {sent.toLocaleString('vi-VN')} người. Đợt lớn có thể mất vài phút. Đã
-          ghi vào nhật ký thao tác.
-        </p>
-      ) : null}
+      <BroadcastHistory refreshKey={form.sentTimes} />
     </div>
   );
 }
 
-function BroadcastFields({ form }: { form: ReturnType<typeof useBroadcast> }) {
+// Ô nhập kèm bộ đếm ký tự; tối thiểu 3 ký tự (khớp DTO backend) — dưới mức đó bộ đếm nhắc ngay dưới ô.
+function CountedField(props: {
+  label: string;
+  value: string;
+  max: number;
+  onChange: (value: string) => void;
+  multiline?: boolean;
+}) {
+  const id = React.useId();
+  const length = props.value.trim().length;
+  const short = length > 0 && length < 3;
+  const common = {
+    id,
+    value: props.value,
+    maxLength: props.max,
+    'aria-describedby': `${id}-count`,
+    'aria-invalid': short,
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      props.onChange(event.target.value),
+    className: FIELD,
+  };
   return (
-    <>
-      <label className="text-sm font-semibold">
-        Người nhận
-        <select
-          value={form.areaId}
-          onChange={(event) => {
-            form.setAreaId(event.target.value);
-            form.setPreview(null);
-          }}
-          className={inputClass}
-        >
-          <option value="">Toàn bộ người dùng đang hoạt động</option>
-          {form.areas?.map((area) => (
-            <option key={area.id} value={area.id}>
-              Có Nhà / Chỗ làm trong khu {area.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm font-semibold">
-        Tiêu đề (3–80 ký tự)
-        <input
-          value={form.title}
-          maxLength={80}
-          onChange={(event) => form.setTitle(event.target.value)}
-          className={inputClass}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Nội dung (3–300 ký tự)
-        <textarea
-          value={form.body}
-          maxLength={300}
-          rows={4}
-          onChange={(event) => form.setBody(event.target.value)}
-          className={inputClass}
-        />
-      </label>
-    </>
+    <div>
+      <div className="mb-1 flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className={FIELD_LABEL}>
+          {props.label}
+        </label>
+        <span id={`${id}-count`} className="text-xs tabular-nums text-stone-600">
+          {short ? 'Ít nhất 3 ký tự · ' : ''}
+          {props.value.length}/{props.max}
+        </span>
+      </div>
+      {props.multiline ? <textarea rows={4} {...common} /> : <input {...common} />}
+    </div>
   );
+}
+
+function useBroadcastRequest() {
+  const errorText = useAdminErrorText();
+  const { pending, run } = usePendingAction();
+  const [error, setError] = React.useState<string | null>(null);
+  const call = async (path: string, payload: object) =>
+    run(path, async () => {
+      setError(null);
+      try {
+        return await adminFetch<{ recipients: number }>(path, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        setError(errorText(err));
+        return null;
+      }
+    });
+  return { call, pending, error };
 }

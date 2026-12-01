@@ -1,48 +1,78 @@
-import { useRouter } from 'next/navigation';
-import * as React from 'react';
+import { useAdminResource } from './useAdminResource';
 
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { useProductBlock } from '@/app/(dashboard)/analytics/product/_components/use-product-block';
 
-export interface LeaderboardSnapshotEntry {
-  userId: string;
+export interface LeaderboardRow {
+  /** null = tài khoản đã xoá hẳn (kỳ đã chốt vẫn giữ hạng/thưởng, ẩn danh). */
+  userId: string | null;
   name: string;
   avatarUrl: string | null;
   rank: number;
   score: number; // số người tin tưởng tăng ròng trong kỳ
-  rewardAmount: number | null;
+  /** Đã chốt: số tiền đã phát; bảng sống: thưởng nếu chốt ngay lúc này. null = không có thưởng. */
+  reward: number | null;
 }
 
-// Xem bảng xếp hạng thưởng đã chốt theo tháng (tai-lieu-chuc-nang.md #116) — tái dùng dữ liệu
-// LeaderboardSnapshot thật, đã có sẵn từ mục 57 (mobile) + cron chốt bảng hàng tháng.
-export function useAdminLeaderboard() {
-  const router = useRouter();
-  const [entries, setEntries] = React.useState<LeaderboardSnapshotEntry[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
+export interface LiveLeaderboard {
+  period: string;
+  closesAt: string;
+  rankedCount: number;
+  activeUserCount: number;
+  activationUsers: number;
+  rewardsActivated: boolean;
+  /** Trang hiện tại sau khi tìm / lọc (backend làm); `total` = số người khớp, `rankedCount` = mọi người có hạng. */
+  items: (Omit<LeaderboardRow, 'reward' | 'userId'> & {
+    userId: string;
+    expectedReward: number | null;
+  })[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
 
-  const load = React.useCallback(
-    async (period?: string) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const params = new URLSearchParams();
-        if (period?.trim()) params.set('period', period.trim());
-        const data = await adminFetch<LeaderboardSnapshotEntry[]>(
-          `/api/admin/leaderboard-snapshots?${params.toString()}`,
-        );
-        setEntries(data);
-      } catch (err) {
-        if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-          router.push('/login');
-          return;
-        }
-        setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [router],
+export interface LeaderboardPeriod {
+  period: string;
+  users: number;
+  totalReward: number;
+  finalizedAt: string;
+}
+
+type SnapshotEntry = Omit<LeaderboardRow, 'reward'> & { rewardAmount: number | null };
+type PageOf<T> = { items: T[]; total: number; page: number; pageSize: number };
+
+const BASE = '/api/admin/leaderboard-snapshots';
+
+// Bảng xếp hạng thưởng (I2, tai-lieu-chuc-nang.md #116). Bảng sống tháng đang chạy dùng cùng phép xếp hạng với app và
+// cron chốt; kỳ đã chốt đọc từ LeaderboardSnapshot — dữ liệu giống hệt app hiện ở tab "Tháng trước".
+/** 1 trang đã đổi sang dạng hàng của bảng, kèm tổng để phân trang. */
+export interface LeaderboardPage {
+  rows: LeaderboardRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Bảng sống, 1 trang theo bộ lọc. Đổi trang / bộ lọc thì giữ số cũ (mờ) tới khi có số mới. */
+export function useLiveLeaderboard(query: string) {
+  return useProductBlock<LiveLeaderboard>(`${BASE}/live${query ? `?${query}` : ''}`);
+}
+
+export function useLeaderboardPeriods() {
+  return useAdminResource<LeaderboardPeriod[]>(`${BASE}/periods`);
+}
+
+export function useFinalizedLeaderboard(period: string, query: string) {
+  const state = useProductBlock<PageOf<SnapshotEntry>>(
+    `${BASE}?period=${encodeURIComponent(period)}${query ? `&${query}` : ''}`,
   );
-
-  return { entries, error, loading, load };
+  const data: LeaderboardPage | null = state.data
+    ? {
+        ...state.data,
+        rows: state.data.items.map(({ rewardAmount, ...row }) => ({
+          ...row,
+          reward: rewardAmount,
+        })),
+      }
+    : null;
+  return { ...state, data };
 }

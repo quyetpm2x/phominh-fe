@@ -33,9 +33,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={`${beVietnamPro.variable} ${jetBrainsMono.variable}`}>
       <body className="bg-background text-foreground font-sans antialiased">
+        <a
+          href="#noi-dung"
+          className="bg-ink sr-only z-[60] rounded-xl px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Bỏ qua tới nội dung chính
+        </a>
         <div className="max-w-full overflow-x-clip">
           <SiteHeader />
-          {children}
+          <div id="noi-dung" tabIndex={-1} className="outline-none">
+            {children}
+          </div>
           <SiteFooter />
         </div>
       </body>

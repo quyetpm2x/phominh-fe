@@ -2,57 +2,81 @@
 
 import * as React from 'react';
 
-import { SeedPostForm } from '@/components/seed-post-form';
-import { usePilotAreas } from '@/hooks/usePilotAreas';
-import { useSeedContent, type SeedPostItem } from '@/hooks/useSeedContent';
+import { AdminError } from '@/components/admin-error';
+import { PostDetailModal } from '@/components/post-detail-modal';
+import { LocationSection } from '@/components/seed-content/location-section';
+import { SeedPostComposer } from '@/components/seed-content/seed-post-composer';
+import { SeedPostList } from '@/components/seed-content/seed-post-list';
+import { SeedPostPreview } from '@/components/seed-content/seed-post-preview';
+import { useAdminResource } from '@/hooks/useAdminResource';
+import { PILOT_AREA_OPTIONS_PATH, type PilotAreaOption } from '@/hooks/usePilotAreas';
+import { useSeedContent } from '@/hooks/useSeedContent';
+import { useSeedLocationPicker } from '@/hooks/useSeedLocationPicker';
+import { useSeedPostForm } from '@/hooks/useSeedPostForm';
+import { useSeedPostList } from '@/hooks/useSeedPostList';
 
-// Đăng bài mồi thủ công (tai-lieu-chuc-nang.md #100, ScreenId E1) — cho khu vực thí điểm (#101)
-// chưa đủ user, feed sẽ trống nếu không có nội dung ban đầu.
+const NOTICE_MS = 5000;
+
+// Đăng bài khởi động thủ công (tai-lieu-chuc-nang.md #100, ScreenId E1) — cho khu mới chưa đủ người dùng, feed sẽ trống nếu
+// không có nội dung ban đầu. Bố cục: soạn bài (trái) + xem trước như trên app (phải), lưới bài đã đăng bên dưới.
 export default function ContentOpsE1Page() {
-  const { areas } = usePilotAreas();
-  const { posts, error, creating, createSeedPost } = useSeedContent();
+  // Khu thí điểm chỉ là gợi ý chọn nhanh — lấy bản nhẹ (không kèm số liệu, mọi admin đọc được); lỗi thì vẫn nhập toạ độ.
+  const pilotAreas = useAdminResource<PilotAreaOption[]>(PILOT_AREA_OPTIONS_PATH);
+  const areas = pilotAreas.data ?? (pilotAreas.error ? [] : null);
+  const list = useSeedPostList();
+  const seed = useSeedContent(list.reload);
+  const form = useSeedPostForm(seed.creating, seed.createSeedPost);
+  const location = useSeedLocationPicker(form, areas);
+  const [freshId, setFreshId] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
+  const [openId, setOpenId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const submit = async () => {
+    const id = await form.submit();
+    if (!id) return;
+    setFreshId(id);
+    const where = form.locationName.trim();
+    setNotice(where ? `Đã đăng tại ${where}.` : 'Đã đăng bài khởi động.');
+  };
 
   return (
     <>
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
+      <AdminError message={seed.error ?? list.error ?? location.error} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="space-y-4">
+          <LocationSection {...location.picker} />
+          <SeedPostComposer
+            form={form}
+            creating={seed.creating}
+            notice={notice}
+            onSubmit={() => void submit()}
+          />
         </div>
-      ) : null}
-
-      <SeedPostForm
-        areas={areas}
-        creating={creating}
-        onSubmit={(input) => void createSeedPost(input)}
-      />
-
-      <div className="border-border bg-background mt-4 overflow-hidden rounded-lg border">
-        <div className="border-b border-stone-100 px-5 py-3 text-sm font-semibold">
-          Bài mồi đã đăng
-        </div>
-        <SeedPostList posts={posts} />
+        <SeedPostPreview
+          content={form.content}
+          topic={form.topic}
+          media={form.media.items.map((i) => ({ url: i.preview, kind: i.kind }))}
+          extras={form.extras}
+        />
       </div>
-    </>
-  );
-}
-
-function SeedPostList({ posts }: { posts: SeedPostItem[] | null }) {
-  if (posts === null) return <div className="px-5 py-4 text-sm text-stone-600">Đang tải…</div>;
-  if (posts.length === 0) {
-    return (
-      <div className="px-5 py-8 text-center text-sm text-stone-600">Chưa đăng bài mồi nào.</div>
-    );
-  }
-  return (
-    <>
-      {posts.map((p) => (
-        <div key={p.id} className="border-stone-75 border-b px-5 py-3 text-sm last:border-0">
-          <div className="text-xs text-stone-500">
-            {new Date(p.createdAt).toLocaleString('vi-VN')}
-          </div>
-          <p className="mt-1 text-stone-800">{p.content}</p>
-        </div>
-      ))}
+      <div className="mt-6">
+        <SeedPostList list={list} freshId={freshId} onOpen={setOpenId} />
+      </div>
+      {openId ? (
+        <PostDetailModal
+          postId={openId}
+          onClose={(changed) => {
+            setOpenId(null);
+            if (changed) void list.reload();
+          }}
+        />
+      ) : null}
     </>
   );
 }

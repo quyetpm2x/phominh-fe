@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { lockActions, restrictedUntilFor } from './accountLockActions.ts';
+import { lockActions } from './accountLockActions.ts';
 
 const labels = (status) => lockActions(status).map((action) => action.label);
 
@@ -31,11 +31,11 @@ test('chỉ Mở lại là không cần lý do', () => {
   }
 });
 
-test('thời hạn tính từ lúc bấm; khoá và mở lại không có thời hạn', () => {
-  const now = Date.UTC(2026, 10, 5);
+// Ngày hết hạn cụ thể tính lúc gửi — xem user-action-request.test.mjs.
+test('hạn chế có số ngày; khoá và mở lại không có thời hạn', () => {
   const [seven, thirty, ban, reopen] = lockActions('restricted');
-  assert.equal(restrictedUntilFor(seven, now), '2026-11-12T00:00:00.000Z');
-  assert.equal(restrictedUntilFor(thirty, now), '2026-12-05T00:00:00.000Z');
-  assert.equal(restrictedUntilFor(ban, now), undefined);
-  assert.equal(restrictedUntilFor(reopen, now), undefined);
+  assert.equal(seven.restrictDays, 7);
+  assert.equal(thirty.restrictDays, 30);
+  assert.equal(ban.restrictDays, undefined);
+  assert.equal(reopen.restrictDays, undefined);
 });

@@ -1,15 +1,21 @@
 'use client';
 
 import { cn } from '@pho-minh/ui';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import * as React from 'react';
 
 import { AdminMenu } from '@/components/admin-menu';
-import { useWorkQueues } from '@/hooks/useWorkQueues';
-import { NAV, screenIdForPath, type NavItem } from '@/lib/nav';
+import { AdminSidebar, HEADER_HEIGHT } from '@/components/admin-sidebar';
+import { AdminUserModalProvider } from '@/components/admin-user-modal-provider';
+import { PanelIcon } from '@/components/panel-icon';
+import { SectionTabs } from '@/components/section-tabs';
+import { useEnterAnimation } from '@/hooks/useEnterAnimation';
+import { useSidebarHidden } from '@/hooks/useSidebarHidden';
+import { screenIdForPath } from '@/lib/nav';
 import { screenDesc, screenName } from '@/lib/screens';
 import type { ScreenId } from '@/lib/types';
+
+const APP_TITLE = 'Phố Mình Admin';
 
 // Sidebar + topbar dùng chung cho mọi trang trong (dashboard) — ported từ khung sườn
 // (sidebar nav + topbar) trong Admin.dc.html. Không còn lọc menu theo "vai trò demo" — phân quyền
@@ -17,109 +23,141 @@ import type { ScreenId } from '@/lib/types';
 // không đủ quyền.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const activeScreen = screenIdForPath(pathname);
+  // Đọc ?tab= (thống kê G1–G8 chung 1 trang) cần Suspense; trong lúc chờ thì dựng khung theo pathname.
+  return (
+    <AdminUserModalProvider>
+      <a
+        href="#admin-main"
+        className="focus:text-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Bỏ qua tới nội dung chính
+      </a>
+      <React.Suspense
+        fallback={<ShellFrame screen={screenIdForPath(pathname)}>{children}</ShellFrame>}
+      >
+        <ShellWithQuery>{children}</ShellWithQuery>
+      </React.Suspense>
+    </AdminUserModalProvider>
+  );
+}
+
+function ShellWithQuery({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const screen = screenIdForPath(query ? `${pathname}?${query}` : pathname);
+  return <ShellFrame screen={screen}>{children}</ShellFrame>;
+}
+
+function ShellFrame({
+  screen,
+  children,
+}: {
+  screen: ScreenId | undefined;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [navOpen, setNavOpen] = React.useState(false);
+  const sidebar = useSidebarHidden();
+  const mainRef = React.useRef<HTMLElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const closeNav = React.useCallback(() => setNavOpen(false), []);
+
+  // Mỗi màn có tiêu đề tab riêng (WCAG 2.4.2); đổi trang thì đóng menu trượt trên màn hẹp.
+  React.useEffect(() => {
+    document.title = screen ? `${screenName(screen)} · ${APP_TITLE}` : APP_TITLE;
+    setNavOpen(false);
+  }, [pathname, screen]);
+
+  // Sang màn khác: cuộn về đầu. Sang TRANG khác: nội dung hiện dần (tab thống kê G1–G8 tự làm hiệu ứng riêng ở phần dưới
+  // thanh tab để thanh tab đứng yên). Đổi bộ lọc (?status=…) không tính.
+  React.useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname, screen]);
+  useEnterAnimation(contentRef, pathname);
 
   return (
-    <div className="text-foreground flex h-screen overflow-hidden">
-      <Sidebar activeScreen={activeScreen} />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Topbar activeScreen={activeScreen} />
-        <main className="flex-1 overflow-y-auto px-6 py-5 pb-10">{children}</main>
+    <div className="text-foreground flex h-dvh overflow-clip">
+      <AdminSidebar
+        activeScreen={screen}
+        open={navOpen}
+        onClose={closeNav}
+        desktopHidden={sidebar.hidden}
+        onHide={sidebar.hide}
+      />
+      <div className="flex min-w-0 flex-1 flex-col overflow-clip">
+        <Topbar
+          activeScreen={screen}
+          navOpen={navOpen}
+          onOpenNav={() => setNavOpen(true)}
+          sidebarHidden={sidebar.hidden}
+          onShowSidebar={sidebar.show}
+        />
+        <main
+          ref={mainRef}
+          id="admin-main"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto px-4 py-5 pb-10 focus:outline-none md:px-6"
+        >
+          <SectionTabs screen={screen} />
+          <div ref={contentRef}>{children}</div>
+        </main>
       </div>
     </div>
   );
 }
 
-function Sidebar({ activeScreen }: { activeScreen: ScreenId | undefined }) {
-  return (
-    <aside className="flex w-64 flex-none flex-col overflow-hidden bg-stone-900 text-white">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
-        <div className="bg-admin-green flex h-9 w-9 flex-none items-center justify-center rounded-lg text-sm font-bold">
-          P
-        </div>
-        <div>
-          <div className="text-sm font-semibold leading-tight">Phố Mình</div>
-          <div className="mt-0.5 font-mono text-xs text-white/45">ADMIN CONSOLE</div>
-        </div>
-      </div>
-
-      <SidebarNav activeScreen={activeScreen} />
-    </aside>
-  );
-}
-
-function SidebarNav({ activeScreen }: { activeScreen: ScreenId | undefined }) {
-  const pathname = usePathname();
-  const { data: queues, reload } = useWorkQueues();
-  // Xử lý xong rồi chuyển trang là số báo cập nhật, không cần tải lại cả trang.
-  React.useEffect(() => {
-    void reload();
-  }, [pathname, reload]);
-  const pendingOf = (id: ScreenId) => queues?.find((queue) => queue.id === id)?.count ?? 0;
-
-  return (
-    <nav className="flex-1 overflow-y-auto p-2.5 pb-5">
-      {NAV.map((group) => (
-        <div key={group.label} className="mb-3.5">
-          <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wide text-white/40">
-            {group.label}
-          </div>
-          {group.items.map((item) => (
-            <SidebarNavItem
-              key={item.id}
-              item={item}
-              pending={pendingOf(item.id)}
-              active={item.id === activeScreen}
-            />
-          ))}
-        </div>
-      ))}
-    </nav>
-  );
-}
-
-function SidebarNavItem({
-  item,
-  pending,
-  active,
+function Topbar({
+  activeScreen,
+  navOpen,
+  onOpenNav,
+  sidebarHidden,
+  onShowSidebar,
 }: {
-  item: NavItem;
-  pending: number;
-  active: boolean;
+  activeScreen: ScreenId | undefined;
+  navOpen: boolean;
+  onOpenNav: () => void;
+  sidebarHidden: boolean;
+  onShowSidebar: () => void;
 }) {
-  const rowClassName = cn(
-    'mb-0.5 flex items-center gap-2 rounded-md px-2.5 py-2 text-sm',
-    active && 'bg-admin-green font-semibold text-white',
-    !active && 'text-white/70 hover:bg-white/5',
-  );
-
   return (
-    <Link href={item.href} className={rowClassName}>
-      <span className="w-5 flex-none font-mono text-xs opacity-60">{item.id}</span>
-      <span className="flex-1 leading-snug">{item.name}</span>
-      {pending > 0 && (
-        <span className="bg-admin-red flex-none rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold text-white">
-          {pending}
-        </span>
+    <header
+      className={cn(
+        HEADER_HEIGHT,
+        'admin-topbar flex flex-none items-center gap-3 bg-white/80 px-4 backdrop-blur-xl md:gap-4 md:px-6',
       )}
-      {item.notEnabled && <span className="flex-none text-xs text-white/45">Chưa bật</span>}
-    </Link>
-  );
-}
-
-function Topbar({ activeScreen }: { activeScreen: ScreenId | undefined }) {
-  return (
-    <header className="border-border bg-stone-25 flex min-h-16 flex-none items-center gap-4 border-b px-6 py-2.5">
+    >
+      <button
+        type="button"
+        onClick={onOpenNav}
+        aria-expanded={navOpen}
+        aria-controls="admin-sidebar"
+        className="border-input flex-none rounded-md border bg-white px-2.5 py-1.5 text-xs font-semibold md:hidden"
+      >
+        Menu
+      </button>
+      {sidebarHidden ? (
+        <button
+          type="button"
+          onClick={onShowSidebar}
+          aria-controls="admin-sidebar"
+          aria-label="Hiện thanh menu"
+          title="Hiện thanh menu"
+          className="border-input hidden flex-none items-center gap-1.5 rounded-lg border bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:text-stone-900 md:flex"
+        >
+          <PanelIcon direction="open" />
+          Menu
+        </button>
+      ) : null}
       <div className="min-w-0 flex-1">
         {activeScreen && (
           <>
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-xs text-stone-600">{activeScreen}</span>
-              <span className="text-foreground text-base font-semibold tracking-tight">
+              <h1 className="text-foreground text-base font-semibold tracking-tight">
                 {screenName(activeScreen)}
-              </span>
+              </h1>
             </div>
-            <div className="mt-0.5 text-xs text-stone-600">{screenDesc(activeScreen)}</div>
+            <p className="mt-0.5 truncate text-xs text-stone-600">{screenDesc(activeScreen)}</p>
           </>
         )}
       </div>

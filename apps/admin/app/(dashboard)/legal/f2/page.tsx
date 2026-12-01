@@ -1,105 +1,80 @@
 'use client';
 
-import { Pill } from '@/components/pill';
-import { useDataDeletions, type PendingDeletionItem } from '@/hooks/useDataDeletions';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton, SkeletonBlock } from '@/components/admin-loading';
+import { DeletionTable } from '@/components/data-deletion/deletion-table';
+import { DeletionToolbar } from '@/components/data-deletion/deletion-toolbar';
+import { PaginationControls } from '@/components/pagination-controls';
+import { useDataDeletions, type DataDeletionState } from '@/hooks/useDataDeletions';
+import { useClampPage } from '@/hooks/useUrlPage';
+import { GRACE_DAYS } from '@/lib/data-deletion-format';
+import { SEARCH_TOO_SHORT_TEXT, searchTooShort } from '@/lib/search-hint';
 
-// Xử lý yêu cầu xóa dữ liệu (tai-lieu-chuc-nang.md #104, NĐ 13/2023) — trước đây chỉ có luồng tự
-// động (cron hard-delete sau 30 ngày), admin không có cách nào chủ động xem/đẩy nhanh khi cần gấp
-// (VD yêu cầu chính thức qua kênh khác cần xử lý trong thời hạn luật định).
+// Xử lý yêu cầu xóa dữ liệu (tai-lieu-chuc-nang.md #104, NĐ 13/2023) — luồng tự động (cron hard-delete sau 30 ngày)
+// đã có sẵn; trang này để admin chủ động xem hàng đợi (gần hạn nhất trước) và đẩy nhanh khi có yêu cầu chính thức.
+// Lọc + phân trang 30 dòng ở server.
 export default function LegalF2Page() {
-  const { items, error, pendingId, expedite } = useDataDeletions();
-
+  const state = useDataDeletions();
+  const totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
+  useClampPage(state.page, totalPages, state.loaded, state.setPage);
   return (
-    <>
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      <div className="border-border bg-background overflow-hidden rounded-lg border">
-        <div className="grid grid-cols-12 gap-2 border-b border-stone-100 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          <div className="col-span-4">Tên</div>
-          <div className="col-span-3">Yêu cầu lúc</div>
-          <div className="col-span-3">Còn lại</div>
-          <div className="col-span-2">Hành động</div>
-        </div>
-        <ListBody items={items} pendingId={pendingId} onExpedite={(id) => void expedite(id)} />
+    <div className="flex flex-col gap-4">
+      <AdminError message={state.error} />
+      <div className="overflow-clip rounded-xl border border-stone-200 bg-white shadow-sm">
+        <DeletionToolbar state={state} />
+        <Body state={state} />
+        <p className="border-t border-stone-100 px-5 py-3 text-xs text-stone-600">
+          Hệ thống tự xoá vĩnh viễn lúc 03:00 sáng, ở lượt chạy đầu tiên sau khi đủ {GRACE_DAYS}{' '}
+          ngày kể từ lúc yêu cầu. Người dùng đăng nhập lại trước đó thì yêu cầu tự huỷ.
+        </p>
       </div>
-    </>
+      {state.total > state.pageSize ? (
+        <PaginationControls
+          page={state.page}
+          totalPages={totalPages}
+          total={state.total}
+          unit="yêu cầu"
+          loading={!state.loaded}
+          onChange={state.setPage}
+        />
+      ) : !state.loaded && !state.error && state.page > 1 ? (
+        // Đang sang trang khác (chưa có tổng): giữ chỗ thanh phân trang — đang ở trang > 1 thì chắc chắn có nó.
+        <SkeletonBlock label="" className="mt-3.5 block h-8 w-full" />
+      ) : null}
+    </div>
   );
 }
 
-function ListBody({
-  items,
-  pendingId,
-  onExpedite,
-}: {
-  items: PendingDeletionItem[] | null;
-  pendingId: string | null;
-  onExpedite: (userId: string) => void;
-}) {
-  if (items === null) return <div className="px-5 py-4 text-sm text-stone-600">Đang tải…</div>;
-  if (items.length === 0) {
+function emptyText(state: DataDeletionState): string {
+  if (searchTooShort(state.filters.search)) return SEARCH_TOO_SHORT_TEXT;
+  return state.filtering
+    ? 'Không có yêu cầu nào khớp bộ lọc.'
+    : 'Không có yêu cầu xoá dữ liệu nào đang chờ.';
+}
+
+function Body({ state }: { state: DataDeletionState }) {
+  if (!state.loaded) return state.error ? null : <AdminSkeleton />;
+  if (state.rows.length === 0) {
     return (
-      <div className="px-5 py-8 text-center text-sm text-stone-600">
-        Không có yêu cầu xoá dữ liệu nào đang chờ.
+      <div className="flex flex-col items-center gap-2 px-5 py-12 text-center text-sm text-stone-600">
+        <p>{emptyText(state)}</p>
+        {state.filtering ? (
+          <button
+            type="button"
+            onClick={state.clearFilters}
+            className="text-primary font-medium underline-offset-4 hover:underline"
+          >
+            Xoá bộ lọc
+          </button>
+        ) : null}
       </div>
     );
   }
   return (
-    <>
-      {items.map((item) => (
-        <DeletionRow
-          key={item.id}
-          item={item}
-          pending={pendingId === item.userId}
-          onExpedite={onExpedite}
-        />
-      ))}
-    </>
-  );
-}
-
-function DeletionRow({
-  item,
-  pending,
-  onExpedite,
-}: {
-  item: PendingDeletionItem;
-  pending: boolean;
-  onExpedite: (userId: string) => void;
-}) {
-  return (
-    <div className="border-stone-75 grid grid-cols-12 items-center gap-2 border-b px-5 py-3 text-sm last:border-0">
-      <div className="col-span-4">
-        <span className="block font-medium">{item.name}</span>
-        <span className="block font-mono text-xs text-stone-600">{item.phoneNumber}</span>
-      </div>
-      <div className="col-span-3 text-stone-700">
-        {new Date(item.requestedAt).toLocaleDateString('vi-VN')}
-      </div>
-      <div className="col-span-3">
-        <Pill tone={item.daysRemaining <= 3 ? 'bad' : 'neutral'}>{item.daysRemaining} ngày</Pill>
-      </div>
-      <div className="col-span-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => {
-            if (
-              window.confirm(
-                `Xoá vĩnh viễn tài khoản "${item.name}" ngay bây giờ? Không thể hoàn tác.`,
-              )
-            ) {
-              onExpedite(item.userId);
-            }
-          }}
-          className="border-admin-red-soft-border bg-admin-red-soft text-admin-red rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
-        >
-          {pending ? 'Đang xoá…' : 'Xử lý ngay'}
-        </button>
-      </div>
-    </div>
+    <DeletionTable
+      rows={state.rows}
+      pendingId={state.pendingId}
+      onExpedite={(requestId) => void state.expedite(requestId)}
+    />
   );
 }

@@ -1,5 +1,15 @@
-import type { ActualCostRow } from '@/app/(dashboard)/analytics/_components/actual-costs';
 import { useAdminResource } from '@/hooks/useAdminResource';
+
+/** 1 tháng chi phí thật admin nhập từ hoá đơn (cấu hình monthlyActualCosts), backend tính sẵn tổng và chia đầu người. */
+export interface ActualCostRow {
+  month: string;
+  sms: number;
+  storage: number;
+  maps: number;
+  total: number;
+  activeUsers: number;
+  costPerActiveUser: number | null;
+}
 
 export interface CostEstimateReport {
   windowDays: number;

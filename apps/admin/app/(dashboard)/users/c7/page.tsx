@@ -1,138 +1,80 @@
 'use client';
 
+import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
-import { AdminError } from '@/components/admin-error';
-import { useAdminErrorText } from '@/hooks/useAdminResource';
-import { adminFetch } from '@/lib/adminApi';
+import { ContentLookup } from '@/components/lookup/content-lookup';
+import { UserLookup } from '@/components/lookup/user-lookup';
+import { TabIndicator } from '@/components/tab-indicator';
+import { useAdminPermissions } from '@/hooks/useAdminPermissions';
 
-interface RevealResult {
-  wasAnonymous: boolean;
-  id: string;
-  realName: string | null;
-  nickname: string | null;
-  phoneNumber: string;
-}
+type Tab = 'post' | 'comment' | 'user';
 
-const inputClass = 'border-border w-full rounded-md border px-3 py-2 text-sm';
+const TABS: { value: Tab; label: string; hint: string; permission: string }[] = [
+  {
+    value: 'post',
+    label: 'Bài đăng',
+    hint: 'Tìm người viết thật của 1 bài đăng — kể cả bài đăng ẩn danh.',
+    permission: 'reveal_anonymous_identity',
+  },
+  {
+    value: 'comment',
+    label: 'Bình luận',
+    hint: 'Tìm người viết thật của 1 bình luận — kể cả bình luận ẩn danh.',
+    permission: 'reveal_anonymous_identity',
+  },
+  {
+    value: 'user',
+    label: 'Người dùng',
+    hint: 'Tìm theo SĐT, tên hoặc mã tài khoản rồi mở hồ sơ.',
+    permission: 'view_users',
+  },
+];
 
-// Tra cứu danh tính sau bài / bình luận ẩn danh: bắt buộc ghi lý do, mỗi lần tra đều ghi vào log truy cập dữ liệu (F3).
-export default function UsersC7Page() {
-  const errorText = useAdminErrorText();
-  const [type, setType] = React.useState<'post' | 'comment'>('post');
-  const [id, setId] = React.useState('');
-  const [reason, setReason] = React.useState('');
-  const [result, setResult] = React.useState<RevealResult | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
-  const canSubmit = id.trim().length > 0 && reason.trim().length >= 5 && !loading;
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      setResult(
-        await adminFetch<RevealResult>('/api/admin/anonymous-identity/reveal', {
-          method: 'POST',
-          body: JSON.stringify({ type, id: id.trim(), reason: reason.trim() }),
-        }),
-      );
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-  return (
-    <div className="max-w-xl">
-      <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        Chỉ tra cứu khi có lý do chính đáng (vi phạm nghiêm trọng, yêu cầu của cơ quan chức năng).
-        Mỗi lần tra đều được lưu lại kèm tên bạn và lý do.
+// Tra cứu (C7): người viết thật của bài / bình luận theo mã (bắt buộc lý do, lưu log F3), hoặc tìm người dùng để mở hồ
+// sơ. Tab chỉ hiện khi admin có quyền tương ứng.
+export default function LookupPage() {
+  const { can } = useAdminPermissions();
+  const tabs = TABS.filter((tab) => can(tab.permission));
+  const [tab, setTab] = React.useState<Tab>('post');
+  const active = tabs.find((item) => item.value === tab) ?? tabs[0];
+  if (!active) return null;
+  const header = (
+    <div className="flex flex-col gap-2">
+      <div
+        role="tablist"
+        aria-label="Tra cứu theo"
+        className="relative grid gap-1 rounded-xl bg-stone-100 p-1"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      >
+        <TabIndicator variant="pill" />
+        {tabs.map((item) => {
+          const selected = item.value === active.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setTab(item.value)}
+              className={cn(
+                'relative rounded-lg px-3 py-2 text-sm transition-colors',
+                selected
+                  ? 'text-primary bg-white font-semibold shadow-sm'
+                  : 'text-stone-700 hover:text-stone-900',
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
-      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
-        <RevealFields
-          type={type}
-          setType={setType}
-          id={id}
-          setId={setId}
-          reason={reason}
-          setReason={setReason}
-        />
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="self-start rounded-md bg-stone-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
-        >
-          {loading ? 'Đang tra…' : 'Tra cứu'}
-        </button>
-      </form>
-      <div className="mt-4">
-        <AdminError message={error} />
-      </div>
-      {result ? <RevealedAuthor result={result} /> : null}
+      <p className="text-sm text-stone-600">{active.hint}</p>
     </div>
   );
-}
-
-function RevealFields(props: {
-  type: 'post' | 'comment';
-  setType: (type: 'post' | 'comment') => void;
-  id: string;
-  setId: (id: string) => void;
-  reason: string;
-  setReason: (reason: string) => void;
-}) {
-  return (
-    <>
-      <label className="text-sm font-semibold">
-        Loại nội dung
-        <select
-          value={props.type}
-          onChange={(event) => props.setType(event.target.value as 'post' | 'comment')}
-          className={`${inputClass} mt-1 font-normal`}
-        >
-          <option value="post">Bài đăng</option>
-          <option value="comment">Bình luận</option>
-        </select>
-      </label>
-      <label className="text-sm font-semibold">
-        Mã nội dung
-        <input
-          value={props.id}
-          onChange={(event) => props.setId(event.target.value)}
-          className={`${inputClass} mt-1 font-normal`}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Lý do tra cứu (ít nhất 5 ký tự)
-        <textarea
-          value={props.reason}
-          onChange={(event) => props.setReason(event.target.value)}
-          rows={3}
-          className={`${inputClass} mt-1 font-normal`}
-        />
-      </label>
-    </>
-  );
-}
-
-function RevealedAuthor({ result }: { result: RevealResult }) {
-  return (
-    <dl className="border-border bg-background mt-2 rounded-lg border p-4 text-sm">
-      {!result.wasAnonymous ? (
-        <p className="mb-2 text-stone-600">
-          Nội dung này không ẩn danh, người viết đã công khai tên.
-        </p>
-      ) : null}
-      <dt className="font-semibold">Tên thật</dt>
-      <dd className="mb-2">{result.realName ?? '—'}</dd>
-      <dt className="font-semibold">Biệt danh</dt>
-      <dd className="mb-2">{result.nickname ?? '—'}</dd>
-      <dt className="font-semibold">Số điện thoại</dt>
-      <dd className="mb-2">{result.phoneNumber}</dd>
-      <dt className="font-semibold">Mã tài khoản</dt>
-      <dd className="font-mono text-xs">{result.id}</dd>
-    </dl>
+  return active.value === 'user' ? (
+    <UserLookup header={header} />
+  ) : (
+    <ContentLookup key={active.value} type={active.value} header={header} />
   );
 }

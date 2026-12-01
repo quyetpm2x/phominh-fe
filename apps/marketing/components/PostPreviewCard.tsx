@@ -6,12 +6,17 @@ export function PostPreviewCard({ post }: { post: PublicPost }) {
   return (
     <article className="border-border rounded-[20px] border bg-white p-6 shadow-[0_10px_30px_rgba(16,24,40,.06)]">
       <header className="flex items-center gap-3">
-        <span className="from-primary flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gradient-to-br to-[#1A4794] text-base font-bold text-white">
+        <span
+          aria-hidden="true"
+          className="from-primary flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gradient-to-br to-[#1A4794] text-base font-bold text-white"
+        >
           {post.authorName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-bold text-gray-900">{post.authorName}</div>
-          <div className="text-[12.5px] text-gray-600">
+          <div className="text-[15px] font-bold text-gray-900 [overflow-wrap:anywhere]">
+            {post.authorName}
+          </div>
+          <div className="text-[12.5px] text-gray-800">
             {formatPostTime(post.createdAt)}
             {post.addressText ? ` · ${post.addressText}` : ''}
           </div>
@@ -37,15 +42,15 @@ export function PostPreviewCard({ post }: { post: PublicPost }) {
               width={image.width ?? undefined}
               height={image.height ?? undefined}
               loading="lazy"
-              className="aspect-square h-full w-full bg-gray-100 object-cover"
+              className="aspect-square h-full w-full bg-gray-100 object-cover outline outline-1 -outline-offset-1 outline-black/10"
             />
           ))}
         </div>
       ) : null}
 
-      <footer className="mt-4 flex gap-5 border-t border-black/5 pt-3.5 text-[13.5px] text-gray-700">
-        <span>{post.likeCount} lượt thích</span>
-        <span>{post.commentCount} bình luận</span>
+      <footer className="mt-4 flex gap-5 border-t border-black/5 pt-3.5 text-[13.5px] text-gray-800">
+        <span>{post.likeCount.toLocaleString('vi-VN')} lượt thích</span>
+        <span>{post.commentCount.toLocaleString('vi-VN')} bình luận</span>
       </footer>
     </article>
   );

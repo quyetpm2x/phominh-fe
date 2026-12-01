@@ -1,41 +1,302 @@
+@import '@pho-minh/ui/src/styles/theme.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import '@pho-minh/ui/src/styles/theme.css';
-
-/* Bảng màu Admin Console — ghi đè các biến semantic dùng chung trong theme.css bằng nguồn
-   Admin.dc.html (packages/design-tokens/src/colors.ts: stone/adminGreen/adminAmber/adminRed).
-   Component trong packages/ui đọc các biến này qua Tailwind (bg-primary, border-border, ...)
-   nên chỉ cần đổi giá trị ở đây là toàn bộ component dùng chung tự chuyển sang nhận diện admin. */
+/* Nhận diện rượu vang của Admin Console (dải #800021 → #FFE4D8, xem tailwind.config.ts); trạng thái nguy hiểm/cảnh báo
+   vẫn giữ màu riêng (đỏ gạch ngả cam, vàng hổ phách) để không lẫn với màu thương hiệu. */
 :root {
-  --color-background: #eeece7;
-  --color-foreground: #17150f;
-
-  --color-primary: #1f6f52;
+  --color-background: #fcede8;
+  --color-foreground: #2b0d16;
+  --color-primary: #881144;
   --color-primary-foreground: #ffffff;
-
-  --color-secondary: #f4f2ec;
-  --color-secondary-foreground: #17150f;
-
-  --color-accent: #1f6f52;
+  --color-secondary: #fce8ed;
+  --color-secondary-foreground: #2b0d16;
+  --color-accent: #b5305a;
   --color-accent-foreground: #ffffff;
-
-  --color-muted: #f4f2ec;
-  --color-muted-foreground: #5d5950;
-
+  --color-muted: #fff5f1;
+  --color-muted-foreground: #77535a;
   --color-destructive: #c2492f;
   --color-destructive-foreground: #ffffff;
-
   --color-success: #1f6f52;
   --color-success-foreground: #ffffff;
-
   --color-warning: #c9902a;
-  --color-warning-foreground: #17150f;
+  --color-warning-foreground: #2b0d16;
+  --color-border: #efd9d5;
+  /* Viền ô nhập: 4.3:1 trên trắng, 3.8:1 trên nền thẻ (WCAG 1.4.11 cần 3:1). */
+  --color-input: #957077;
+  --color-ring: #c24366;
+  --radius: 0.75rem;
+}
 
-  --color-border: #e0dcd3;
-  --color-input: #e0dcd3;
-  --color-ring: #1f6f52;
+/* Nền giấy ấm + 2 dải sóng rượu vang mờ ở góc trên-phải và dưới-trái (như lụa vang hắt sáng) — đủ cho thẻ kính phía
+   trên có màu để "ăn" qua, nhưng nhạt hẳn ở vùng giữa nơi đặt bảng số liệu. */
+body {
+  background:
+    radial-gradient(60% 45% at 100% 0%, rgb(194 67 102 / 0.22), transparent 70%),
+    radial-gradient(40% 30% at 92% 8%, rgb(136 17 68 / 0.16), transparent 70%),
+    radial-gradient(55% 45% at 0% 100%, rgb(181 48 90 / 0.2), transparent 70%),
+    radial-gradient(35% 25% at 6% 96%, rgb(255 105 180 / 0.14), transparent 70%),
+    linear-gradient(135deg, #fffbf9 0%, #fff3ee 55%, #ffe9df 100%);
+  background-attachment: fixed;
+  color: var(--color-foreground);
+}
 
-  --radius: 0.6875rem;
+/* Thẻ kính: mọi khối nội dung (nền trắng + bóng) trong vùng chính hơi trong để nền rượu vang ánh qua, viền trắng mờ ở
+   mép trên như mặt kính bắt sáng. Chữ vẫn trên nền ≥ 90% trắng nên tương phản không đổi. */
+#admin-main :where(.bg-white.shadow-sm, .bg-white.shadow-md) {
+  background-color: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+/* Nút / chip chính: chuyển sắc rượu vang → mâm xôi, có vệt sáng trong ở mép trên; di chuột thì đậm lại. */
+.bg-primary:not(.admin-tab-indicator) {
+  background-image: linear-gradient(135deg, #a3205a 0%, #881144 55%, #6e0c34 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 6px 16px -8px rgb(136 17 68 / 0.6);
+}
+.bg-primary:not(.admin-tab-indicator):where(:hover:not(:disabled)) {
+  background-image: linear-gradient(135deg, #8f1a4e 0%, #76103b 55%, #5c0a2c 100%);
+}
+
+/* Thanh bên — điểm nhấn của cả console: đêm rượu vang đậm dần xuống đáy, một quầng hồng #FF69B4 rất nhẹ ở góc dưới
+   như ánh đèn hắt lên ly vang. Chỉ là nền, chữ trên đó luôn trắng / trắng ngà (≥9:1). */
+.admin-sidebar {
+  background:
+    radial-gradient(120% 55% at 0% 100%, rgb(255 105 180 / 0.22), transparent 60%),
+    radial-gradient(90% 40% at 100% 0%, rgb(194 67 102 / 0.28), transparent 65%),
+    linear-gradient(172deg, #3d0819 0%, #6a0d33 50%, #9a1d4f 100%);
+}
+
+.admin-login-brand {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgb(255 105 180 / 0.28), transparent 55%),
+    radial-gradient(ellipse at 92% 82%, rgb(194 67 102 / 0.4), transparent 50%),
+    radial-gradient(ellipse at 60% 40%, rgb(181 48 90 / 0.25), transparent 60%),
+    linear-gradient(155deg, #24050f, #4a0a1e 45%, #800021);
+}
+
+/* Thanh tiêu đề: thay viền dưới phẳng bằng 1 đường kẻ 2px chuyển sắc rượu vang → mâm xôi → hồng, nhạt dần sang phải —
+   nối mạch màu từ thanh bên sang vùng nội dung mà không tô màu lên chính nội dung. */
+.admin-topbar {
+  position: relative;
+}
+
+.admin-topbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #800021 0%,
+    #b5305a 35%,
+    #ff69b4 65%,
+    rgb(255 105 180 / 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Mục đang chọn ở thanh bên: viên thuốc trắng chữ rượu vang nổi trên nền vang, bóng đổ xuống (không quầng). */
+.admin-nav-active {
+  box-shadow: 0 8px 20px -10px rgb(36 5 15 / 0.7);
+}
+
+::selection {
+  background: #f7ceda;
+  color: #2b0d16;
+}
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #881144;
+  outline-offset: 3px;
+}
+
+/* Trình duyệt tự điền (autofill) tô nền xanh nhạt lên ô nhập — lạc tông giao diện. Giữ nền trắng + chữ màu chữ chính;
+   transition dài để Chrome không chớp nền xanh lúc vừa điền. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover {
+  -webkit-text-fill-color: #2b0d16;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  caret-color: #2b0d16;
+  transition: background-color 600000s 0s;
+}
+
+/* Lúc focus: giữ cả quầng focus của ô (FIELD dùng ring = box-shadow #F7CEDA 2px) — nếu không sẽ bị lớp nền trên đè mất. */
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #2b0d16;
+  -webkit-box-shadow:
+    0 0 0 1000px #ffffff inset,
+    0 0 0 2px #f7ceda;
+}
+
+/* Màu chính #881144 gần như chìm trên nền sidebar rượu vang — đổi vòng focus sang trắng ở đó. */
+.admin-sidebar :where(a, button):focus-visible {
+  outline-color: #ffffff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a) {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  /* Danh sách của AdminSelect: hiện nhanh từ phía nút (ease-out mũ), không nảy. */
+  .admin-select-pop {
+    animation: admin-select-pop 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes admin-select-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  /* Hộp thoại (AdminDialog + modal chi tiết bài): mở thì nổi lên nhẹ từ dưới + nền tối dần; đóng thì lùi xuống nhanh hơn.
+     Thời lượng đóng phải khớp DIALOG_CLOSE_MS ở components/admin-dialog.tsx. */
+  .admin-dialog[open],
+  .admin-modal-in {
+    animation: admin-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .admin-dialog[open]::backdrop,
+  .admin-overlay-in {
+    animation: admin-fade-in 200ms ease-out;
+  }
+  .admin-dialog[data-closing],
+  .admin-modal-out {
+    animation: admin-dialog-out 140ms ease-in forwards;
+  }
+  .admin-dialog[data-closing]::backdrop,
+  .admin-overlay-out {
+    animation: admin-fade-out 140ms ease-in forwards;
+  }
+
+  @keyframes admin-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  @keyframes admin-dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  @keyframes admin-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes admin-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* Gạch trượt đã sẵn sàng (components/tab-indicator.tsx) → ẩn viền / nền tĩnh của tab đang chọn để không thấy 2 gạch. */
+[data-tab-indicator] > :is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']),
+[data-tab-indicator]
+  > *
+  > :is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) {
+  border-bottom-color: transparent;
+}
+[data-tab-indicator][data-tab-pill]
+  > :is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']),
+[data-tab-indicator][data-tab-pill]
+  > *
+  > :is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Gạch / nền tab trượt — chỉ sau lần đặt vị trí đầu tiên. */
+  .admin-tab-indicator[data-animate] {
+    transition:
+      transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      width 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      height 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Khung xương (AdminSkeleton) chỉ hiện nếu tải lâu hơn ~150ms — tải nhanh thì không nháy khung xương. */
+  .admin-skeleton-in {
+    animation: admin-fade-in 200ms ease-out 150ms both;
+  }
+  /* Khối dữ liệu (ReportPanel...) hiện dần khi tải xong, thay cho việc bật phụt ra sau khung xương. */
+  .admin-panel-in {
+    animation: admin-panel-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes admin-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* Viền focus của tab vẽ VÀO TRONG: thanh tab thường cuộn ngang (overflow) nên viền lệch ra ngoài bị cắt mất trên/dưới,
+   chỉ còn 2 vạch dọc lạ hai bên tab. */
+[data-tab-indicator] :where(a, button):focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+[data-tab-pill] :where(a, button):focus-visible {
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+
+/* Thanh cuộn: mảnh, bo tròn, cùng tông — vùng nội dung rượu vang nhạt; sidebar trắng mờ trên nền tối. Thanh kéo có viền
+   trong suốt (background-clip) để trông như viên thuốc nằm giữa rãnh. Rê chuột vào vùng cuộn thì thanh đậm lên. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgb(136 17 68 / 0.2) padding-box;
+}
+:hover::-webkit-scrollbar-thumb {
+  background-color: rgb(136 17 68 / 0.32);
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: rgb(136 17 68 / 0.5);
+}
+
+.admin-sidebar ::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.14);
+}
+.admin-sidebar :hover::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.28);
+}
+.admin-sidebar ::-webkit-scrollbar-thumb:hover,
+.admin-sidebar ::-webkit-scrollbar-thumb:active {
+  background-color: rgb(255 255 255 / 0.45);
+}
+
+/* Firefox (không có ::-webkit-scrollbar): dùng thuộc tính chuẩn. Chỉ áp ở đây vì Chrome mới sẽ bỏ qua toàn bộ style
+   ::-webkit-scrollbar ở trên nếu thấy scrollbar-color. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(136 17 68 / 0.3) transparent;
+  }
+  .admin-sidebar * {
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
 }

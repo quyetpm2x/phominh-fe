@@ -1,165 +1,235 @@
 'use client';
 
+import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
+import { useAnimatedClose } from '@/components/admin-dialog';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton, SkeletonBlock } from '@/components/admin-loading';
+import { HideReasonDialog } from '@/components/hide-reason-dialog';
+import { IdGroup } from '@/components/id-chip';
 import { PostDetailBody } from '@/components/post-detail-body';
-import { useAdminPostDetail } from '@/hooks/useAdminPosts';
-import { STATUS_LABEL } from '@/lib/post-detail-labels';
+import { ModalFooter } from '@/components/post-detail-footer';
+import { availableExtraOp, moderationCopy } from '@/components/post-moderation-copy';
+import { useAdminPostDetail, type AdminPostDetail } from '@/hooks/useAdminPosts';
+import { usePostComments } from '@/hooks/usePostComments';
+import {
+  moderationKey,
+  type ModerationOp,
+  type ModerationRequest,
+  type PostExtraOp,
+} from '@/hooks/usePostModeration';
 
-type HideTarget = { kind: 'post' } | { kind: 'comment'; commentId: string };
+/**
+ * Cờ "đã đổi gì trong modal": `afterApply` nối sau 1 thao tác, thành công thì bật cờ; ẩn / bỏ ẩn bình luận thì làm mới đúng
+ * luồng đó (giữ các trang bình luận đã tải).
+ */
+function useChangeFlag(refreshThread: (commentId: string) => Promise<void>) {
+  const changed = React.useRef(false);
+  const afterApply = React.useCallback(
+    (request: ModerationRequest, ok: boolean) => {
+      if (!ok) return false;
+      changed.current = true;
+      if (request.target.kind === 'comment') void refreshThread(request.target.commentId);
+      return true;
+    },
+    [refreshThread],
+  );
+  return [changed, afterApply] as const;
+}
 
 // Modal chi tiết 1 bài đăng — mở từ click 1 dòng trong bảng quản lý bài đăng (mục 120). Ảnh/bình
 // luận là dữ liệu THẬT. Ẩn
-// bài/bình luận đều bắt buộc ghi lý do trước khi gọi API (HidePostDto/HideCommentDto phía backend
-// từ chối nếu thiếu — dialog ở đây chỉ là UX, backend mới là chốt chặn thật).
-export function PostDetailModal({ postId, onClose }: { postId: string; onClose: () => void }) {
-  const { detail, error, loading, hiding, hide, hidingCommentId, hideComment } =
-    useAdminPostDetail(postId);
-  const [hideTarget, setHideTarget] = React.useState<HideTarget | null>(null);
-
-  async function confirmHide(reason: string) {
-    if (!hideTarget) return;
-    const ok =
-      hideTarget.kind === 'post'
-        ? await hide(reason)
-        : await hideComment(hideTarget.commentId, reason);
-    if (ok) setHideTarget(null);
-  }
+// bài/bình luận, đóng khảo sát, huỷ sự kiện đều bắt buộc ghi lý do trước khi gọi API (HidePostDto/HideCommentDto phía backend
+// từ chối nếu thiếu — dialog ở đây chỉ là UX, backend mới là chốt chặn thật). Bấm nền tối ngoài hộp → đóng; đang mở hộp hỏi
+// lý do ẩn thì không (tránh mất lý do đang gõ). Thân modal nền kem "bảng tin" như Dòng tin của app, thẻ bài trắng nổi lên trên.
+export function PostDetailModal({
+  postId,
+  highlightCommentId,
+  onClose,
+}: {
+  postId: string;
+  /** Bình luận đang bị báo cáo: làm nổi và cuộn tới trong danh sách. */
+  highlightCommentId?: string;
+  /** `changed`: trong lúc mở có ẩn / hiện lại bài hay bình luận, đóng khảo sát, huỷ sự kiện — nơi gọi chỉ tải lại danh sách khi true. */
+  onClose: (changed: boolean) => void;
+}) {
+  const { detail, error, loading, pendingKey, apply } = useAdminPostDetail(postId);
+  const comments = usePostComments(detail, highlightCommentId);
+  const [changed, afterApply] = useChangeFlag(comments.refreshThread);
+  const [request, setRequest] = React.useState<ModerationRequest | null>(null);
+  const { closing, requestClose } = useAnimatedClose(() => onClose(changed.current));
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-4 py-8">
-      <div className="border-border flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-white shadow-xl">
-        <ModalHeader onClose={onClose} />
-
-        <div className="overflow-y-auto px-5 py-4">
-          {error && (
-            <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-3.5 rounded-md border px-3 py-2 text-xs">
-              {error}
-            </div>
-          )}
-          {loading || !detail ? (
-            <div className="py-10 text-center text-sm text-stone-600">Đang tải…</div>
-          ) : (
-            <PostDetailBody
-              detail={detail}
-              hidingCommentId={hidingCommentId}
-              onHideComment={(commentId) => setHideTarget({ kind: 'comment', commentId })}
-            />
-          )}
-        </div>
-
-        {detail && (
-          <ModalFooter status={detail.status} onHidePost={() => setHideTarget({ kind: 'post' })} />
+    <ModalFrame
+      closing={closing}
+      onBackdrop={request ? undefined : () => requestClose()}
+      overlay={
+        request && (
+          <HideReasonDialog
+            loading={pendingKey === moderationKey(request.target)}
+            {...moderationCopy(request)}
+            onConfirm={(reason) => apply(request, reason).then((ok) => afterApply(request, ok))}
+            onClose={() => setRequest(null)}
+          />
+        )
+      }
+    >
+      <ModalHeader
+        ids={detail ? { postId: detail.id, authorId: detail.authorId } : null}
+        loading={!detail && !error}
+        onClose={() => requestClose()}
+      />
+      <div className="overflow-y-auto bg-[#F4EFE9] px-4 py-4">
+        <AdminError message={error} />
+        {error && !detail ? null : loading || !detail ? (
+          <AdminSkeleton />
+        ) : (
+          <PostDetailBody
+            detail={detail}
+            comments={comments}
+            pendingCommentId={pendingKey}
+            highlightCommentId={highlightCommentId}
+            onModerateComment={(commentId, op) =>
+              setRequest({ target: { kind: 'comment', commentId }, op })
+            }
+          />
         )}
       </div>
+      <PostFooter
+        detail={detail}
+        failed={!!error}
+        onModerate={(op) => setRequest({ target: { kind: 'post' }, op })}
+      />
+    </ModalFrame>
+  );
+}
 
-      {hideTarget && (
-        <HideReasonDialog
-          loading={hideTarget.kind === 'post' ? hiding : hidingCommentId === hideTarget.commentId}
-          title={hideTarget.kind === 'post' ? 'Ẩn bài đăng?' : 'Ẩn bình luận?'}
-          description={
-            hideTarget.kind === 'post'
-              ? 'Bài đăng sẽ không còn hiển thị với người dùng nào nữa.'
-              : 'Bình luận và mọi reply trực tiếp của nó sẽ không còn hiển thị với ai.'
-          }
-          onConfirm={(reason) => void confirmHide(reason)}
-          onCancel={() => setHideTarget(null)}
-        />
+// Khung modal: nền tối + hộp trắng, mở/đóng có hiệu ứng (lớp CSS ở app/globals.css). `overlay` nằm trên hộp (hộp hỏi lý do ẩn).
+function ModalFrame({
+  closing,
+  onBackdrop,
+  overlay,
+  backdropClassName = 'z-40 bg-black/50 py-8',
+  panelClassName = 'flex max-h-full max-w-lg flex-col overflow-hidden',
+  children,
+}: {
+  closing: boolean;
+  /** Bấm đúng vào nền (không phải hộp bên trong) thì gọi. */
+  onBackdrop?: () => void;
+  overlay?: React.ReactNode;
+  backdropClassName?: string;
+  panelClassName?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onBackdrop?.();
+      }}
+      className={cn(
+        'fixed inset-0 flex items-center justify-center px-4',
+        backdropClassName,
+        closing ? 'admin-overlay-out' : 'admin-overlay-in',
       )}
+    >
+      <div
+        className={cn(
+          'border-border w-full rounded-xl border bg-white shadow-xl',
+          panelClassName,
+          closing ? 'admin-modal-out' : 'admin-modal-in',
+        )}
+      >
+        {children}
+      </div>
+      {overlay}
     </div>
   );
 }
 
-function ModalHeader({ onClose }: { onClose: () => void }) {
+// Đầu modal: tiêu đề + mã bài / người đăng (luôn thấy, không phải cuộn xuống) + nút đóng.
+function ModalHeader({
+  ids,
+  loading,
+  onClose,
+}: {
+  ids: { postId: string; authorId: string } | null;
+  /** Chưa có chi tiết bài → khung xương đúng chỗ dòng mã bài / người đăng. */
+  loading: boolean;
+  onClose: () => void;
+}) {
   return (
-    <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
-      <div className="text-sm font-semibold">Chi tiết bài đăng</div>
+    <div className="flex items-center gap-3 border-b border-stone-100 px-5 py-3.5">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-base font-semibold text-stone-900">Chi tiết bài đăng</h2>
+        {ids ? (
+          <IdGroup
+            className="mt-1.5"
+            items={[
+              { label: 'Bài', id: ids.postId },
+              { label: 'Người đăng', id: ids.authorId },
+            ]}
+          />
+        ) : loading ? (
+          <SkeletonBlock label="Đang tải mã bài" className="mt-1.5 h-6 w-72 max-w-full" />
+        ) : null}
+      </div>
       <button
+        autoFocus
+        aria-label="Đóng chi tiết bài đăng"
         type="button"
         onClick={onClose}
-        className="rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900"
       >
-        Đóng ✕
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          className="size-4"
+        >
+          <path d="m4 4 8 8M12 4l-8 8" />
+        </svg>
       </button>
     </div>
   );
 }
 
-function ModalFooter({
-  status,
-  onHidePost,
+/** Chân modal; lúc đang tải là khung xương cao bằng chân thật (trạng thái + câu giải thích + nút) để modal không nhảy. */
+function PostFooter({
+  detail,
+  failed,
+  onModerate,
 }: {
-  status: keyof typeof STATUS_LABEL;
-  onHidePost: () => void;
+  detail: AdminPostDetail | null;
+  /** Tải lỗi mà chưa có bài → không có chân. */
+  failed: boolean;
+  onModerate: (op: ModerationOp | PostExtraOp) => void;
 }) {
+  if (detail) {
+    return (
+      <ModalFooter
+        status={detail.status}
+        expiresAt={detail.expiresAt ?? null}
+        extraOp={availableExtraOp(detail, new Date())}
+        onModerate={onModerate}
+      />
+    );
+  }
+  if (failed) return null;
   return (
-    <div className="flex items-center justify-between border-t border-stone-100 bg-stone-50 px-5 py-3.5">
-      <span className="text-xs text-stone-600">
-        Trạng thái: <span className="font-medium">{STATUS_LABEL[status]}</span>
-      </span>
-      <button
-        type="button"
-        disabled={status !== 'active'}
-        onClick={onHidePost}
-        className="border-admin-red-soft-border text-admin-red rounded-md border bg-white px-3 py-1.5 text-xs font-semibold hover:bg-red-50 disabled:opacity-40"
-      >
-        Ẩn bài đăng
-      </button>
-    </div>
-  );
-}
-
-function HideReasonDialog({
-  title,
-  description,
-  loading,
-  onConfirm,
-  onCancel,
-}: {
-  title: string;
-  description: string;
-  loading: boolean;
-  onConfirm: (reason: string) => void;
-  onCancel: () => void;
-}) {
-  const [reason, setReason] = React.useState('');
-  const canSubmit = reason.trim().length >= 5;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-      <div className="border-border w-full max-w-sm rounded-xl border bg-white p-5 shadow-xl">
-        <div className="text-sm font-semibold">{title}</div>
-        <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{description}</p>
-
-        <label className="mt-3.5 block text-xs font-medium text-stone-700">
-          Lý do ẩn <span className="text-admin-red">*</span>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Bắt buộc — tối thiểu 5 ký tự, ví dụ: nội dung phản cảm/spam..."
-            rows={3}
-            className="border-border mt-1.5 w-full rounded-md border px-3 py-2 text-sm font-normal text-stone-900"
-          />
-        </label>
-
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-md border border-stone-200 px-3 py-1.5 text-xs font-medium"
-          >
-            Huỷ
-          </button>
-          <button
-            type="button"
-            disabled={!canSubmit || loading}
-            onClick={() => onConfirm(reason.trim())}
-            className="bg-admin-red rounded-md px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-          >
-            {loading ? 'Đang ẩn…' : 'Xác nhận ẩn'}
-          </button>
-        </div>
+    <div
+      role="status"
+      aria-label="Đang tải trạng thái bài"
+      className="flex items-center gap-4 border-t border-stone-200 bg-white px-5 py-3.5"
+    >
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <SkeletonBlock label="" className="block h-4 w-24" />
+        <SkeletonBlock label="" className="block h-3.5 w-56 max-w-full" />
       </div>
+      <SkeletonBlock label="" className="h-9 w-28 rounded-lg" />
     </div>
   );
 }

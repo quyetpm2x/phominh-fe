@@ -1,152 +1,87 @@
 'use client';
 
+import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
-import { Pill } from '@/components/pill';
-import {
-  useAccountLock,
-  type AccountStatus,
-  type AdminUserLookupResult,
-} from '@/hooks/useAccountLock';
-import { lockActions, restrictedUntilFor } from '@/lib/accountLockActions';
-import type { Tone } from '@/lib/types';
+import { LockActionForm } from '@/components/account-lock/lock-action-form';
+import { LockUserCard } from '@/components/account-lock/lock-user-card';
+import { LockedUsersList } from '@/components/account-lock/locked-users-list';
+import { RestrictionGuide } from '@/components/account-lock/restriction-guide';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton, LoadingButton } from '@/components/admin-loading';
+import { useAccountLock } from '@/hooks/useAccountLock';
+import { useOnUserChanged } from '@/hooks/useUserAction';
+import { FIELD } from '@/lib/field-styles';
 
-const STATUS_LABEL: Record<AccountStatus, string> = {
-  active: 'Đang hoạt động',
-  restricted: 'Đang hạn chế',
-  banned: 'Đã khoá',
-};
-
-const STATUS_TONE: Record<AccountStatus, Tone> = {
-  active: 'ok',
-  restricted: 'warn',
-  banned: 'bad',
-};
-
-// Khóa/mở khóa tài khoản — C5 (tai-lieu-chuc-nang.md #95). Trước đây chỉ là SpecPlaceholder dù
-// PATCH admin/users/:id/status đã chạy thật — thiếu đúng 1 khâu: cách tìm ra userId cần khoá.
+// Khoá / hạn chế / mở lại tài khoản — C5 (tai-lieu-chuc-nang.md #95). Tìm đúng 1 người theo SĐT hoặc mã → xem tình
+// trạng → chọn mức xử lý + lý do → xác nhận. Bên phải luôn có bảng giải thích các mức để chọn đúng.
 export default function UsersC5Page() {
-  const { result, error, loading, applying, lookup, applyStatus } = useAccountLock();
+  const { result, error, loading, lookup, refresh } = useAccountLock();
+  // Xử lý xong (ở form dưới hay ở modal hồ sơ mở từ đây) đều phát sự kiện "người dùng đổi" → tải lại thẻ đúng 1 lần.
+  useOnUserChanged(result?.id ?? '', () => void refresh());
+  return (
+    <div className="grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <LockSearch loading={loading} onSearch={(query) => void lookup(query)} />
+        <AdminError message={error} />
+        {result ? (
+          <section className="flex flex-col gap-5 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+            <LockUserCard user={result} />
+            <div className="border-t border-stone-100 pt-5">
+              <LockActionForm
+                key={`${result.id}-${result.accountStatus}`}
+                userId={result.id}
+                status={result.accountStatus}
+              />
+            </div>
+          </section>
+        ) : loading ? (
+          <AdminSkeleton rows={2} />
+        ) : (
+          <p className="text-sm text-stone-600">
+            Tìm theo số điện thoại / mã tài khoản, hoặc chọn 1 người trong danh sách bên dưới.
+          </p>
+        )}
+        <LockedUsersList
+          selectedId={result?.id ?? null}
+          onSelect={(id) => {
+            // Đang chọn sẵn người này thì chỉ cuộn lên, không tải lại.
+            if (id !== result?.id) void lookup(id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      </div>
+      <RestrictionGuide />
+    </div>
+  );
+}
+
+function LockSearch(props: { loading: boolean; onSearch: (query: string) => void }) {
   const [query, setQuery] = React.useState('');
-  const [reason, setReason] = React.useState('');
-
   return (
-    <div className="max-w-xl">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void lookup(query);
-        }}
-        className="flex gap-2"
-      >
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="SĐT hoặc mã tài khoản"
-          className="border-border flex-1 rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={loading || !query.trim()}
-          className="rounded-md bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
-        >
-          {loading ? 'Đang tìm…' : 'Tìm'}
-        </button>
-      </form>
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mt-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      {result ? (
-        <UserPanel
-          result={result}
-          reason={reason}
-          setReason={setReason}
-          applying={applying}
-          onApply={(status, restrictedUntil) => void applyStatus(status, reason, restrictedUntil)}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function UserPanel({
-  result,
-  reason,
-  setReason,
-  applying,
-  onApply,
-}: {
-  result: AdminUserLookupResult;
-  reason: string;
-  setReason: (v: string) => void;
-  applying: boolean;
-  onApply: (status: AccountStatus, restrictedUntil?: string) => void;
-}) {
-  return (
-    <div className="border-border bg-background mt-4 rounded-lg border p-4">
-      <div className="flex items-center gap-2">
-        <span className="font-semibold">{result.realName ?? 'Cư dân Phố Mình'}</span>
-        <span className="text-sm text-stone-600">{result.phoneNumber}</span>
-        <Pill tone={STATUS_TONE[result.accountStatus]}>{STATUS_LABEL[result.accountStatus]}</Pill>
-      </div>
-      <div className="mt-1 text-xs text-stone-600">
-        Biệt danh: {result.nickname ?? '—'} · Người tin tưởng: {result.trusters} · Tham gia{' '}
-        {new Date(result.createdAt).toLocaleDateString('vi-VN')}
-      </div>
-      {result.statusReason ? (
-        <div className="mt-1.5 text-xs text-stone-700">
-          Lý do hiện tại: {result.statusReason}
-          {result.restrictedUntil
-            ? ` — tới ${new Date(result.restrictedUntil).toLocaleString('vi-VN')}`
-            : ''}
-        </div>
-      ) : null}
-
-      <textarea
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        placeholder="Lý do (bắt buộc khi khoá/hạn chế) — hiện cho chính user xem"
-        className="border-border mt-3 w-full rounded-md border px-3 py-2 text-sm"
-        rows={2}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onSearch(query);
+      }}
+      className="flex gap-2"
+    >
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        aria-label="Tìm tài khoản theo SĐT hoặc mã tài khoản"
+        placeholder="Số điện thoại (0901 234 567) hoặc mã tài khoản"
+        className={cn(FIELD, 'w-auto min-w-0 flex-1')}
       />
-
-      <ActionButtons result={result} reason={reason} applying={applying} onApply={onApply} />
-    </div>
-  );
-}
-
-function ActionButtons({
-  result,
-  reason,
-  applying,
-  onApply,
-}: {
-  result: AdminUserLookupResult;
-  reason: string;
-  applying: boolean;
-  onApply: (status: AccountStatus, restrictedUntil?: string) => void;
-}) {
-  return (
-    <div className="mt-3 flex flex-wrap gap-2">
-      {lockActions(result.accountStatus).map((action) => (
-        <button
-          key={action.label}
-          type="button"
-          disabled={applying || (action.needsReason && !reason.trim())}
-          onClick={() => onApply(action.status, restrictedUntilFor(action, Date.now()))}
-          className={`rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50 ${
-            action.danger
-              ? 'border-admin-red-soft-border bg-admin-red-soft text-admin-red'
-              : 'border-stone-200 bg-white'
-          }`}
-        >
-          {action.label}
-        </button>
-      ))}
-    </div>
+      <LoadingButton
+        loading={props.loading}
+        type="submit"
+        disabled={props.loading || !query.trim()}
+        className="bg-primary hover:bg-admin-wine-dark rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      >
+        Tìm
+      </LoadingButton>
+    </form>
   );
 }

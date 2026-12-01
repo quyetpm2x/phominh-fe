@@ -13,7 +13,7 @@ const NAME = 'text-sm font-semibold';
 // Chưa có link store thì hiện "Sắp có", không bấm được.
 export function StoreButtons() {
   return (
-    <div id="tai-app" className="mt-5 flex scroll-mt-6 flex-wrap gap-2.5">
+    <div id="tai-app" className="mt-5 flex flex-wrap gap-2.5">
       {STORES.map(({ name, href }) =>
         href ? (
           <a

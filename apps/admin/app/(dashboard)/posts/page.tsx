@@ -1,162 +1,149 @@
 'use client';
 
+import { cn } from '@pho-minh/ui';
 import { useState } from 'react';
 
-import { Pill } from '@/components/pill';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton, LoadingButton } from '@/components/admin-loading';
 import { PostDetailModal } from '@/components/post-detail-modal';
-import { useAdminPostsList, type AdminPostListItem } from '@/hooks/useAdminPosts';
-import type { Tone } from '@/lib/types';
+import { POST_GRID, PostRow } from '@/components/posts/post-row';
+import { PostsToolbar } from '@/components/posts/posts-toolbar';
+import type { AdminPostListItem } from '@/hooks/useAdminPosts';
+import { usePostsList } from '@/hooks/usePostsList';
+import { fetchedAtLabel } from '@/lib/payout-list';
+import { totalLabel } from '@/lib/post-list';
 
-const STATUS_LABEL: Record<AdminPostListItem['status'], string> = {
-  active: 'Đang hiện',
-  removed: 'Đã gỡ',
-  expired: 'Hết hạn',
-};
-
-const STATUS_TONE: Record<AdminPostListItem['status'], Tone> = {
-  active: 'ok',
-  removed: 'bad',
-  expired: 'neutral',
-};
-
-// Quản lý bài đăng — ngoài phạm vi 117 mục gốc, bổ sung theo yêu cầu (tai-lieu-chuc-nang.md mục
-// 120). Chỉ xem, sort mặc định theo thời gian đăng mới nhất. Thao tác ẩn/xoá bài đã có sẵn ở luồng
-// report (B1), không lặp lại ở đây.
+// Quản lý bài đăng J1 (tai-lieu-chuc-nang.md mục 120). Phân trang con trỏ: mỗi lần "Xem thêm" chỉ đọc 30 bài kế theo index,
+// không đếm lại tổng (bảng triệu bài vẫn nhanh như bảng trăm bài). Mỗi bộ lọc cache riêng, chỉ tải lại khi bấm Tải lại;
+// ẩn / bỏ ẩn trong modal xong thì chỉ tải lại đúng bài đó.
 export default function PostsPage() {
-  const { posts, total, page, pageSize, error, loading, goToPage } = useAdminPostsList();
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const list = usePostsList();
   const [openPostId, setOpenPostId] = useState<string | null>(null);
+  const page = list.page;
 
   return (
     <>
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
+      <section
+        aria-label="Danh sách bài đăng"
+        className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm"
+      >
+        <PostsToolbar
+          value={list.filters}
+          totalText={page ? totalLabel(page.total, page.totalKind) : ''}
+          loading={page === null && !list.error}
+          fetchedText={list.fetchedAt ? fetchedAtLabel(list.fetchedAt) : ''}
+          refreshing={list.refreshing}
+          onReload={() => void list.reload()}
+          onChange={list.setFilters}
+        />
+        <AdminError message={list.error} className="mx-5 mt-4" />
+        <div className="overflow-x-auto">
+          <div className="min-w-[52rem]">
+            <ListHeader />
+            {!list.error || page !== null ? (
+              <PostsListBody
+                posts={page?.items ?? null}
+                filtered={Object.values(list.filters).some(Boolean)}
+                onSelect={setOpenPostId}
+              />
+            ) : null}
+          </div>
         </div>
-      ) : null}
+        {page && page.items.length > 0 ? (
+          <LoadMore
+            shown={page.items.length}
+            total={totalLabel(page.total, page.totalKind)}
+            hasMore={page.nextCursor !== null}
+            loading={list.loadingMore}
+            error={list.moreError}
+            onMore={() => void list.loadMore()}
+          />
+        ) : null}
+      </section>
 
-      <div className="border-border bg-background overflow-hidden rounded-lg border">
-        <div className="grid grid-cols-12 gap-2 border-b border-stone-100 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          <div className="col-span-5">Nội dung</div>
-          <div className="col-span-2">Tác giả</div>
-          <div className="col-span-1">Trạng thái</div>
-          <div className="col-span-1">Vote</div>
-          <div className="col-span-1">B.luận</div>
-          <div className="col-span-1">Ảnh</div>
-          <div className="col-span-1">Đăng lúc</div>
-        </div>
-        <PostsListBody posts={posts} onSelect={setOpenPostId} />
-      </div>
-
-      {total > 0 && (
-        <PaginationControls
-          page={page}
-          totalPages={totalPages}
-          total={total}
-          loading={loading}
-          onChange={(p) => void goToPage(p)}
+      {openPostId && (
+        <PostDetailModal
+          postId={openPostId}
+          onClose={(changed) => {
+            setOpenPostId(null);
+            // Chỉ xem rồi đóng thì không gọi gì; có thao tác thì tải lại đúng bài đó.
+            if (changed) void list.refreshPost(openPostId);
+          }}
         />
       )}
-
-      {openPostId && <PostDetailModal postId={openPostId} onClose={() => setOpenPostId(null)} />}
     </>
+  );
+}
+
+function ListHeader() {
+  return (
+    <div
+      className={cn(
+        POST_GRID,
+        'bg-stone-25 border-b border-stone-200 px-5 py-2 text-xs font-semibold text-stone-600',
+      )}
+    >
+      <div className="pl-[3.75rem]">Bài đăng</div>
+      <div>Tác giả</div>
+      <div className="text-right">Tương tác</div>
+      <div className="text-right">Đăng lúc</div>
+    </div>
   );
 }
 
 function PostsListBody({
   posts,
+  filtered,
   onSelect,
 }: {
   posts: AdminPostListItem[] | null;
+  filtered: boolean;
   onSelect: (id: string) => void;
 }) {
-  if (posts === null) return <div className="px-5 py-4 text-sm text-stone-600">Đang tải…</div>;
+  if (posts === null) return <AdminSkeleton />;
   if (posts.length === 0) {
     return (
-      <div className="px-5 py-8 text-center text-sm text-stone-600">Chưa có bài đăng nào.</div>
+      <div className="px-5 py-12 text-center text-sm text-stone-600">
+        {filtered ? 'Không có bài đăng nào khớp bộ lọc.' : 'Chưa có bài đăng nào.'}
+      </div>
     );
   }
   return (
     <>
       {posts.map((p) => (
-        <PostRow key={p.id} post={p} onSelect={onSelect} />
+        <PostRow key={p.id} post={p} onSelect={() => onSelect(p.id)} />
       ))}
     </>
   );
 }
 
-// Cả dòng là 1 nút mở modal chi tiết (PostDetailModal) — link sang trang tác giả (C2) đã có sẵn
-// trong modal đó nên không lặp lại link lồng trong dòng ở đây (tránh <a> lồng trong <button>).
-function PostRow({
-  post: p,
-  onSelect,
-}: {
-  post: AdminPostListItem;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(p.id)}
-      className="border-stone-75 grid w-full grid-cols-12 items-center gap-2 border-b px-5 py-3 text-left text-sm last:border-0 hover:bg-stone-50"
-    >
-      <div className="col-span-5 min-w-0">
-        <p className="truncate">{p.content || '(không có nội dung chữ)'}</p>
-        {p.isSeeded && <span className="text-admin-amber-text text-xs">Bài mồi admin</span>}
-      </div>
-      <div className="col-span-2 min-w-0 text-xs">
-        <span className="block truncate font-medium text-stone-700">{p.authorName}</span>
-        <span className="block truncate text-stone-500">Biệt danh: {p.authorNickname ?? '—'}</span>
-      </div>
-      <div className="col-span-1">
-        <Pill tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Pill>
-      </div>
-      <div className="col-span-1 font-mono text-xs">{p.voteCount}</div>
-      <div className="col-span-1 font-mono text-xs">{p.commentCount}</div>
-      <div className="col-span-1 font-mono text-xs">{p.imageCount}</div>
-      <div className="col-span-1 text-xs text-stone-600">
-        {new Date(p.createdAt).toLocaleDateString('vi-VN')}
-      </div>
-    </button>
-  );
-}
-
-function PaginationControls({
-  page,
-  totalPages,
-  total,
-  loading,
-  onChange,
-}: {
-  page: number;
-  totalPages: number;
-  total: number;
+function LoadMore(props: {
+  shown: number;
+  total: string;
+  hasMore: boolean;
   loading: boolean;
-  onChange: (page: number) => void;
+  error: string | null;
+  onMore: () => void;
 }) {
   return (
-    <div className="mt-3.5 flex items-center justify-between text-sm text-stone-600">
-      <span>
-        Trang {page}/{totalPages} — {total.toLocaleString('vi-VN')} bài đăng
+    <div className="flex flex-col items-center gap-2 border-t border-stone-200 px-5 py-4 text-xs text-stone-600">
+      <AdminError message={props.error} />
+      <span className="tabular-nums">
+        Đang hiện {props.shown.toLocaleString('vi-VN')}
+        {props.total ? ` / ${props.total}` : ''}
       </span>
-      <div className="flex gap-2">
-        <button
+      {props.hasMore ? (
+        <LoadingButton
           type="button"
-          disabled={loading || page <= 1}
-          onClick={() => onChange(page - 1)}
-          className="border-border rounded-md border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
+          loading={props.loading}
+          onClick={props.onMore}
+          className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50"
         >
-          Trước
-        </button>
-        <button
-          type="button"
-          disabled={loading || page >= totalPages}
-          onClick={() => onChange(page + 1)}
-          className="border-border rounded-md border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
-        >
-          Sau
-        </button>
-      </div>
+          Xem thêm 30 bài
+        </LoadingButton>
+      ) : (
+        <span>Đã hết bài.</span>
+      )}
     </div>
   );
 }

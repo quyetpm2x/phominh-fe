@@ -1,121 +1,77 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import * as React from 'react';
 
-import { Pill } from '@/components/pill';
-import { useAdminLeaderboard, type LeaderboardSnapshotEntry } from '@/hooks/useAdminLeaderboard';
+import { AdminError } from '@/components/admin-error';
+import { AdminSkeleton } from '@/components/admin-loading';
+import { FinalizedBoard } from '@/components/leaderboard/finalized-board';
+import { LeaderboardToolbar, type BoardMode } from '@/components/leaderboard/leaderboard-toolbar';
+import { LiveBoard } from '@/components/leaderboard/live-board';
+import { useLeaderboardPeriods } from '@/hooks/useAdminLeaderboard';
+import { currentVnPeriod, periodLabel, type LeaderboardFilter } from '@/lib/leaderboard-format';
 
-// Xem bảng xếp hạng thưởng đã chốt theo tháng (tai-lieu-chuc-nang.md #116, ScreenId I2) — trước đây
-// route leaderboard chỉ có phía mobile. CHỈ XEM — không có hành động sửa số liệu/phát lại thưởng
-// nào được mô tả trong tài liệu gốc. 1 bảng chung (2026-10-26), điểm = số người tin tưởng tăng ròng.
+// Bảng xếp hạng thưởng (tai-lieu-chuc-nang.md #116, I2) — CHỈ XEM. Tab "đang chạy" = bảng sống (giống tab "Tháng này" trong
+// app); tab "đã chốt" chọn 1 tháng trước = kết quả LeaderboardSnapshot (cron ngày 1 hằng tháng). Bộ lọc tên / thưởng giữ
+// nguyên khi đổi tab hay đổi tháng để so cùng 1 người qua các kỳ.
 export default function LeaderboardSnapshotsPage() {
-  const { entries, error, loading, load } = useAdminLeaderboard();
-  const [period, setPeriod] = useState('');
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
+  const periods = useLeaderboardPeriods();
+  const [mode, setMode] = React.useState<BoardMode>('live');
+  const [month, setMonth] = React.useState<string | null>(null);
+  const [filter, setFilter] = React.useState<LeaderboardFilter>({ search: '', reward: 'all' });
+  // Trang của bảng: đổi bộ lọc / tab / tháng thì về trang 1.
+  const [page, setPage] = React.useState(1);
+  const current = currentVnPeriod();
+  const finalized = (periods.data ?? []).filter((p) => p.period !== current);
+  // Chưa chọn tháng → tháng chốt gần nhất.
+  const meta = finalized.find((p) => p.period === month) ?? finalized[0];
   return (
-    <div>
-      <FilterBar
-        period={period}
-        setPeriod={setPeriod}
-        loading={loading}
-        onSearch={() => void load(period)}
-      />
-
-      {error ? (
-        <div className="border-admin-red-soft-border bg-admin-red-soft text-admin-red mb-4 rounded-lg border px-4 py-3 text-sm">
-          {error}
-        </div>
-      ) : null}
-
-      <div className="border-border bg-background overflow-hidden rounded-lg border">
-        <div className="grid grid-cols-12 gap-2 border-b border-stone-100 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          <div className="col-span-1">Hạng</div>
-          <div className="col-span-5">Tên</div>
-          <div className="col-span-3">Người tin tưởng tăng</div>
-          <div className="col-span-3">Tiền thưởng</div>
-        </div>
-        <SnapshotBody entries={entries} />
-      </div>
-    </div>
-  );
-}
-
-function FilterBar({
-  period,
-  setPeriod,
-  loading,
-  onSearch,
-}: {
-  period: string;
-  setPeriod: (v: string) => void;
-  loading: boolean;
-  onSearch: () => void;
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-end gap-2">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSearch();
+    <section
+      aria-label="Bảng xếp hạng thưởng"
+      className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm"
+    >
+      <LeaderboardToolbar
+        mode={mode}
+        liveLabel={`${periodLabel(current)} · đang chạy`}
+        onMode={(next) => {
+          setMode(next);
+          setPage(1);
         }}
-        className="flex items-end gap-2"
-      >
-        <div>
-          <label htmlFor="lb-period" className="mb-1 block text-xs font-semibold text-stone-600">
-            Kỳ (YYYY-MM)
-          </label>
-          <input
-            id="lb-period"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            placeholder="Bỏ trống = kỳ vừa kết thúc"
-            className="border-border rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-md bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
-        >
-          {loading ? 'Đang tải…' : 'Xem'}
-        </button>
-      </form>
-    </div>
+        months={finalized.map((p) => ({ value: p.period, label: periodLabel(p.period) }))}
+        monthsLoading={periods.loading}
+        month={meta?.period ?? null}
+        onMonth={(next) => {
+          setMonth(next);
+          setPage(1);
+        }}
+        filter={filter}
+        onFilter={(patch) => {
+          setFilter((value) => ({ ...value, ...patch }));
+          setPage(1);
+        }}
+      />
+      {mode === 'live' ? (
+        <LiveBoard filter={filter} page={page} onPage={setPage} />
+      ) : meta ? (
+        <FinalizedBoard meta={meta} filter={filter} page={page} onPage={setPage} />
+      ) : (
+        <FinalEmpty error={periods.error} loading={periods.data === null} />
+      )}
+    </section>
   );
 }
 
-function SnapshotBody({ entries }: { entries: LeaderboardSnapshotEntry[] | null }) {
-  if (entries === null) return <div className="px-5 py-4 text-sm text-stone-600">Đang tải…</div>;
-  if (entries.length === 0) {
+function FinalEmpty({ error, loading }: { error: string | null; loading: boolean }) {
+  if (error) return <AdminError message={error} className="m-5" />;
+  if (loading) {
     return (
-      <div className="px-5 py-8 text-center text-sm text-stone-600">
-        Chưa có kết quả xếp hạng cho kỳ này.
+      <div className="px-5 py-3">
+        <AdminSkeleton rows={4} compact />
       </div>
     );
   }
   return (
-    <>
-      {entries.map((entry) => (
-        <div
-          key={entry.userId}
-          className="border-stone-75 grid grid-cols-12 items-center gap-2 border-b px-5 py-3 text-sm last:border-0"
-        >
-          <div className="col-span-1 font-mono font-semibold">#{entry.rank}</div>
-          <div className="col-span-5 font-medium">{entry.name}</div>
-          <div className="col-span-3 font-mono">{entry.score.toLocaleString('vi-VN')}</div>
-          <div className="col-span-3">
-            {entry.rewardAmount ? (
-              <Pill tone="ok">{entry.rewardAmount.toLocaleString('vi-VN')}₫</Pill>
-            ) : (
-              <span className="text-stone-500">—</span>
-            )}
-          </div>
-        </div>
-      ))}
-    </>
+    <p className="px-5 py-10 text-center text-sm text-stone-600">
+      Chưa có tháng nào được chốt. Kỳ đầu tiên chốt vào ngày 1 tháng sau.
+    </p>
   );
 }

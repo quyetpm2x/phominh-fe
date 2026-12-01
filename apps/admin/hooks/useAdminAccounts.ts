@@ -1,13 +1,16 @@
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { useAdminErrorText } from './useAdminResource';
+
+import { adminFetch } from '@/lib/adminApi';
 
 export interface AdminAccountItem {
   id: string;
   email: string;
   name: string;
   isOwner: boolean;
+  /** Đang bật xác thực 2 lớp (server không trả secret). */
+  twoFactorEnabled: boolean;
   createdAt: string;
   permissionKeys: string[];
 }
@@ -29,12 +32,12 @@ export interface CreateAdminInput {
 // Tạo + xem danh sách tài khoản admin (tai-lieu-chuc-nang.md #111/#113) — trước đây nút "Thêm
 // admin" không có onClick nào và không có route liệt kê admin hiện có.
 export function useAdminAccounts() {
-  const router = useRouter();
+  const errorText = useAdminErrorText();
   const [admins, setAdmins] = React.useState<AdminAccountItem[] | null>(null);
   const [permissions, setPermissions] = React.useState<PermissionOption[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [creating, setCreating] = React.useState(false);
-  const [savingId, setSavingId] = React.useState<string | null>(null);
+  // Thao tác ghi đang chạy: 'create' | 'perm:<id>' | '2fa:<id>' — suy ra creating / savingId / resettingId.
+  const [busy, setBusy] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     setError(null);
@@ -46,51 +49,54 @@ export function useAdminAccounts() {
       setAdmins(adminList);
       setPermissions(permissionList);
     } catch (err) {
-      if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-        router.push('/login');
-        return;
-      }
-      setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
+      setError(errorText(err));
     }
-  }, [router]);
+  }, [errorText]);
 
   React.useEffect(() => {
     void load();
   }, [load]);
 
-  async function createAdmin(input: CreateAdminInput): Promise<boolean> {
-    setCreating(true);
+  // Sau 1 thao tác chỉ danh sách admin đổi — bảng quyền là danh mục cố định, không tải lại.
+  const reloadAdmins = React.useCallback(async () => {
+    setAdmins(await adminFetch<AdminAccountItem[]>('/api/admin/admins'));
+  }, []);
+
+  /** Chạy 1 thao tác ghi rồi tải lại danh sách; lỗi hiện ở `error`. */
+  async function mutate(key: string, path: string, init: RequestInit): Promise<boolean> {
+    setBusy(key);
     setError(null);
     try {
-      await adminFetch('/api/admin/admins', { method: 'POST', body: JSON.stringify(input) });
-      await load();
+      await adminFetch(path, init);
+      await reloadAdmins();
       return true;
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : 'Không tạo được admin');
+      setError(errorText(err));
       return false;
     } finally {
-      setCreating(false);
+      setBusy(null);
     }
   }
+  const idOf = (prefix: string) => (busy?.startsWith(prefix) ? busy.slice(prefix.length) : null);
 
-  // Sửa/thu hồi quyền admin đã cấp (tai-lieu-chuc-nang.md #112) — thay THẲNG toàn bộ tập quyền.
-  async function updatePermissions(adminId: string, permissionKeys: string[]): Promise<boolean> {
-    setSavingId(adminId);
-    setError(null);
-    try {
-      await adminFetch(`/api/admin/admins/${adminId}/permissions`, {
+  return {
+    admins,
+    permissions,
+    error,
+    creating: busy === 'create',
+    savingId: idOf('perm:'),
+    resettingId: idOf('2fa:'),
+    createAdmin: (input: CreateAdminInput) =>
+      mutate('create', '/api/admin/admins', { method: 'POST', body: JSON.stringify(input) }),
+    // Sửa/thu hồi quyền admin đã cấp (tai-lieu-chuc-nang.md #112) — thay THẲNG toàn bộ tập quyền.
+    updatePermissions: (adminId: string, permissionKeys: string[]) =>
+      mutate(`perm:${adminId}`, `/api/admin/admins/${adminId}/permissions`, {
         method: 'PATCH',
         body: JSON.stringify({ permissionKeys }),
-      });
-      await load();
-      return true;
-    } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : 'Không lưu được quyền');
-      return false;
-    } finally {
-      setSavingId(null);
-    }
-  }
-
-  return { admins, permissions, error, creating, savingId, createAdmin, updatePermissions };
+      }),
+    // Admin mất điện thoại: tắt 2FA của người đó (cần manage_admins; 2FA của Owner chỉ Owner đặt lại được — server chặn).
+    // Server đổi dấu phiên nên mọi phiên của người đó bị đăng xuất, và ghi nhật ký thao tác `reset_2fa`.
+    resetTwoFactor: (adminId: string) =>
+      mutate(`2fa:${adminId}`, `/api/admin/admins/${adminId}/2fa`, { method: 'DELETE' }),
+  };
 }

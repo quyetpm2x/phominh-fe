@@ -3,3 +3,29 @@
 @tailwind utilities;
 
 @import '@pho-minh/ui/src/styles/theme.css';
+
+/* Header dính phía trên (từ md): chừa chỗ để mục neo (#dk, #qrt…) và phần tử được focus không bị che. */
+html {
+  scroll-padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 6.25rem;
+  }
+}
+
+/* Người dùng bật "giảm chuyển động": tắt hiệu ứng lặp vô hạn (trôi, nhấp nháy, vòng lan, vệt sáng)
+   và thay hiệu ứng trượt lên khi vào trang bằng mờ dần tại chỗ. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pmfloat,
+  .animate-pmpulse,
+  .animate-pmring,
+  .animate-pmsweep {
+    animation: none;
+  }
+
+  .animate-pmup {
+    animation-name: pmfade;
+  }
+}

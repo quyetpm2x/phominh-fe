@@ -1,44 +1,91 @@
 'use client';
 
+import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
-export function Card({ title, children }: { title: string; children: React.ReactNode }) {
+import { IntegerInput } from '@/components/integer-input';
+import { SaveActions } from '@/components/save-actions';
+import { FIELD, FIELD_HINT, FIELD_LABEL } from '@/lib/field-styles';
+
+// Khối dựng trang A5: Section (1 nhóm cấu hình, có id để mục lục nhảy tới) → SettingRow (nhãn + giải thích bên trái,
+// ô điều khiển bên phải) → InlineSetting (ô nhập + Lưu/Huỷ chỉ hiện khi đã sửa).
+
+export function SettingRow({
+  label,
+  hint,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  hint?: React.ReactNode;
+  /** id của ô nhập để bấm nhãn là vào ô. */
+  htmlFor?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="border-border bg-background rounded-lg border p-5">
-      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+    <div className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
+      <div className="min-w-0">
+        <label htmlFor={htmlFor} className={FIELD_LABEL}>
+          {label}
+        </label>
+        {hint ? <div className={cn(FIELD_HINT, 'mt-0.5 text-sm')}>{hint}</div> : null}
+      </div>
       {children}
-    </section>
+    </div>
   );
 }
 
-export function TextSetting(props: {
+/** Số cấu hình hiển thị có dấu chấm hàng nghìn — parseConfigInteger đọc lại được dạng này. */
+export const formatConfigNumber = (value: number) => value.toLocaleString('vi-VN');
+
+export function InlineSetting(props: {
   label: string;
-  hint: string;
+  hint?: React.ReactNode;
   value: string;
+  /** Đơn vị hiện ngay sau ô (người, tin, đ…). */
+  suffix?: string;
+  numeric?: boolean;
+  saving: boolean;
   onSave: (text: string) => void;
 }) {
   const [text, setText] = React.useState(props.value);
   React.useEffect(() => setText(props.value), [props.value]);
+  const id = React.useId();
+  const dirty = text.trim() !== props.value;
   return (
-    <div className="mb-3">
-      <div className="text-sm font-semibold">{props.label}</div>
-      <div className="mb-1 text-xs text-stone-600">{props.hint}</div>
-      <div className="flex gap-2">
-        <input
-          value={text}
-          aria-label={props.label}
-          onChange={(event) => setText(event.target.value)}
-          className="border-border flex-1 rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="button"
-          disabled={text === props.value}
-          onClick={() => props.onSave(text)}
-          className="rounded-md bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
-        >
-          Lưu
-        </button>
-      </div>
-    </div>
+    <SettingRow label={props.label} hint={props.hint} htmlFor={id}>
+      {/* Bọc <form> để nhấn Enter trong ô cũng lưu như bấm nút. */}
+      <form
+        className="flex flex-wrap items-center gap-2 md:justify-end"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (dirty) props.onSave(text.trim());
+        }}
+      >
+        <div className="flex items-center gap-2">
+          {props.numeric ? (
+            <IntegerInput
+              id={id}
+              value={text}
+              onChange={setText}
+              className={cn(FIELD, 'w-40 text-right tabular-nums')}
+            />
+          ) : (
+            <input
+              id={id}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              className={cn(FIELD, 'w-40')}
+            />
+          )}
+          {props.suffix ? (
+            <span className="w-10 text-sm text-stone-600">{props.suffix}</span>
+          ) : null}
+        </div>
+        {dirty || props.saving ? (
+          <SaveActions label="Lưu" saving={props.saving} onCancel={() => setText(props.value)} />
+        ) : null}
+      </form>
+    </SettingRow>
   );
 }

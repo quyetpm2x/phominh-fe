@@ -109,11 +109,11 @@ export default function AboutPage() {
 function ValueRow({ index, title, body }: { index: number; title: string; body: string }) {
   return (
     <div className="border-border to-background gap-4.5 flex rounded-[18px] border bg-gradient-to-b from-white p-5">
-      <span className="text-accent-text font-mono text-[13px] font-semibold">
+      <span aria-hidden="true" className="text-accent-text font-mono text-[13px] font-semibold">
         {String(index).padStart(2, '0')}
       </span>
       <div>
-        <div className="text-ink text-[16.5px] font-bold">{title}</div>
+        <h3 className="text-ink text-[16.5px] font-bold">{title}</h3>
         <p className="mt-1.5 text-sm leading-[1.65] text-gray-800 [text-wrap:pretty]">{body}</p>
       </div>
     </div>

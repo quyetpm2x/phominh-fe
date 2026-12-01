@@ -1,83 +1,92 @@
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { useAdminErrorText } from './useAdminResource';
 
-export interface PilotAreaItem {
+import { adminFetch } from '@/lib/adminApi';
+import type { PilotAreaValue } from '@/lib/pilot-area-form';
+
+/** Khu không kèm số liệu — `/api/admin/pilot-areas/options`, cho ô chọn khu / bản đồ (không quét địa lý mỗi lần mở trang). */
+export interface PilotAreaOption {
   id: string;
   name: string;
   lat: number;
   lng: number;
   radiusKm: number;
+  estimatedResidents: number | null;
   isActive: boolean;
   createdAt: string;
+}
+
+export const PILOT_AREA_OPTIONS_PATH = '/api/admin/pilot-areas/options';
+
+export interface PilotAreaItem extends PilotAreaOption {
   userCount: number;
   postCount: number;
 }
 
-export interface CreatePilotAreaInput {
-  name: string;
-  lat: number;
-  lng: number;
-  radiusKm: number;
-}
-
 // Quản lý khu vực thí điểm (tai-lieu-chuc-nang.md #101) — dữ liệu THẬT từ bảng pilot_areas (mới),
 // không phải mock AREAS[] cũ.
+type PendingWrite = { kind: 'create' | 'update' | 'toggle'; id: string | null } | null;
+
 export function usePilotAreas() {
-  const router = useRouter();
+  const errorText = useAdminErrorText();
   const [areas, setAreas] = React.useState<PilotAreaItem[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [creating, setCreating] = React.useState(false);
-  const [togglingId, setTogglingId] = React.useState<string | null>(null);
+  const [pending, setPending] = React.useState<PendingWrite>(null);
 
   const load = React.useCallback(async () => {
     setError(null);
     try {
-      const data = await adminFetch<PilotAreaItem[]>('/api/admin/pilot-areas');
-      setAreas(data);
+      setAreas(await adminFetch<PilotAreaItem[]>('/api/admin/pilot-areas'));
     } catch (err) {
-      if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-        router.push('/login');
-        return;
-      }
-      setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
+      setError(errorText(err));
     }
-  }, [router]);
+  }, [errorText]);
 
   React.useEffect(() => {
     void load();
   }, [load]);
 
-  async function create(input: CreatePilotAreaInput): Promise<boolean> {
-    setCreating(true);
+  // Mọi thao tác ghi: gọi API rồi tải lại danh sách. Trả true khi xong để form tự đóng.
+  async function write(next: NonNullable<PendingWrite>, path: string, init: RequestInit) {
+    setPending(next);
     setError(null);
     try {
-      await adminFetch('/api/admin/pilot-areas', { method: 'POST', body: JSON.stringify(input) });
+      await adminFetch(path, init);
       await load();
       return true;
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : 'Không tạo được khu vực');
+      setError(errorText(err));
       return false;
     } finally {
-      setCreating(false);
+      setPending(null);
     }
   }
 
-  async function toggleActive(id: string, isActive: boolean): Promise<void> {
-    setTogglingId(id);
-    try {
-      await adminFetch(`/api/admin/pilot-areas/${id}/active`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isActive }),
-      });
-      await load();
-    } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : 'Không cập nhật được');
-    } finally {
-      setTogglingId(null);
-    }
-  }
+  const base = '/api/admin/pilot-areas';
+  const create = (input: PilotAreaValue) =>
+    write({ kind: 'create', id: null }, base, { method: 'POST', body: JSON.stringify(input) });
+  // Sửa tên/tâm/bán kính — chỉ gửi trường đã đổi.
+  const update = (id: string, patch: Partial<PilotAreaValue>) =>
+    write({ kind: 'update', id }, `${base}/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  const toggleActive = (id: string, isActive: boolean) =>
+    write({ kind: 'toggle', id }, `${base}/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    });
 
-  return { areas, error, creating, togglingId, create, toggleActive };
+  return {
+    areas,
+    error,
+    reload: load,
+    creating: pending?.kind === 'create',
+    savingId: pending?.kind === 'update' ? pending.id : null,
+    togglingId: pending?.kind === 'toggle' ? pending.id : null,
+    create,
+    update,
+    toggleActive,
+  };
 }

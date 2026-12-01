@@ -1,8 +1,10 @@
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
+import { useAdminErrorText } from './useAdminResource';
+
 import type { AccountStatus } from '@/lib/accountLockActions';
-import { AdminApiError, adminFetch } from '@/lib/adminApi';
+import { adminFetch } from '@/lib/adminApi';
+import { queryMatchesUser } from '@/lib/lookup-match';
 
 export type { AccountStatus };
 
@@ -18,56 +20,45 @@ export interface AdminUserLookupResult {
   createdAt: string;
 }
 
-// Tra cứu + khoá/mở khoá tài khoản (tai-lieu-chuc-nang.md #95) — trước đây PATCH admin/users/:id/status
-// đã chạy thật nhưng không có UI/cách nào tìm ra userId cần khoá.
+// Tra cứu 1 tài khoản để khoá / hạn chế / mở lại (thao tác chạy qua useUserAction) (tai-lieu-chuc-nang.md #95).
+// Không gọi API thừa: tìm lại đúng người đang hiện (cùng SĐT / mã) thì bỏ qua — chỉ `refresh` (sau khi xử lý) mới tải lại;
+// bấm nhanh nhiều người thì chỉ nhận kết quả của lần bấm cuối.
 export function useAccountLock() {
-  const router = useRouter();
+  const errorText = useAdminErrorText();
   const [result, setResult] = React.useState<AdminUserLookupResult | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
-  const [applying, setApplying] = React.useState(false);
+  const latest = React.useRef(0);
 
-  async function lookup(query: string): Promise<void> {
-    if (!query.trim()) return;
+  async function fetchUser(query: string): Promise<void> {
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     try {
       const data = await adminFetch<AdminUserLookupResult>(
-        `/api/admin/users/lookup?query=${encodeURIComponent(query.trim())}`,
+        `/api/admin/users/lookup?query=${encodeURIComponent(query)}`,
       );
-      setResult(data);
+      if (request === latest.current) setResult(data);
     } catch (err) {
-      if (err instanceof AdminApiError && err.message.includes('hết hạn')) {
-        router.push('/login');
-        return;
-      }
+      if (request !== latest.current) return;
       setResult(null);
-      setError(err instanceof AdminApiError ? err.message : 'Không kết nối được máy chủ');
+      setError(errorText(err));
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }
 
-  async function applyStatus(
-    status: AccountStatus,
-    reason: string,
-    restrictedUntil?: string,
-  ): Promise<void> {
-    if (!result) return;
-    setApplying(true);
-    setError(null);
-    try {
-      await adminFetch(`/api/admin/users/${result.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status, reason: reason || undefined, restrictedUntil }),
-      });
-      await lookup(result.id);
-    } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : 'Không cập nhật được');
-    } finally {
-      setApplying(false);
-    }
+  /** Tìm 1 người; trùng người đang hiện thì không gọi lại. */
+  function lookup(query: string): Promise<void> {
+    const trimmed = query.trim();
+    if (!trimmed || (result && queryMatchesUser(trimmed, result))) return Promise.resolve();
+    return fetchUser(trimmed);
   }
 
-  return { result, error, loading, applying, lookup, applyStatus };
+  /** Tải lại người đang hiện (vừa bị xử lý ở đây hoặc ở modal hồ sơ). */
+  function refresh(): Promise<void> {
+    return result ? fetchUser(result.id) : Promise.resolve();
+  }
+
+  return { result, error, loading, lookup, refresh };
 }

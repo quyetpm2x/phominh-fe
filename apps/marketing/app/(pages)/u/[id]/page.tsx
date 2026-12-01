@@ -50,10 +50,13 @@ export default async function SharedProfilePage({ params }: PageProps) {
           <img
             src={profile.avatarUrl}
             alt=""
-            className="h-16 w-16 flex-none rounded-full object-cover"
+            className="h-16 w-16 flex-none rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
           />
         ) : (
-          <div className="bg-primary flex h-16 w-16 flex-none items-center justify-center rounded-full text-2xl font-bold text-white">
+          <div
+            aria-hidden="true"
+            className="bg-primary flex h-16 w-16 flex-none items-center justify-center rounded-full text-2xl font-bold text-white"
+          >
             {profile.name.charAt(0)}
           </div>
         )}
@@ -61,7 +64,7 @@ export default async function SharedProfilePage({ params }: PageProps) {
           <h1 className="text-[22px] font-bold leading-[1.25] tracking-[-0.01em]">
             {profile.name}
           </h1>
-          <p className="mt-0.5 text-[14px] text-gray-600">{profile.trustBadgeLabel}</p>
+          <p className="mt-0.5 text-[14px] text-gray-800">{profile.trustBadgeLabel}</p>
           <p className="mt-1 text-[14px] text-gray-800">
             <strong>{profile.trusters.toLocaleString('vi-VN')}</strong> người tin tưởng ·{' '}
             <strong>{profile.postCount.toLocaleString('vi-VN')}</strong> tin đã đăng
@@ -83,7 +86,7 @@ export default async function SharedProfilePage({ params }: PageProps) {
           Chưa có app? Tìm hiểu {BRAND}
         </Link>
       </div>
-      <p className="mt-3 text-[13px] leading-[1.6] text-gray-600">
+      <p className="mt-3 text-[13px] leading-[1.6] text-gray-800">
         Xem tin đã đăng và nhắn tin cho hàng xóm ngay trong app.
       </p>
     </main>
