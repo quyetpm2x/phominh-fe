@@ -1,8 +1,7 @@
 import { LoadingButton, SkeletonBlock } from '@/components/admin-loading';
 import { fetchedAtLabel } from '@/lib/payout-list';
 
-// Dòng trạng thái cổng chi hộ + mốc cập nhật + nút Tải lại. Trang không tự tải lại: dữ liệu lấy từ cache, chỉ gọi API khi
-// bấm nút này (hoặc khi chưa từng tải).
+// Trang không tự tải lại: dữ liệu lấy từ cache, chỉ gọi API khi bấm Tải lại hoặc chưa từng tải.
 export function RefreshBar({
   message,
   fetchedAt,
@@ -10,10 +9,8 @@ export function RefreshBar({
   refreshing,
   onReload,
 }: {
-  /** Trạng thái cổng chi hộ; null = đang kiểm tra lần đầu. */
   message: string | null;
   fetchedAt: number | null;
-  /** Chưa phần nào tải xong lần đầu → khung xương chỗ "cập nhật lúc". */
   loading: boolean;
   refreshing: boolean;
   onReload: () => void;

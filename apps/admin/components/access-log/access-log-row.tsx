@@ -33,7 +33,6 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-// 1 lần truy cập dạng dòng thời gian (cùng khuôn A4): giờ · chấm mức nhạy cảm · câu hành động + đối tượng, ai xem, lý do.
 // Nhiều lần xem liên tiếp giống hệt nhau gộp thành 1 dòng "× 3" kèm đủ các mốc giờ.
 export function AccessLogRow({ entry }: { entry: AccessLogEntry }) {
   const meta = dataTypeMeta(entry.dataType);
@@ -110,7 +109,6 @@ function Actor({ name, email }: { name: string; email: string }) {
   );
 }
 
-// Người dùng → bấm mở hồ sơ ngay; loại khác → chip sao chép mã đầy đủ.
 function Target({ dataType, label, id }: { dataType: string; label: string; id: string }) {
   const openUser = useAdminUserModal();
   if (dataType !== 'user_detail') return <IdChip label={label} id={id} />;

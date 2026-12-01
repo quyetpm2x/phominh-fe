@@ -4,8 +4,8 @@ import * as React from 'react';
 import { pageFromParam } from '@/lib/pagination';
 
 /**
- * Trang hiện tại nằm trên URL (?page=3) — tải lại / gửi link / bấm Back đều về đúng trang. Trang 1 thì bỏ tham số cho URL
- * gọn. Giữ nguyên các tham số khác. Trang dùng hook này phải nằm trong <Suspense> (Next.js bắt buộc với useSearchParams).
+ * Trang 1 thì bỏ tham số cho URL gọn, giữ nguyên các tham số khác.
+ * Trang dùng hook này phải nằm trong <Suspense> vì Next.js bắt buộc với useSearchParams.
  */
 export function useUrlPage(): [number, (page: number) => void] {
   const params = useSearchParams();
@@ -25,13 +25,19 @@ export function useUrlPage(): [number, (page: number) => void] {
   return [page, setPage];
 }
 
-/** ?page= vượt quá số trang (gõ tay URL, hoặc dữ liệu vừa ít đi) → nhảy về trang cuối sau khi đã biết tổng. */
-export function useClampPage(
-  page: number,
-  totalPages: number,
-  ready: boolean,
-  setPage: (page: number) => void,
-) {
+/** ?page= vượt số trang (gõ tay URL, dữ liệu vừa ít đi) thì nhảy về trang cuối khi đã biết tổng. */
+export function useClampPage({
+  page,
+  totalPages,
+  ready,
+  setPage,
+}: {
+  page: number;
+  totalPages: number;
+  /** Chưa biết tổng thì không kẹp, tránh nhảy nhầm về trang 1. */
+  ready: boolean;
+  setPage: (page: number) => void;
+}) {
   React.useEffect(() => {
     if (ready && page > totalPages) setPage(totalPages);
   }, [ready, page, totalPages, setPage]);

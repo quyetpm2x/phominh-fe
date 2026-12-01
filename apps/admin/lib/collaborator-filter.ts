@@ -1,5 +1,3 @@
-// Lọc bảng KPI cộng tác viên (E4) ngay trên danh sách đã tải theo kỳ đang xem: tab tiến độ mục tiêu + tìm tên / SĐT +
-// lọc tài khoản đăng nhập admin. Hàm thuần — test chạy thẳng bằng node --test (collaborator-filter.test.mjs).
 import { foldText } from './select-nav.ts';
 
 export type GoalFilter = 'all' | 'met' | 'behind' | 'none';
@@ -48,7 +46,6 @@ export function goalStatus(item: FilterableCollaborator): Exclude<GoalFilter, 'a
   return pairs.every(([count, target]) => count >= target) ? 'met' : 'behind';
 }
 
-/** Tab tiến độ kèm số người mỗi tab. */
 export function goalTabs(items: readonly FilterableCollaborator[]) {
   const count = (goal: GoalFilter) => items.filter((item) => goalStatus(item) === goal).length;
   return [
@@ -59,7 +56,7 @@ export function goalTabs(items: readonly FilterableCollaborator[]) {
   ];
 }
 
-/** Đang thu hẹp bằng ô tìm / ô chọn (tab tiến độ không tính). */
+/** Tab tiến độ không tính là đang lọc. */
 export const isCollaboratorFilterNarrowed = (filter: CollaboratorFilter) =>
   filter.search.trim() !== '' || filter.login !== 'all';
 
@@ -69,7 +66,6 @@ function phoneDigits(text: string): string {
   return digits.startsWith('0') ? `84${digits.slice(1)}` : digits;
 }
 
-/** Ô tìm gõ toàn số (cho phép khoảng trắng, +, -, ngoặc): so cả dạng gõ đúng lẫn dạng 0… → 84…. */
 function matchesPhone(phoneNumber: string, text: string): boolean {
   if (!/^[\d\s+().-]+$/.test(text)) return false;
   const raw = text.replace(/\D/g, '');
@@ -84,7 +80,6 @@ function matchesSearch(item: FilterableCollaborator, search: string): boolean {
   return foldText(item.name).includes(foldText(text)) || matchesPhone(item.phoneNumber, text);
 }
 
-/** CTV khớp tab tiến độ + tên (không dấu) hoặc SĐT + tài khoản admin. */
 export function filterCollaborators<C extends FilterableCollaborator>(
   items: readonly C[],
   filter: CollaboratorFilter,

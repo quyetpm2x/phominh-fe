@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { formatVnd, funnelItems, shareOf } from './analytics-format.ts';
+import { funnelItems, shareOf } from './analytics-format.ts';
 
 test('funnelItems: % so với bước đầu + % đi tiếp sang bước sau', () => {
   const items = funnelItems([
@@ -30,8 +30,7 @@ test('funnelItems: bước đầu 0 người → không có % đi tiếp', () =>
   assert.equal(items[0].value, '0');
 });
 
-test('formatVnd / shareOf', () => {
-  assert.equal(formatVnd(12500), '12.500đ');
+test('shareOf', () => {
   assert.equal(shareOf(1, 4), 0.25);
   assert.equal(shareOf(1, 0), 0);
 });

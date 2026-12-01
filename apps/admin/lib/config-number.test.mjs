@@ -29,7 +29,7 @@ test('formatIntegerInput: chèn dấu chấm hàng nghìn khi gõ', () => {
 });
 
 test('formatIntegerInput: gõ chen giữa số — con trỏ đứng sau chữ số vừa gõ', () => {
-  // "1.200|.000" gõ thêm "0" → "1.2000|.000" → 12.000.000, con trỏ sau chữ số thứ 5.
+  // "1.200|.000" gõ thêm "0" thành "1.2000|.000", tức 12.000.000, con trỏ sau chữ số thứ 5.
   assert.deepEqual(formatIntegerInput('1.2000.000', 6), { text: '12.000.000', caret: 6 });
 });
 

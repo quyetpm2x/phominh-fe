@@ -9,7 +9,6 @@ import {
 } from '@/hooks/usePostModeration';
 import { eventIsOver } from '@/lib/post-extras-format';
 
-// Nội dung hộp xác nhận theo (ẩn | bỏ ẩn) × (bài | bình luận).
 const COPY: Record<ModerationOp, Record<ModerationTarget['kind'], ModerationCopy>> = {
   hide: {
     post: {
@@ -52,7 +51,7 @@ const COPY: Record<ModerationOp, Record<ModerationTarget['kind'], ModerationCopy
   },
 };
 
-// Đóng khảo sát / huỷ sự kiện thay tác giả: cả 2 đều không hoàn tác được.
+// Đóng khảo sát / huỷ sự kiện thay tác giả đều không hoàn tác được.
 const EXTRA_COPY: Record<PostExtraOp, ModerationCopy> = {
   close_poll: {
     title: 'Đóng khảo sát?',
@@ -74,7 +73,7 @@ export function moderationCopy(request: ModerationRequest): ModerationCopy {
   return isPostExtraOp(request.op) ? EXTRA_COPY[request.op] : COPY[request.op][request.target.kind];
 }
 
-/** Thao tác riêng còn làm được trên bài đang hiện: khảo sát chưa đóng → đóng; sự kiện chưa huỷ / chưa kết thúc → huỷ. */
+/** Khảo sát chưa đóng thì đóng; sự kiện chưa huỷ, chưa kết thúc thì huỷ. */
 export function availableExtraOp(
   detail: Pick<AdminPostDetail, 'status' | 'poll' | 'event'>,
   now: Date,

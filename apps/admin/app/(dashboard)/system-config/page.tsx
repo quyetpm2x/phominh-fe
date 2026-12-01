@@ -65,13 +65,12 @@ const NAV = [
   { id: 'xep-hang', label: 'Xếp hạng Dòng tin' },
 ];
 
-// Cấu hình đổi ngay không cần phát hành bản mới. Mỗi lần lưu ghi nhật ký cả giá trị cũ và mới (A4); server tự kiểm tra hợp lệ.
+// Mỗi lần lưu ghi nhật ký giá trị cũ và mới; server tự kiểm tra hợp lệ.
 export default function SystemConfigPage() {
   const config = useConfigSaver();
   const { data } = config;
   if (config.error) return <AdminError message={config.error} />;
-  // Mục lục trái là cố định — hiện ngay; lúc chưa có cấu hình thì chỉ cột phải là khung xương (không nhảy bố cục). Có dữ
-  // liệu thì dựng lại mục lục (key) để nó đo vị trí các nhóm vừa xuất hiện.
+  // Có dữ liệu thì dựng lại mục lục (key) để nó đo vị trí các nhóm vừa xuất hiện.
   return (
     <div className="grid max-w-6xl gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start">
       <SectionNav key={data ? 'ready' : 'loading'} label="Nhóm cấu hình" items={NAV} />

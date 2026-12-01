@@ -7,7 +7,7 @@ import { Pill } from '@/components/pill';
 import type { AdminPayoutItem } from '@/hooks/useAdminPayouts';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { usePayoutAccountReveal } from '@/hooks/usePayoutAccountReveal';
-import { formatVnd as vnd } from '@/lib/payout-display';
+import { formatVnd } from '@/lib/number-format';
 import {
   PAYOUT_SOURCE_LABEL,
   PAYOUT_STATUS_LABEL,
@@ -36,8 +36,7 @@ const date = (value: string) =>
     year: 'numeric',
   });
 
-// Tab "Rút tiền" trong modal hồ sơ: tổng đã nhận / đang chờ / thất bại + từng yêu cầu, mới nhất trước — để soát người
-// này trước khi duyệt chi. Lấy từ cache, chỉ tải lại khi bấm Tải lại.
+// Lấy từ cache, chỉ tải lại khi bấm Tải lại.
 export function UserPayoutsPanel({ userId }: { userId: string }) {
   const { data, error, loading, refreshing, fetchedAt, reload } = useCachedQuery<AdminPayoutItem[]>(
     userPayoutsPath(userId),
@@ -87,7 +86,7 @@ function SummaryCell({
     <div className="-ml-px border-l border-stone-200 px-4 py-3">
       <dt className="text-xs text-stone-600">{label}</dt>
       <dd className="mt-0.5 text-lg font-semibold tabular-nums text-stone-900">
-        {vnd(value.amount)}
+        {formatVnd(value.amount)}
       </dd>
       <dd className="text-xs text-stone-500">{value.count} yêu cầu</dd>
     </div>
@@ -131,7 +130,7 @@ function PayoutHistory({ list }: { list: AdminPayoutItem[] }) {
                 </td>
                 <td className={`${TD} whitespace-nowrap text-right`}>
                   <div className="font-semibold tabular-nums text-stone-900">
-                    {vnd(item.amount)}
+                    {formatVnd(item.amount)}
                   </div>
                   <div className="text-xs text-stone-500">
                     {PAYOUT_SOURCE_LABEL[item.source] ?? item.source}

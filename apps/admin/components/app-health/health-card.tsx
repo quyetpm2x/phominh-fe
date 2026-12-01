@@ -17,8 +17,6 @@ export interface HealthRow {
   tone?: HealthTone;
 }
 
-// Thẻ chỉ số dạng danh sách nhãn — giá trị (giá trị căn phải, số đơn cách): nhiều thẻ đặt cạnh nhau cao bằng nhau, mắt
-// quét dọc 1 cột số. Chấm màu cho chỉ số có ngưỡng tốt / xấu, chú thích nhỏ ngay dưới nhãn.
 export function HealthCard(props: {
   title: string;
   note?: string;

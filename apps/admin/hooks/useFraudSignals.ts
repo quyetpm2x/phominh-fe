@@ -4,7 +4,6 @@ import { useAdminErrorText, useAdminResource } from '@/hooks/useAdminResource';
 import { adminFetch } from '@/lib/adminApi';
 import type { FraudSignalType } from '@/lib/fraud-signal-rules';
 
-/** Tài khoản liên quan, kèm thông tin đủ nhận ra mà chưa cần mở hồ sơ. */
 export interface FraudSignalUser {
   id: string;
   name: string;
@@ -26,8 +25,7 @@ export interface FraudSignal {
 
 const PATH = '/api/admin/moderation/fraud-signals';
 
-// Tín hiệu gian lận tổng hợp (tai-lieu-chuc-nang.md #94) — cờ tham khảo, không tự động khoá ai. Server giữ kết quả các bộ
-// dò 10 phút (computedAt = lúc chạy); "Làm mới" bắt server chạy lại ngay rồi tải bản mới.
+// Cờ tham khảo, không tự động khoá ai. Server giữ kết quả bộ dò 10 phút; "Làm mới" bắt server chạy lại ngay.
 export function useFraudSignals() {
   const errorText = useAdminErrorText();
   const { data, reload, ...state } = useAdminResource<{

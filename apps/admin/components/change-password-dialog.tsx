@@ -11,8 +11,7 @@ import { FIELD, FIELD_LABEL } from '@/lib/field-styles';
 
 const INPUT_CLASS = `${FIELD} mt-1.5 font-normal`;
 
-// Đổi mật khẩu của chính admin đang đăng nhập — tách khỏi admin-menu.tsx. Đổi xong backend thu hồi
-// phiên hiện tại nên phải đăng nhập lại (useForceRelogin).
+// Đổi xong backend thu hồi phiên hiện tại nên phải đăng nhập lại (useForceRelogin).
 export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [currentPassword, setCurrentPassword] = React.useState('');
   const [newPassword, setNewPassword] = React.useState('');

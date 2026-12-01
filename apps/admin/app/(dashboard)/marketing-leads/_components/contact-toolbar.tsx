@@ -10,8 +10,6 @@ const STATUS_TABS: { value: ContactStatus; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
 ];
 
-// Đầu hộp thư H1, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab tình trạng xử lý (có số đếm) + số liên hệ khớp, hàng
-// dưới tìm theo tên, kênh liên hệ, nội dung (không cần gõ dấu). Lọc + tìm chạy ở server nên tổng và phân trang luôn đúng.
 export function ContactToolbar({
   status,
   onStatus,
@@ -26,9 +24,7 @@ export function ContactToolbar({
   counts: ContactCounts | null;
   query: string;
   onQuery: (query: string) => void;
-  /** Số liên hệ khớp bộ lọc; null khi đang tải. */
   total: number | null;
-  /** Đang tải (không tính lúc lỗi) → khung xương thay cho số liên hệ khớp. */
   loading: boolean;
 }) {
   return (

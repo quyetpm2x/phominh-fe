@@ -17,7 +17,6 @@ import { contentCounter } from '@/lib/seed-post-list';
 
 const MAX_CONTENT = 2000;
 
-// Ô chữ chính đổi gợi ý theo loại: nội dung / câu hỏi khảo sát / mô tả sự kiện.
 const PLACEHOLDER: Record<PostType, string> = {
   life: 'Viết như một người hàng xóm… VD: “Ngõ mình có ai biết chỗ sửa xe đạp gần đây không?”',
   poll: 'Câu hỏi khảo sát — VD: Tổ mình nên họp vào tối thứ mấy?',
@@ -26,8 +25,7 @@ const PLACEHOLDER: Record<PostType, string> = {
 
 type SeedForm = ReturnType<typeof useSeedPostForm>;
 
-// Bước 2 — soạn bài, bố cục như màn soạn bài của app: dòng tác giả + chủ đề, ô chữ lớn không viền, ảnh, khối khảo sát /
-// sự kiện, thanh "Thêm vào bài". Kéo-thả ảnh / video vào khung để thêm; ⌘/Ctrl + Enter để đăng.
+// Kéo-thả ảnh / video vào khung để thêm; ⌘/Ctrl + Enter để đăng.
 export function SeedPostComposer({
   form,
   creating,
@@ -36,7 +34,6 @@ export function SeedPostComposer({
 }: {
   form: SeedForm;
   creating: boolean;
-  /** Câu báo thành công sau khi đăng ("Đã đăng tại …"). */
   notice: string | null;
   onSubmit: () => void;
 }) {

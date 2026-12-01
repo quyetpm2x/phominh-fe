@@ -12,7 +12,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-9 px-6 pb-10 pt-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="from-primary flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-gradient-to-br to-[#1A4794] text-[15px] font-bold text-white">
+            <span className="from-primary to-primary-dark flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-gradient-to-br text-[15px] font-bold text-white">
               {BRAND_LOGO_LETTER}
             </span>
             <span className="text-[16.5px] font-bold text-white">{BRAND}</span>

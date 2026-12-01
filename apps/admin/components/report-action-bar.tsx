@@ -7,10 +7,8 @@ import type { ReportDecision } from '@/hooks/useReportDecisions';
 const BUTTON =
   'h-9 rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 
-// Nút xử lý ở đầu thẻ report (B1/B2/B6), nhẹ → nặng từ trái sang phải: "Bác báo cáo" (giữ nguyên), "Cảnh cáo" (báo tác
-// giả), `severeLabel` (gỡ bài / ẩn bình luận / thu hồi tin nhắn). Report đã xử lý thì chỉ còn "Hoàn tác" (bác báo cáo →
-// backend khôi phục phần đã gỡ). Mọi quyết định có hậu quả đều qua hộp xác nhận (useReportDecisions).
-// Còn report khác đang chờ về cùng nội dung (`otherPending` > 0) thì có ô "Xử lý cả nhóm": quyết định áp cho cả nhóm.
+// Report đã xử lý chỉ còn "Hoàn tác": bác báo cáo để backend khôi phục phần đã gỡ.
+// Còn report khác đang chờ cùng nội dung (`otherPending` > 0) thì có ô "Xử lý cả nhóm".
 interface ActionBarProps {
   severeLabel?: string;
   actioned: boolean;

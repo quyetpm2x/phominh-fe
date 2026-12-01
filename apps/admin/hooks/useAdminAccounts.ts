@@ -9,7 +9,7 @@ export interface AdminAccountItem {
   email: string;
   name: string;
   isOwner: boolean;
-  /** Đang bật xác thực 2 lớp (server không trả secret). */
+  /** Server không trả secret, chỉ cờ đã bật 2FA. */
   twoFactorEnabled: boolean;
   createdAt: string;
   permissionKeys: string[];
@@ -29,14 +29,12 @@ export interface CreateAdminInput {
   permissionKeys: string[];
 }
 
-// Tạo + xem danh sách tài khoản admin (tai-lieu-chuc-nang.md #111/#113) — trước đây nút "Thêm
-// admin" không có onClick nào và không có route liệt kê admin hiện có.
 export function useAdminAccounts() {
   const errorText = useAdminErrorText();
   const [admins, setAdmins] = React.useState<AdminAccountItem[] | null>(null);
   const [permissions, setPermissions] = React.useState<PermissionOption[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  // Thao tác ghi đang chạy: 'create' | 'perm:<id>' | '2fa:<id>' — suy ra creating / savingId / resettingId.
+  // Thao tác ghi đang chạy: 'create' | 'perm:<id>' | '2fa:<id>'.
   const [busy, setBusy] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
@@ -57,12 +55,11 @@ export function useAdminAccounts() {
     void load();
   }, [load]);
 
-  // Sau 1 thao tác chỉ danh sách admin đổi — bảng quyền là danh mục cố định, không tải lại.
+  // Bảng quyền là danh mục cố định nên chỉ tải lại danh sách admin.
   const reloadAdmins = React.useCallback(async () => {
     setAdmins(await adminFetch<AdminAccountItem[]>('/api/admin/admins'));
   }, []);
 
-  /** Chạy 1 thao tác ghi rồi tải lại danh sách; lỗi hiện ở `error`. */
   async function mutate(key: string, path: string, init: RequestInit): Promise<boolean> {
     setBusy(key);
     setError(null);
@@ -88,14 +85,14 @@ export function useAdminAccounts() {
     resettingId: idOf('2fa:'),
     createAdmin: (input: CreateAdminInput) =>
       mutate('create', '/api/admin/admins', { method: 'POST', body: JSON.stringify(input) }),
-    // Sửa/thu hồi quyền admin đã cấp (tai-lieu-chuc-nang.md #112) — thay THẲNG toàn bộ tập quyền.
+    // Thay toàn bộ tập quyền, không cộng dồn.
     updatePermissions: (adminId: string, permissionKeys: string[]) =>
       mutate(`perm:${adminId}`, `/api/admin/admins/${adminId}/permissions`, {
         method: 'PATCH',
         body: JSON.stringify({ permissionKeys }),
       }),
-    // Admin mất điện thoại: tắt 2FA của người đó (cần manage_admins; 2FA của Owner chỉ Owner đặt lại được — server chặn).
-    // Server đổi dấu phiên nên mọi phiên của người đó bị đăng xuất, và ghi nhật ký thao tác `reset_2fa`.
+    // 2FA của Owner chỉ Owner đặt lại được (server chặn). Server đổi dấu phiên nên
+    // mọi phiên của người đó bị đăng xuất.
     resetTwoFactor: (adminId: string) =>
       mutate(`2fa:${adminId}`, `/api/admin/admins/${adminId}/2fa`, { method: 'DELETE' }),
   };

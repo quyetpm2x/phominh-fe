@@ -4,8 +4,7 @@ import { useAdminErrorText } from './useAdminResource';
 
 import { adminFetch } from '@/lib/adminApi';
 
-// Xem số tài khoản đầy đủ của 1 yêu cầu rút (danh sách chỉ có 4 số cuối). Mỗi lần bấm là 1 lần ghi nhật ký admin ở backend,
-// nên số đã xem giữ lại trong phiên của component — không gọi lại khi bấm lần nữa.
+// Mỗi lần xem là 1 dòng nhật ký admin ở backend, nên số đã xem giữ trong component, bấm lại không gọi API.
 export function usePayoutAccountReveal() {
   const errorText = useAdminErrorText();
   const [revealed, setRevealed] = React.useState<Record<string, string>>({});

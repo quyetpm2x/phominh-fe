@@ -6,8 +6,6 @@ export interface Metric {
   hint?: string;
 }
 
-// Lưới chỉ số trong 1 khung, ngăn bằng vạch mảnh (không phải mỗi số 1 thẻ rời). Số dùng chữ thường của giao diện,
-// số tỉ lệ (không tabular) vì đứng riêng lẻ.
 export function MetricGrid({ metrics, columns = 3 }: { metrics: Metric[]; columns?: 2 | 3 | 4 }) {
   return (
     <dl

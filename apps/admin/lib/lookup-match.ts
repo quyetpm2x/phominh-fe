@@ -1,7 +1,7 @@
-// Từ khoá tìm (SĐT dạng bất kỳ hoặc mã tài khoản) có trỏ đúng người đang hiển thị không — trùng thì khỏi gọi lại API.
+// Từ khoá trỏ đúng người đang hiển thị thì khỏi gọi lại API.
 // Không import gì để node --test nạp trực tiếp được.
 
-/** "0969 534 672", "+84969534672", "84969534672" → "0969534672"; không phải SĐT → null. */
+/** Đưa SĐT về dạng 0xxxxxxxxx; không phải SĐT thì null. */
 export function localPhoneDigits(text: string): string | null {
   const digits = text.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
   return /^0\d{9}$/.test(digits) ? digits : null;

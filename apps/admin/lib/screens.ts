@@ -4,8 +4,6 @@ import type { ScreenId } from './types';
 const FLAT_NAME: Partial<Record<ScreenId, string>> = {};
 NAV.forEach((g) => g.items.forEach((it) => (FLAT_NAME[it.id] = it.name)));
 
-// Ported từ `detailed` trong Admin.dc.html (mô tả ngắn dưới tiêu đề trang) + tên/mô tả riêng
-// của từng tab G1-G8 (mock lấy page.name/page.desc từ GTABS thay vì tên rút gọn trong nav).
 const NAME_OVERRIDE: Partial<Record<ScreenId, string>> = {
   C2: 'Chi tiết người dùng',
   G1: 'Tỉ lệ thấy bài mới',

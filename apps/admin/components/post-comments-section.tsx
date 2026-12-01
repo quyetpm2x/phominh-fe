@@ -11,8 +11,6 @@ import { threadTree } from '@/lib/post-comments';
 const MORE_BUTTON =
   'rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 hover:bg-stone-50';
 
-// Phần bình luận của modal chi tiết bài: từng luồng (gốc + trả lời đã tải) dạng bong bóng như app, "Xem thêm trả lời" dưới
-// luồng còn trả lời chưa tải, "Xem thêm bình luận" cuối danh sách. Dữ liệu + tải thêm ở usePostComments.
 export function PostCommentsSection({
   commentCount,
   comments,

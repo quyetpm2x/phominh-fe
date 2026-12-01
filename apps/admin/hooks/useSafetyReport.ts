@@ -13,7 +13,6 @@ export interface SafetyReport {
   pendingMessageRequests: number;
 }
 
-// Báo cáo An toàn G7 (tai-lieu-chuc-nang.md #109).
 export function useSafetyReport(days: number) {
   const { data, ...state } = useAdminResource<SafetyReport>(
     `/api/admin/analytics/safety-report?days=${days}`,

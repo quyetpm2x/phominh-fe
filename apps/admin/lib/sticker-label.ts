@@ -1,6 +1,5 @@
-// Nhãn chữ cho sticker của bình luận/tin nhắn. DB chỉ lưu id (xem backend common/utils/sticker.util.ts):
-// `emoji:<mã>` / `emoji-anim:<mã>` (mã = codepoint hex nối bằng `_`) hoặc `giphy:<id>`.
-// Admin chỉ cần biết "đây là sticker gì" để xử lý report — không tải ảnh GIPHY về web admin.
+// DB chỉ lưu id sticker: `emoji:<mã>`, `emoji-anim:<mã>` (codepoint hex nối bằng `_`) hoặc `giphy:<id>`.
+// Admin chỉ cần nhãn chữ để xử lý report, không tải ảnh GIPHY.
 export function stickerLabel(sticker: string | null | undefined): string | null {
   if (!sticker) return null;
   const emoji = /^emoji(?:-anim)?:([0-9a-f]{4,6}(?:_[0-9a-f]{4,6})*)$/.exec(sticker);

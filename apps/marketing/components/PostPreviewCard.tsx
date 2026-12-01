@@ -1,14 +1,13 @@
 import { formatPostTime, type PublicPost } from '../lib/publicPost';
 
-// Thẻ xem trước bài chia sẻ — chỉ hiện đúng dữ liệu công khai backend trả về (tên hiển thị, nội
-// dung rút gọn, tối đa 4 ảnh, địa chỉ nếu tác giả tự nhập), không có ảnh đại diện hay toạ độ.
+// Chỉ hiện dữ liệu công khai backend trả về, không có ảnh đại diện hay toạ độ.
 export function PostPreviewCard({ post }: { post: PublicPost }) {
   return (
     <article className="border-border rounded-[20px] border bg-white p-6 shadow-[0_10px_30px_rgba(16,24,40,.06)]">
       <header className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="from-primary flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gradient-to-br to-[#1A4794] text-base font-bold text-white"
+          className="from-primary to-primary-dark flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gradient-to-br text-base font-bold text-white"
         >
           {post.authorName.charAt(0).toUpperCase()}
         </span>
@@ -32,9 +31,7 @@ export function PostPreviewCard({ post }: { post: PublicPost }) {
           className={`mt-4 grid gap-2 overflow-hidden rounded-2xl ${post.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}
         >
           {post.images.map((image) => (
-            // Ảnh nằm ở Supabase Storage (host theo môi trường) — dùng <img> thường thay vì
-            // next/image để khỏi khai báo remotePatterns cho từng host.
-            // eslint-disable-next-line @next/next/no-img-element
+            // eslint-disable-next-line @next/next/no-img-element -- host ảnh động theo môi trường
             <img
               key={image.url}
               src={image.url}

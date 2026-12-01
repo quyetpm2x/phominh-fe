@@ -1,6 +1,6 @@
 'use client';
 
-// Dải báo kết quả nổi ở đáy màn hình kèm "Hoàn tác" (tự ẩn sau 10 giây — xem useReportDecisions).
+// Tự ẩn sau 10 giây (useReportDecisions).
 export function ReportUndoBar(props: { text: string; onUndo: () => void; onClose: () => void }) {
   return (
     <div

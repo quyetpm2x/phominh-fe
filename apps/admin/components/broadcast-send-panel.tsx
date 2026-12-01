@@ -14,8 +14,7 @@ interface SendState {
   onSend: () => void;
 }
 
-// Cột phải của A6: xem trước thông báo như trên màn khoá điện thoại, rồi tính số người nhận và gửi. Bắt buộc tính số
-// người nhận trước khi gửi (tránh bấm nhầm gửi cho cả hệ thống); đổi người nhận thì phải tính lại.
+// Bắt buộc tính số người nhận trước khi gửi để tránh gửi nhầm cho cả hệ thống; đổi người nhận phải tính lại.
 export function BroadcastSendPanel({
   title,
   body,
@@ -85,7 +84,7 @@ function SendBox({ preview, sent, canPreview, previewing, sending, onPreview, on
   );
 }
 
-// Mô phỏng thẻ thông báo trên màn khoá: tên app, "bây giờ", tiêu đề đậm, nội dung tối đa 4 dòng như push thật.
+// Nội dung tối đa 4 dòng như push thật trên màn khoá.
 function NotificationPreview({ title, body }: { title: string; body: string }) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white/90 p-3.5 shadow-md">

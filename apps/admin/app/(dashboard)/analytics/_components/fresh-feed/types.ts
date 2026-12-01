@@ -1,7 +1,7 @@
 export interface FreshFeedDay {
   /** Ngày giờ VN, YYYY-MM-DD. */
   day: string;
-  /** null = ngày không ai mở app (không phải 0%). */
+  /** null là ngày không ai mở app, khác 0%. */
   percent: number | null;
   hits: number;
   total: number;

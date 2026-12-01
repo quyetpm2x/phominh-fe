@@ -3,7 +3,6 @@
 import { LegalPublishPanel } from '@/components/legal/legal-publish-panel';
 import type { LegalDocumentItem } from '@/hooks/useLegalDocuments';
 
-// Chân khối chi tiết của 1 bản nháp đã lưu: phát hành (ngay / hẹn giờ) + xoá nháp. Xác nhận do trang hỏi.
 export function LegalDraftFooter(props: {
   doc: LegalDocumentItem;
   dirty: boolean;

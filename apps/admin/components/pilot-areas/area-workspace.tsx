@@ -11,7 +11,7 @@ import type { PilotAreaItem } from '@/hooks/usePilotAreas';
 import type { GeoCircle } from '@/lib/geo';
 import { draftCircle } from '@/lib/pilot-area-form';
 
-// MapLibre đụng tới `window` ngay khi nạp → chỉ nạp trên trình duyệt.
+// MapLibre đụng tới `window` ngay khi nạp nên chỉ nạp trên trình duyệt.
 const AreasMap = dynamic(() => import('./areas-map'), {
   ssr: false,
   loading: () => <div className="h-full animate-pulse bg-stone-100" />,
@@ -19,8 +19,7 @@ const AreasMap = dynamic(() => import('./areas-map'), {
 
 type Editor = ReturnType<typeof usePilotAreaEditor>;
 
-// Vùng làm việc E2: bản đồ mọi khu; đang thêm / sửa thì form đứng bên trái bản đồ — bấm bản đồ đặt tâm, kéo bán kính
-// thấy ngay vòng xem trước. Bản đồ giữ nguyên khi mở / đóng form (không nạp lại).
+// Bản đồ giữ nguyên khi mở / đóng form, không nạp lại.
 export function AreaWorkspaceView({ editor, ws }: { editor: Editor; ws: AreaWorkspace }) {
   const areas = editor.areas ?? [];
   const editing = editor.editing;
@@ -48,7 +47,7 @@ export function AreaWorkspaceView({ editor, ws }: { editor: Editor; ws: AreaWork
           draft={preview}
           onPick={editing ? ws.pick : undefined}
           fitKey={[editing, ws.focusId, ws.centerJumps, areas.length].join('|')}
-          fitTo={mapFit(areas, ws, preview, editing === 'new')}
+          fitTo={mapFit({ areas, ws, preview, creating: editing === 'new' })}
         />
         {editing && !preview ? <PickHint /> : null}
       </div>
@@ -56,13 +55,18 @@ export function AreaWorkspaceView({ editor, ws }: { editor: Editor; ws: AreaWork
   );
 }
 
-/** Khung bản đồ nên ôm: khu đang sửa / tâm vừa nhập → vòng xem trước; khu đang chọn → khu đó; còn lại → mọi khu. */
-function mapFit(
-  areas: PilotAreaItem[],
-  ws: AreaWorkspace,
-  preview: GeoCircle | null,
-  creating: boolean,
-): GeoCircle[] {
+/** Khu đang sửa hoặc tâm vừa nhập: vòng xem trước; khu đang chọn: khu đó; còn lại: mọi khu. */
+function mapFit({
+  areas,
+  ws,
+  preview,
+  creating,
+}: {
+  areas: PilotAreaItem[];
+  ws: AreaWorkspace;
+  preview: GeoCircle | null;
+  creating: boolean;
+}): GeoCircle[] {
   if (preview && (!creating || ws.centerJumps > 0)) return [preview];
   const focused = areas.find((area) => area.id === ws.focusId);
   return focused ? [focused] : areas;

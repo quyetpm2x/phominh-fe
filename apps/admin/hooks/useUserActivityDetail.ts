@@ -9,8 +9,6 @@ export interface UserActivityDetail {
   peakHour: number | null;
 }
 
-// Hoạt động 30 ngày gần nhất của 1 user cụ thể (bổ sung ngoài 117 mục gốc) — dùng trong C2, tách
-// khỏi useAdminUsers để giữ file đó gọn.
 export function useUserActivityDetail(userId: string | null) {
   const path = React.useMemo(() => {
     if (!userId) return null;

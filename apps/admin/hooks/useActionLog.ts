@@ -21,7 +21,6 @@ interface Page {
 }
 type Actor = { id: string; name: string; email: string };
 
-/** Gõ tìm kiếm thì đợi người dùng ngừng tay mới gọi server. */
 function useDebounced(value: string, ms: number) {
   const [debounced, setDebounced] = React.useState(value);
   React.useEffect(() => {
@@ -31,11 +30,10 @@ function useDebounced(value: string, ms: number) {
   return debounced;
 }
 
-/** Lọc theo ngày: mốc có sẵn (hôm nay, 7 ngày…) hoặc khoảng tự chọn. */
 function useDateFilter() {
   const [preset, setPreset] = React.useState<DatePreset>('all');
   const [range, setRange] = React.useState({ from: '', to: '' });
-  // "Chọn khoảng ngày" giữ khoảng đang có (trống → điền sẵn 7 ngày qua để sửa tiếp), mốc khác thì tính lại.
+  // "Chọn khoảng ngày" giữ khoảng đang có (trống thì điền sẵn 7 ngày qua), mốc khác thì tính lại.
   const choosePreset = React.useCallback((value: DatePreset) => {
     setPreset(value);
     setRange((old) =>
@@ -57,8 +55,6 @@ function useDateFilter() {
   return { preset, range, choosePreset, chooseDate, resetDates };
 }
 
-// Nhật ký thao tác (A4): lọc theo chữ / nhóm / admin / ngày làm ở server, phân trang số 50 dòng (?page= trên URL).
-// Đổi bộ lọc → về trang 1.
 export function useActionLog() {
   const [page, setPage] = useUrlPage();
   const [query, setQuery] = React.useState('');
@@ -76,7 +72,7 @@ export function useActionLog() {
     page,
   );
   const log = useAdminResource<Page>(path);
-  // Bọc mọi thay đổi bộ lọc: đổi lọc thì danh sách khác hẳn, quay về trang 1.
+  // Đổi lọc thì danh sách khác hẳn nên quay về trang 1.
   const resetPage = React.useCallback(() => {
     if (page !== 1) setPage(1);
   }, [page, setPage]);
@@ -105,7 +101,6 @@ export function useActionLog() {
     page,
     setPage,
     filtering: q.trim() !== '' || category !== 'all' || adminId !== '' || preset !== 'all',
-    /** Danh sách admin cho ô lọc đang tải (ô hiện khung xương). */
     adminsLoading: !actors.data && !actors.error,
     admins: (actors.data ?? []).map((a) => ({ value: a.id, label: `${a.name} · ${a.email}` })),
     filters: { query, category, adminId, preset, ...range },

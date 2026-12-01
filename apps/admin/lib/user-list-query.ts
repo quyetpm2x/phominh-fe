@@ -1,4 +1,4 @@
-// Bộ lọc + sắp xếp danh sách người dùng (C1) → đường dẫn API. Không import gì để node --test nạp trực tiếp được.
+// Không import gì để node --test nạp trực tiếp được.
 
 export type UserStatusFilter = 'all' | 'active' | 'restricted' | 'banned';
 export type UserJoinedFilter = 'all' | '7d' | '30d';
@@ -20,14 +20,13 @@ export const DEFAULT_USER_FILTER: UserListFilter = {
   sort: 'newest',
 };
 
-/** Có đang lọc gì (ngoài sắp xếp) không — để hiện "Xoá bộ lọc" và đổi câu đếm. */
 export const isFiltering = (filter: UserListFilter) =>
   filter.query.trim() !== '' ||
   filter.status !== 'all' ||
   filter.collaborator ||
   filter.joined !== 'all';
 
-/** Chỉ gửi tham số khác mặc định — URL gọn, backend tự lấy mặc định. */
+/** Chỉ gửi tham số khác mặc định, backend tự lấy mặc định. */
 export function userListPath(filter: UserListFilter, page: number): string {
   const params = new URLSearchParams({ page: String(page) });
   const query = filter.query.trim();

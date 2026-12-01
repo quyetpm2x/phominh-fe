@@ -1,10 +1,8 @@
 import type { FreshFeedDay } from './types';
 
 import { formatPercent, longDay } from '@/lib/fresh-feed';
+import { formatCount } from '@/lib/number-format';
 
-const fmt = (n: number) => n.toLocaleString('vi-VN');
-
-// Bảng theo ngày (mới nhất trước) — cùng số liệu với biểu đồ, đọc được không cần rê chuột. Mặc định thu gọn.
 export function FreshFeedTable({ days }: { days: FreshFeedDay[] }) {
   return (
     <details className="group border-t border-stone-200">
@@ -36,8 +34,8 @@ export function FreshFeedTable({ days }: { days: FreshFeedDay[] }) {
                 <th scope="row" className="px-5 py-2 font-normal text-stone-800">
                   {longDay(day.day)}
                 </th>
-                <td className="px-5 py-2 text-right">{fmt(day.hits)}</td>
-                <td className="px-5 py-2 text-right">{fmt(day.total)}</td>
+                <td className="px-5 py-2 text-right">{formatCount(day.hits)}</td>
+                <td className="px-5 py-2 text-right">{formatCount(day.total)}</td>
                 <td className="px-5 py-2 text-right font-semibold text-stone-900">
                   {formatPercent(day.percent)}
                 </td>

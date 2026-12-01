@@ -6,7 +6,7 @@ import { ActivityChart } from '@/components/app-health/activity-chart';
 import { HealthDaysSelect } from '@/components/app-health/app-health-panel';
 import { useAppHealth } from '@/hooks/useAppHealth';
 
-// Hàng "Hoạt động mỗi ngày" trên A2: kỳ (7 / 30 / 90 ngày) chọn riêng, không kéo theo khối Sức khoẻ app.
+// Kỳ chọn riêng, không kéo theo khối Sức khoẻ app.
 export function ActivityCard() {
   const activity = useAppHealth();
   if (activity.health) {

@@ -13,7 +13,7 @@ export interface KpiTarget {
   commentsTarget: number;
 }
 
-// Đặt mục tiêu KPI cho 1 CTV (0 = không đặt). Mở ngay dưới dòng của người đó.
+// 0 = không đặt mục tiêu.
 export function TargetEditor({
   item,
   saving,
@@ -90,7 +90,7 @@ function NumberField({
         min={0}
         step={1}
         value={value}
-        // Backend dùng @IsInt — bỏ phần lẻ/NaN ngay tại ô để không bị từ chối khi lưu.
+        // Backend dùng @IsInt nên bỏ phần lẻ / NaN ngay tại ô.
         onChange={(e) => onChange(Math.max(0, Math.trunc(Number(e.target.value)) || 0))}
         className={cn(FIELD, 'mt-1 w-28 tabular-nums')}
       />

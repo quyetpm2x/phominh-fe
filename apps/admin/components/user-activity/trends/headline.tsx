@@ -1,6 +1,6 @@
 import { SkeletonBlock } from '@/components/admin-loading';
 
-/** Con số chốt ở góc phải khung biểu đồ — đọc nhanh không cần rê từng cột. `loading`: chưa có số → khung xương. */
+/** `loading`: chưa có số thì hiện khung xương. */
 export function Headline({
   value,
   caption,

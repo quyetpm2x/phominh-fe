@@ -17,7 +17,7 @@ test('dưới 1 phút là "Vừa xong", rồi tính theo phút / giờ / ngày',
 
 test('từ 30 ngày trở lên hiện ngày tháng; giờ trong tương lai (lệch đồng hồ) coi như vừa xong', () => {
   assert.equal(
-    // 03:00Z = 10:00 sáng 1/9 giờ VN — ngày hiển thị theo giờ VN dù máy ở múi giờ nào.
+    // 03:00Z là 10:00 sáng 1/9 giờ VN: ngày hiển thị theo giờ VN dù máy ở múi giờ nào.
     relativeTime('2026-09-01T03:00:00.000Z', now),
     '1/9/2026',
   );

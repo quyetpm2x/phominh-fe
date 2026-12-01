@@ -23,8 +23,7 @@ const STATUS_TABS: { value: ReportStatus | undefined; label: string }[] = [
   { value: undefined, label: 'Tất cả' },
 ];
 
-// Đầu hàng đợi report B1/B2/B6, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab trạng thái + số report khớp; hàng dưới
-// tìm (chờ ngừng gõ 300ms rồi hỏi server) + lọc lý do. Lựa chọn lý do do server đếm cho tab đang xem.
+// Ô tìm chờ ngừng gõ 300ms rồi hỏi server; lựa chọn lý do do server đếm cho tab đang xem.
 export function ReportQueueToolbar({
   status,
   onStatus,
@@ -35,9 +34,9 @@ export function ReportQueueToolbar({
 }: {
   status: ReportStatus | undefined;
   onStatus: (status: ReportStatus | undefined) => void;
-  /** Trang đầu của tab + bộ lọc đang xem; null khi đang tải. */
+  /** null khi đang tải. */
   page: ReportPage | null;
-  /** Chưa có trang nào để hiện (không tính lúc lỗi) → khung xương cho số report + ô lý do. */
+  /** Chưa có trang nào (không tính lúc lỗi): khung xương cho số report và ô lý do. */
   loading: boolean;
   filter: ReportFilter;
   onFilter: (patch: Partial<ReportFilter>) => void;

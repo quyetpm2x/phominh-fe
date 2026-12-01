@@ -1,4 +1,4 @@
-// Thời gian tương đối như trên app ("5 phút trước", "1 ngày trước") để modal admin trông giống bài thật.
+// Giống app ("5 phút trước") để modal admin trông như bài thật.
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

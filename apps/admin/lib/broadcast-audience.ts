@@ -1,5 +1,4 @@
-// Người nhận thông báo hàng loạt (A6): toàn bộ / người có Nhà trong 1 khu / chọn từng người. Khớp BroadcastAudienceDto ở
-// backend (chỉ gửi pilotAreaId HOẶC userIds; bỏ trống cả hai = toàn bộ).
+// Khớp BroadcastAudienceDto: chỉ gửi pilotAreaId hoặc userIds, bỏ trống cả hai là gửi toàn bộ.
 
 export type AudienceMode = 'all' | 'area' | 'users';
 
@@ -21,14 +20,12 @@ export function broadcastAudience(
   return {};
 }
 
-/** Đủ thông tin người nhận để xem trước/gửi: theo khu phải chọn khu, chọn từng người phải có ít nhất 1 người. */
 export function audienceReady(mode: AudienceMode, areaId: string, pickedCount: number): boolean {
   if (mode === 'area') return areaId !== '';
   if (mode === 'users') return pickedCount > 0;
   return true;
 }
 
-/** Thêm 1 người vào danh sách đã chọn: bỏ qua nếu đã có hoặc đã đủ trần. */
 export function addPicked<T extends { id: string }>(list: readonly T[], user: T): T[] {
   if (list.some((item) => item.id === user.id) || list.length >= MAX_PICKED_USERS) return [...list];
   return [...list, user];

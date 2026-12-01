@@ -1,8 +1,7 @@
 import { cn } from '@pho-minh/ui';
 import type * as React from 'react';
 
-// Khung báo cáo dùng chung cho mọi tab thống kê: tiêu đề + mô tả ngắn (+ vùng bên phải), nội dung bên dưới.
-// `flush` = nội dung tự lo lề (bảng, lưới chỉ số kẻ vạch) — khung không thêm padding.
+// `flush`: nội dung tự lo lề (bảng, lưới chỉ số), khung không thêm padding.
 export function ReportPanel({
   title,
   description,

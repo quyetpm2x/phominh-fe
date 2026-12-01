@@ -18,8 +18,7 @@ import { DEFAULT_USER_FILTER, userListPath } from '@/lib/user-list-query';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN = 20;
 
-// Tra người dùng: gõ xong bấm "Tìm" (hoặc Enter) mới gọi API. Nhập đúng mã tài khoản → mở hồ sơ luôn; SĐT / tên → danh
-// sách khớp (tối đa 20), bấm để mở hồ sơ. Mở hồ sơ đã được backend ghi log truy cập nên ở đây không hỏi lý do.
+// Mở hồ sơ đã được backend ghi log truy cập nên ở đây không hỏi lý do.
 export function UserLookup({ header }: { header: React.ReactNode }) {
   const openUser = useAdminUserModal();
   const [text, setText] = React.useState('');

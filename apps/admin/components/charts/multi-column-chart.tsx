@@ -6,6 +6,7 @@ import * as React from 'react';
 import { ChartLegend, ChartTooltip, YGrid } from './chart-parts';
 
 import { niceMax } from '@/lib/activity-trends-format';
+import { formatCount } from '@/lib/number-format';
 
 export interface MultiSeries {
   id: string;
@@ -17,15 +18,13 @@ export interface MultiDatum {
   key: string;
   tick: string;
   title: string;
-  /** Giá trị từng chuỗi theo id; null = không có số (nhóm: bỏ cột; chồng: coi như 0). */
+  /** null = không có số (nhóm: bỏ cột; chồng: coi như 0). */
   values: Record<string, number | null>;
-  /** Dòng thêm dưới các chuỗi trong bong bóng. */
   extra?: string[];
 }
 
 type Mode = 'stack' | 'percent' | 'group';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
 const sumOf = (d: MultiDatum) => Object.values(d.values).reduce<number>((s, v) => s + (v ?? 0), 0);
 
 /** Đỉnh trục: 100 cho %; tổng lớn nhất khi chồng; giá trị lớn nhất khi xếp nhóm. */
@@ -55,8 +54,7 @@ function tooltipLines(
   ];
 }
 
-// Cột nhiều chuỗi, 1 trục: 'stack' chồng số lượng, 'percent' chồng tỉ phần 100%, 'group' cột cạnh nhau để so 2–3 chuỗi
-// cùng đơn vị. Có chú giải, khe trắng 2px giữa các phần, bong bóng ghi đủ số; `format` định dạng giá trị trong bong bóng.
+// 'stack' chồng số lượng, 'percent' chồng tỉ phần 100%, 'group' cột cạnh nhau để so 2-3 chuỗi cùng đơn vị.
 export function MultiColumnChart(props: {
   series: readonly MultiSeries[];
   data: MultiDatum[];
@@ -66,13 +64,12 @@ export function MultiColumnChart(props: {
   format?: (value: number | null) => string;
   /** Đỉnh trục cố định (vd 100 cho tỉ lệ %) thay vì co theo số lớn nhất. */
   max?: number;
-  /** Hậu tố nhãn trục, vd '%'. */
   unit?: string;
 }) {
   const { series, data, mode, height = 'h-52' } = props;
   const [active, setActive] = React.useState<number | null>(null);
   const top = props.max ?? topOf(data, mode);
-  const format = props.format ?? ((v: number | null) => (v === null ? '—' : num(v)));
+  const format = props.format ?? ((v: number | null) => (v === null ? '—' : formatCount(v)));
   const lines = (d: MultiDatum) => tooltipLines(d, series, mode, format);
   const current = active === null ? undefined : data[active];
   return (

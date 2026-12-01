@@ -26,8 +26,6 @@ const dateTime = (iso: string) =>
     year: 'numeric',
   });
 
-// Danh sách tài khoản đang bị xử lý: tab hạn chế / khoá + tìm tên / SĐT + lọc thời hạn, mỗi dòng nêu hạn, lý do, ai xử
-// lý lúc nào. Bấm 1 dòng để chọn người đó vào khung xử lý phía trên (đổi hạn, khoá hẳn, mở lại).
 export function LockedUsersList({
   selectedId,
   onSelect,
@@ -38,7 +36,12 @@ export function LockedUsersList({
   const locked = useLockedUsers();
   const counts = useLastCounts(locked.users !== null ? locked.counts : null);
   const totalPages = Math.max(1, Math.ceil(locked.total / locked.pageSize));
-  useClampPage(locked.page, totalPages, locked.users !== null, locked.setPage);
+  useClampPage({
+    page: locked.page,
+    totalPages,
+    ready: locked.users !== null,
+    setPage: locked.setPage,
+  });
   return (
     <section aria-labelledby="locked-title" className="flex flex-col gap-3">
       <h2 id="locked-title" className="text-base font-semibold text-stone-900">
@@ -73,10 +76,7 @@ export function LockedUsersList({
   );
 }
 
-/**
- * Số cạnh từng tab: giữ số của lần tải trước khi đang tải trang / bộ lọc mới (hook trả 0 khi chưa có dữ liệu — không hiện 0
- * giả); lần tải đầu chưa có số nào thì null.
- */
+/** Giữ số của lần tải trước khi đang tải (hook trả 0 khi chưa có dữ liệu); lần đầu chưa có số thì null. */
 function useLastCounts<T>(counts: T | null): T | null {
   const [last, setLast] = React.useState<T | null>(counts);
   if (counts !== null && counts !== last) setLast(counts);
@@ -166,7 +166,7 @@ function emptyText(filters: LockedFilters): string {
     : `Không có tài khoản nào đang bị ${STATUS_WORD[filters.status]}.`;
 }
 
-/** Câu báo trống: không ai đang bị xử lý ≠ có nhưng không khớp ô tìm / thời hạn; chữ tìm quá ngắn thì nhắc gõ thêm. */
+/** Phân biệt không ai bị xử lý với không khớp bộ lọc; chữ tìm quá ngắn thì nhắc gõ thêm. */
 function EmptyLocked({ filters }: { filters: LockedFilters }) {
   return (
     <p className="rounded-xl border border-dashed border-stone-300 px-6 py-8 text-center text-sm text-stone-600">

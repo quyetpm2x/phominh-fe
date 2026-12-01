@@ -4,8 +4,7 @@ import { useSeedLocations } from '@/hooks/useSeedLocations';
 import type { useSeedPostForm } from '@/hooks/useSeedPostForm';
 import { parseLatLng, sameLatLng } from '@/lib/seed-location';
 
-// Nối ô vị trí của form với danh sách vị trí đã lưu + khu thí điểm. Trả props cho LocationPicker (tên vị trí của bài cũ
-// trong danh sách do server tính).
+// Tên vị trí của bài cũ trong danh sách do server tính.
 export function useSeedLocationPicker(
   form: ReturnType<typeof useSeedPostForm>,
   areas: PilotAreaOption[] | null | undefined,
@@ -23,7 +22,7 @@ export function useSeedLocationPicker(
     onCoordsText: form.setCoordsText,
     name: form.locationName,
     onName: form.setLocationName,
-    // Khu thí điểm chưa tải xong thì coi như danh sách chưa sẵn sàng → chip hiện khung xương, không báo "chưa có vị trí".
+    // Khu thí điểm chưa tải xong thì coi như danh sách chưa sẵn sàng, để chip hiện khung xương thay vì báo "chưa có vị trí".
     saved: areas ? saved.locations : null,
     areas: areaPlaces,
     onRemoveSaved: (id) => void saved.remove(id),

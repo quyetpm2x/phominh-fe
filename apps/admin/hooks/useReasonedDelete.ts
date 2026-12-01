@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useAdminErrorText } from '@/hooks/useAdminResource';
 import { adminFetch } from '@/lib/adminApi';
 
-// DELETE kèm lý do trong body (huỷ phiếu tin tưởng, thu hồi phiên…) rồi tải lại danh sách. Trả true khi xong để hộp lý do tự đóng.
+// Trả true khi xong để hộp lý do tự đóng.
 export function useReasonedDelete(reload: () => Promise<void>) {
   const errorText = useAdminErrorText();
   const [running, setRunning] = React.useState(false);

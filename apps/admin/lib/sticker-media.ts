@@ -1,7 +1,5 @@
-// Cách hiện 1 sticker / GIF trên web admin từ MÃ lưu ở DB (khớp app: src/features/stickers/stickerId.ts):
-//   emoji:<mã> / emoji-anim:<mã> (mã = codepoint hex nối "_"), giphy:<id>, id cũ "noto<mã>", hoặc id GIPHY trần.
-// GIPHY: dựng thẳng link ảnh từ id (địa chỉ media cố định, không cần gọi API). Emoji: hiện ký tự emoji cỡ lớn; emoji
-// động có thể có bản webp đóng gói sẵn (public/animated-emoji) — component thử ảnh đó trước, lỗi thì về ký tự.
+// Mã sticker khớp app (src/features/stickers/stickerId.ts); GIPHY dựng thẳng link ảnh từ id, không gọi API.
+// Emoji động thử ảnh webp đóng gói sẵn (public/animated-emoji) trước, lỗi thì về ký tự.
 export type StickerMediaView =
   | { kind: 'giphy'; src: string; alt: string }
   | { kind: 'emoji'; char: string; alt: string; animatedSrc: string | null };
@@ -27,7 +25,7 @@ function giphyView(id: string): StickerMediaView {
   };
 }
 
-/** Mã sai định dạng → null (nơi gọi hiện nhãn chữ dự phòng). */
+/** Mã sai định dạng thì null, nơi gọi hiện nhãn chữ dự phòng. */
 export function stickerMediaView(id: string | null | undefined): StickerMediaView | null {
   if (!id) return null;
   if (id.startsWith('noto')) {

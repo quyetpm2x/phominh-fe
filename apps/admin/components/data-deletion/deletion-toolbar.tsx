@@ -14,7 +14,6 @@ const DOT: Record<Urgency, string> = {
   grace: 'bg-stone-400',
 };
 
-// Đầu bảng F2: tab mức gấp kèm số lượng (bên trái) + ô tìm tên/SĐT (bên phải, gọi server khi ngừng gõ), cùng 1 hàng.
 export function DeletionToolbar({ state }: { state: DataDeletionState }) {
   const tabs: { value: UrgencyFilter; label: string; count: number }[] = [
     { value: 'all', label: 'Tất cả', count: state.all },
@@ -67,7 +66,7 @@ export function DeletionToolbar({ state }: { state: DataDeletionState }) {
   );
 }
 
-/** Số cạnh tab. Hook trả 0 khi chưa có dữ liệu → đang tải thì khung xương thay số, không hiện 0 giả. */
+/** Hook trả 0 khi chưa có dữ liệu nên đang tải thì hiện khung xương, không hiện 0 giả. */
 function TabCount(props: { state: DataDeletionState; count: number; selected: boolean }) {
   if (!props.state.loaded) {
     return props.state.error ? null : <SkeletonBlock label="" className="h-4 w-6 rounded-full" />;

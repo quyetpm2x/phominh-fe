@@ -11,8 +11,7 @@ import { resetAdminPassword } from '@/hooks/useCollaboratorActions';
 
 const MIN_LENGTH = 8;
 
-// Đổi mật khẩu cho tài khoản admin của CTV (quên mật khẩu / lộ mật khẩu). Cần quyền quản lý tài khoản admin; server còn
-// chặn tài khoản có quyền người đổi không có. Đổi xong CTV bị đăng xuất mọi nơi; 2FA (nếu có) giữ nguyên.
+// Server còn chặn tài khoản có quyền mà người đổi không có. Đổi xong CTV bị đăng xuất mọi nơi; 2FA giữ nguyên.
 export function PasswordResetSection({ adminId, name }: { adminId: string; name: string }) {
   const { can } = useAdminPermissions();
   const { password, setPassword, saving, error, done, submit } = usePasswordReset(adminId);
@@ -62,7 +61,7 @@ export function PasswordResetSection({ adminId, name }: { adminId: string; name:
   );
 }
 
-/** Mật khẩu đang gõ + gửi; `done` = mật khẩu vừa đặt thành công (hiện lại để chép gửi CTV), gõ tiếp thì ẩn đi. */
+/** `done` = mật khẩu vừa đặt (hiện lại để chép gửi CTV), gõ tiếp thì ẩn đi. */
 function usePasswordReset(adminId: string) {
   const [password, setValue] = React.useState('');
   const [saving, setSaving] = React.useState(false);

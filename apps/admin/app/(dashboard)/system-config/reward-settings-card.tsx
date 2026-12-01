@@ -10,9 +10,8 @@ import { SaveActions } from '@/components/save-actions';
 import { Section } from '@/components/section-card';
 import { parseConfigInteger } from '@/lib/config-number';
 import { FIELD_SM } from '@/lib/field-styles';
+import { formatVnd } from '@/lib/number-format';
 
-const formatVnd = (amount: number) => `${formatConfigNumber(amount)}đ`;
-/** Màu từng hạng trên thanh chia quỹ: dải rượu vang → hồng, lặp lại nếu nhiều hạng hơn. */
 const RANK_COLORS = [
   'bg-admin-wine-dark',
   'bg-admin-wine',
@@ -22,8 +21,7 @@ const RANK_COLORS = [
   'bg-admin-wine-soft-border',
 ];
 
-// Quỹ thưởng Đua Top và % từng hạng: giải = quỹ × %. Áp dụng ngay cho bảng trong app và cho lần chốt thưởng kế tiếp; các
-// tháng đã chốt giữ nguyên. Ảnh hưởng tiền thật nên server từ chối nếu tổng % khác 100.
+// Ảnh hưởng tiền thật nên server từ chối nếu tổng % khác 100; các tháng đã chốt giữ nguyên.
 export function RewardSettingsCard(props: {
   pool: number;
   percents: number[];
@@ -166,7 +164,7 @@ function RankRow(props: {
   );
 }
 
-/** Thanh chia quỹ: mỗi đoạn rộng đúng % của hạng đó; phần thiếu (tổng < 100%) để trống, thấy ngay còn hụt bao nhiêu. */
+/** Phần thiếu (tổng < 100%) để trống để thấy ngay còn hụt bao nhiêu. */
 function ShareBar({ numbers }: { numbers: number[] }) {
   return (
     <div

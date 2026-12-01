@@ -4,8 +4,6 @@ import { cn } from '@pho-minh/ui';
 
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 
-// Mục lục dính bên trái cho trang dài nhiều nhóm (VD A5): mục đang xem sáng lên theo vị trí cuộn, bấm thì trượt mượt tới.
-// Vạch đánh dấu là 1 thanh trượt dọc theo đường kẻ trái (chuyển vị trí bằng transform) thay vì nhảy cứng giữa các mục.
 export function SectionNav({
   label,
   items,

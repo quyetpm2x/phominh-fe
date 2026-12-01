@@ -1,5 +1,4 @@
-// Đổi danh sách permission_key của 1 tài khoản thành nhãn tiếng Việt theo nhóm (đúng thứ tự nhóm của danh mục quyền).
-// Khoá không có trong danh mục (quyền ẩn / đã bỏ) vẫn hiện bằng chính khoá đó ở nhóm "Khác" — không giấu quyền nào.
+// Khoá không có trong danh mục vẫn hiện bằng chính khoá đó ở nhóm "Khác", không giấu quyền nào.
 export interface PermissionMeta {
   permissionKey: string;
   label: string;

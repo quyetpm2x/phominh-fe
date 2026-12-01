@@ -6,7 +6,7 @@ import { AdminSkeleton } from '@/components/admin-loading';
 import { AdminUserPicker } from '@/components/admin-user-picker';
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
 
-// Giữ các link C2 cũ hoạt động, nhưng bỏ hoàn toàn bước nhập lý do.
+// Chỉ để link C2 cũ còn chạy; không còn bước nhập lý do.
 export default function UsersC2Page() {
   return (
     <Suspense fallback={<AdminSkeleton />}>

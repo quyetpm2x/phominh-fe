@@ -11,11 +11,10 @@ import { useAdminResource } from '@/hooks/useAdminResource';
 import { useAnalyticsFilters } from '@/hooks/useAnalyticsFilters';
 import { funnelItems } from '@/lib/analytics-format';
 import { formatPercent } from '@/lib/fresh-feed';
-
-const fmt = (n: number) => n.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 const COLUMNS: SnapshotColumn[] = [
-  { header: 'Tài khoản mới', render: (i) => fmt(i.metrics.g3.newAccountsCount) },
+  { header: 'Tài khoản mới', render: (i) => formatCount(i.metrics.g3.newAccountsCount) },
   {
     header: 'Hoàn tất onboarding',
     render: (i) => formatPercent(i.metrics.g3.onboardingCompletionRate),
@@ -28,8 +27,7 @@ interface Funnel {
   quickLoginApprox: number;
 }
 
-// G3 — Tăng trưởng & kích hoạt. Phễu theo tài khoản đăng ký trong khoảng đã chọn (mỗi bước ghi % sang bước sau). OTP
-// chưa gắn tài khoản nên luôn tính toàn hệ thống. "Nguồn tải app" cần SDK attribution (Adjust/AppsFlyer…) nên chưa có.
+// OTP chưa gắn tài khoản nên luôn tính toàn hệ thống.
 export function AnalyticsG3() {
   const { query, days } = useAnalyticsFilters();
   const { data, error } = useAdminResource<Funnel>(`/api/admin/analytics/funnel?${query}`);
@@ -53,11 +51,11 @@ export function AnalyticsG3() {
                   {
                     label: 'OTP xác thực thành công',
                     value: formatPercent(data.otp.successPercent),
-                    hint: `${fmt(data.otp.verified)} / ${fmt(data.otp.sent)} lượt gửi`,
+                    hint: `${formatCount(data.otp.verified)} / ${formatCount(data.otp.sent)} lượt gửi`,
                   },
                   {
                     label: 'Đăng nhập nhanh (xấp xỉ)',
-                    value: fmt(data.quickLoginApprox),
+                    value: formatCount(data.quickLoginApprox),
                     hint: 'Gồm cả token bị bỏ khi xoá gợi ý, nên có thể cao hơn số lần dùng thật',
                   },
                 ]}

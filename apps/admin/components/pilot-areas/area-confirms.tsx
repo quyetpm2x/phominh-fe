@@ -2,8 +2,6 @@ import type { ConfirmOptions } from '@/components/confirm-dialog';
 import type { PilotAreaItem } from '@/hooks/usePilotAreas';
 import { formatCenter, formatDecimal, type PilotAreaValue } from '@/lib/pilot-area-form';
 
-// Nội dung các hộp xác nhận của màn E2 — nói rõ hậu quả thay vì "Bạn chắc chứ?".
-
 export function locationChangeConfirm(
   area: PilotAreaItem,
   next: PilotAreaValue,

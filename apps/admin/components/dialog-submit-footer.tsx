@@ -1,12 +1,9 @@
-'use client';
-
 import { cn } from '@pho-minh/ui';
 
 import { AdminDialogFooter, DialogCancelButton } from '@/components/admin-dialog';
 import { LoadingButton } from '@/components/admin-loading';
 
-// Chân hộp thoại có form: nút Huỷ (đóng có hiệu ứng) + nút gửi (submit form bao ngoài). `danger` cho thao tác làm giảm
-// bảo mật / không hoàn tác (VD tắt 2FA).
+// `danger` cho thao tác giảm bảo mật hoặc không hoàn tác, vd tắt 2FA.
 export function DialogSubmitFooter(props: {
   submitLabel: string;
   cancelLabel?: string;

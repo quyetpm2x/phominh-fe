@@ -2,13 +2,11 @@ import { cn } from '@pho-minh/ui';
 
 import type { UserActivityOverview } from '@/hooks/useUserActivityOverview';
 import { longDay, shortDay, tickIndexes } from '@/lib/fresh-feed';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 type Day = UserActivityOverview['daily'][number];
 
-// Người hoạt động theo từng ngày (cột), số lượt mở app trong bong bóng rê chuột + bản đọc màn hình. Thuần CSS: cột cao
-// full khung rồi đẩy thanh xuống đáy — % chiều cao chỉ tính được khi cha có chiều cao xác định.
+// Thuần CSS: cột cao full khung rồi đẩy thanh xuống đáy, vì % chiều cao chỉ tính được khi cha có chiều cao xác định.
 export function DailyActivity({ days }: { days: UserActivityOverview['daily'] }) {
   const max = Math.max(1, ...days.map((d) => d.activeUsers));
   // Ít ngày (≤ 14): ghi số trên đầu từng cột, mọi ngày đều có nhãn.
@@ -22,7 +20,7 @@ export function DailyActivity({ days }: { days: UserActivityOverview['daily'] })
         className={cn('flex h-48 items-stretch', few ? 'gap-2' : 'gap-[3px]')}
       >
         {days.map((d) => {
-          const text = `${longDay(d.day)}: ${num(d.activeUsers)} người, ${num(d.sessions)} lượt mở app`;
+          const text = `${longDay(d.day)}: ${formatCount(d.activeUsers)} người, ${formatCount(d.sessions)} lượt mở app`;
           return (
             <li key={d.day} title={text} className="group flex h-full flex-1 flex-col justify-end">
               <span className="sr-only">{text}</span>
@@ -31,14 +29,14 @@ export function DailyActivity({ days }: { days: UserActivityOverview['daily'] })
                   aria-hidden="true"
                   className="mb-1 text-center text-xs font-semibold tabular-nums text-stone-900"
                 >
-                  {num(d.activeUsers)}
+                  {formatCount(d.activeUsers)}
                 </span>
               ) : null}
               <span
                 aria-hidden="true"
                 className={
                   d.activeUsers > 0
-                    ? 'block w-full rounded-t-sm bg-[#B5305A] group-hover:bg-[#881144]'
+                    ? 'bg-admin-wine-raspberry group-hover:bg-admin-wine block w-full rounded-t-sm'
                     : 'block h-0.5 w-full bg-stone-200'
                 }
                 style={d.activeUsers > 0 ? { height: `${(d.activeUsers / max) * 85}%` } : undefined}
@@ -83,7 +81,9 @@ function Summary({ days }: { days: Day[] }) {
       {peak && peak.activeUsers > 0 ? (
         <>
           {' · '}cao nhất{' '}
-          <span className="font-semibold tabular-nums text-stone-900">{num(peak.activeUsers)}</span>{' '}
+          <span className="font-semibold tabular-nums text-stone-900">
+            {formatCount(peak.activeUsers)}
+          </span>{' '}
           vào {longDay(peak.day)}
         </>
       ) : null}

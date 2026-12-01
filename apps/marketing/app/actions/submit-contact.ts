@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { postPublicLead } from '../../lib/backendApi';
 
-// Backend (ContactMessageDto) chưa giới hạn độ dài nên chặn ở đây: chỉ có dấu cách coi như bỏ trống.
+// Backend chưa giới hạn độ dài nên chặn ở đây; chỉ có dấu cách coi như bỏ trống.
 const submitContactSchema = z.object({
   name: z.string().trim().min(1, 'Nhập tên').max(100, 'Tên tối đa 100 ký tự'),
   contact: z
@@ -22,7 +22,6 @@ export interface SubmitContactResult {
   error?: string;
 }
 
-// Gọi thẳng NestJS backend POST /api/public/contact-messages (PublicLeadsController).
 export async function submitContact(input: SubmitContactInput): Promise<SubmitContactResult> {
   const parsed = submitContactSchema.safeParse(input);
   if (!parsed.success) {

@@ -1,4 +1,4 @@
-/** Biểu tượng khung có cột trái + mũi tên: 'close' = thu sidebar vào (‹), 'open' = mở ra (›). */
+/** 'close' = thu sidebar vào, 'open' = mở ra. */
 export function PanelIcon({ direction }: { direction: 'open' | 'close' }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 flex-none">

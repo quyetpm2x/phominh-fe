@@ -24,7 +24,7 @@ const TWO_FACTOR_OPTIONS: { value: TwoFactorFilter; label: string }[] = [
   { value: 'off', label: '2FA chưa bật' },
 ];
 
-/** Bộ lọc A3 + danh sách đã lọc. Danh sách admin tải 1 lần nên lọc ngay trên client. */
+/** Danh sách admin tải 1 lần nên lọc ngay trên client. */
 export function useAdminAccountFilter(admins: AdminAccountItem[] | null) {
   const [filter, setFilter] = React.useState<AdminAccountFilter>(EMPTY_ADMIN_FILTER);
   const visible = React.useMemo(
@@ -42,8 +42,6 @@ export function useAdminAccountFilter(admins: AdminAccountItem[] | null) {
   return { filter, onFilter, visible, counts, emptyText };
 }
 
-// Đầu bảng A3, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab vai trò (Owner / Admin) + số khớp, hàng dưới tìm theo
-// tên / email và lọc trạng thái xác thực 2 lớp (để rà ai chưa bật 2FA).
 export function AdminAccountsToolbar({
   filter,
   onFilter,
@@ -52,9 +50,8 @@ export function AdminAccountsToolbar({
 }: {
   filter: AdminAccountFilter;
   onFilter: (patch: Partial<AdminAccountFilter>) => void;
-  /** Số cạnh từng tab; null khi đang tải (khung xương chỗ số, không hiện 0 giả). */
+  /** null khi đang tải: khung xương chỗ số, không hiện 0 giả. */
   counts: Record<AdminRoleFilter, number> | null;
-  /** Số tài khoản đang hiện; null khi đang tải. */
   matched: number | null;
 }) {
   return (

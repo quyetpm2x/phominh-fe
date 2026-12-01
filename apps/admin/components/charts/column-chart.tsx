@@ -9,16 +9,14 @@ import { niceMax } from '@/lib/activity-trends-format';
 
 export interface ColumnDatum {
   key: string | number;
-  /** Nhãn dưới cột (để '' nếu bỏ bớt cho thưa). */
+  /** Để '' nếu bỏ bớt nhãn cho thưa. */
   tick: string;
   value: number;
-  /** Dòng tiêu đề + các dòng chi tiết trong bong bóng rê chuột. */
   title: string;
   lines: string[];
 }
 
-// Biểu đồ cột 1 dãy số (1 màu rượu vang, không cần chú giải — tiêu đề khung đã gọi tên). Trục y tròn số đẹp, lưới nhạt;
-// rê chuột / chạm vào cột hiện bong bóng chi tiết; cột cao nhất đậm hơn. Có bản đọc màn hình đủ số liệu.
+// Một màu, không cần chú giải vì tiêu đề khung đã gọi tên. Có bản đọc màn hình đủ số liệu.
 export function ColumnChart({
   data,
   label,
@@ -53,7 +51,8 @@ export function ColumnChart({
               className={cn(
                 'block w-full rounded-t-[4px] transition-colors',
                 d.value === 0 && 'h-0.5 rounded-none bg-stone-200',
-                d.value > 0 && (i === active || i === peak ? 'bg-[#881144]' : 'bg-[#C24366]'),
+                d.value > 0 &&
+                  (i === active || i === peak ? 'bg-admin-wine' : 'bg-admin-wine-rose'),
               )}
               style={d.value > 0 ? { height: `${(d.value / top) * 100}%` } : undefined}
             />

@@ -1,4 +1,3 @@
-// Khối danh sách nhãn → giá trị có tiêu đề (hồ sơ người dùng: Thông tin, Hoạt động 30 ngày).
 export function FactList({ title, rows }: { title: string; rows: [string, string][] }) {
   return (
     <div className="rounded-xl border border-stone-200 p-4">

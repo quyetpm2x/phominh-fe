@@ -15,19 +15,15 @@ import { isAnonymous, publicName } from '@/lib/public-name';
 import { relativeTime } from '@/lib/relative-time';
 
 interface ThreadProps {
-  /** Bình luận đang ẩn / bỏ ẩn (khoá nút). */
   pendingCommentId: string | null;
-  /** Bình luận cần chú ý (đang bị báo cáo): viền nổi + tự cuộn tới. */
+  /** Bình luận đang bị báo cáo: viền nổi và tự cuộn tới. */
   highlightCommentId?: string;
   onModerate: (id: string, op: ModerationOp) => void;
 }
 
-// Đường nối cha → con kiểu dòng thời gian: 1 đường dọc chạy từ dưới avatar cha (tâm avatar 34px → x=16..18px), mỗi
-// trả lời rẽ vào tâm avatar của nó bằng 1 góc cong; đường dọc dừng ở trả lời cuối cùng, không chạy thừa xuống dưới.
+// Đường nối cha con: 1 đường dọc từ dưới avatar cha (tâm avatar 34px, x=16..18px), dừng ở trả lời cuối.
 const LINE = 'pointer-events-none absolute border-stone-200';
 
-// Bình luận hiện như trong app: avatar + bong bóng (tên đậm, nội dung, sticker/ảnh), dòng phụ bên dưới (giờ, ẩn danh,
-// đã ghim) kèm thao tác của admin; trả lời thụt vào thẳng mép chữ của bình luận cha.
 export function PostCommentThread({
   comment,
   ...props
@@ -84,7 +80,7 @@ function CommentRow({
     <div ref={row} className={cn('flex gap-2.5', c.isHidden && 'opacity-60')}>
       <AppAvatar name={name} url={anonymous ? null : c.authorAvatarUrl} size={34} />
       <div className="min-w-0 flex-1">
-        {/* Như app: bình luận chữ nằm trong bong bóng kem; bình luận sticker không có nền. */}
+        {/* Bình luận sticker không có nền bong bóng, như app. */}
         <div
           className={cn(
             'inline-block max-w-full rounded-[20px]',

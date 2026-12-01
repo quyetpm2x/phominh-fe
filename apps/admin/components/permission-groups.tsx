@@ -14,7 +14,6 @@ export function groupByName(permissions: PermissionOption[]): Record<string, Per
   return groups;
 }
 
-/** Tập quyền đang tick trong 1 form: bật/tắt từng quyền hoặc cả 1 nhóm. */
 export function usePermissionSelection(initial: readonly string[] = []) {
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set(initial));
   const setMany = (keys: readonly string[], on: boolean) =>
@@ -33,9 +32,7 @@ export function usePermissionSelection(initial: readonly string[] = []) {
   };
 }
 
-// Chọn quyền theo nhóm — dùng chung giữa hộp thoại tạo admin (#111) và sửa quyền (#112). Mỗi nhóm 1 thẻ: tên nhóm, đã
-// chọn mấy quyền, nút chọn/bỏ cả nhóm; đầu danh sách có tổng số đã chọn và chọn/bỏ tất cả. Quyền mình không cấp được
-// (lib/permission-grant) bị khoá kèm lý do; chọn tất cả / cả nhóm bỏ qua các quyền đó.
+// Quyền mình không cấp được (lib/permission-grant) bị khoá kèm lý do; chọn tất cả hoặc cả nhóm bỏ qua các quyền đó.
 export function PermissionGroups({
   permissions,
   selected,

@@ -13,9 +13,7 @@ import { permissionLabelsByGroup } from '@/lib/permission-labels';
 
 const CATALOG_PATH = '/api/admin/permissions';
 
-// Quyền của tài khoản admin CTV trong modal thông tin: xem theo nhóm, người có quyền quản lý tài khoản admin bấm "Sửa
-// quyền" để tick lại ngay tại chỗ. Server vẫn chặn theo admin-grant.util (chỉ cấp quyền mình có, manage_admins chỉ Owner
-// cấp, CTV đang giữ quyền mình không có thì không sửa được) — lỗi hiện ngay dưới bộ chọn.
+// Server vẫn chặn theo admin-grant.util (chỉ cấp quyền mình có, manage_admins chỉ Owner cấp); lỗi hiện dưới bộ chọn.
 export function PermissionsBlock({
   adminId,
   keys,
@@ -23,7 +21,6 @@ export function PermissionsBlock({
 }: {
   adminId: string;
   keys: string[];
-  /** Lưu xong → tải lại danh sách để modal + bảng cập nhật. */
   onSaved: () => void;
 }) {
   const { can } = useAdminPermissions();

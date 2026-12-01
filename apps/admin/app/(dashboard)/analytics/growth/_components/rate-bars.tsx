@@ -6,7 +6,6 @@ export interface RateBar {
   note?: string;
 }
 
-// Thanh ngang tỉ lệ 0–100% (1 màu, nhãn % ghi thẳng cạnh thanh): so nhanh vài tỉ lệ cùng mẫu số, vd các bước kích hoạt.
 export function RateBars({ bars, label }: { bars: readonly RateBar[]; label: string }) {
   return (
     <ul aria-label={label} className="flex flex-col gap-2.5">
@@ -18,7 +17,7 @@ export function RateBars({ bars, label }: { bars: readonly RateBar[]; label: str
           </div>
           <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-stone-100">
             <div
-              className="h-full rounded-full bg-[#b5305a]"
+              className="bg-admin-wine-raspberry h-full rounded-full"
               style={{ width: `${Math.min(100, (bar.rate ?? 0) * 100)}%` }}
             />
           </div>

@@ -13,7 +13,6 @@ import { minReasonLength, REASON_MAX, type UserAction } from '@/lib/user-action-
 
 const DAY_MS = 86_400_000;
 
-/** Hậu quả + ai thấy lý do, mỗi ý 1 dòng — để admin biết mình sắp làm gì trước khi bấm. */
 function consequence(action: UserAction, name: string): string[] {
   if (action.kind === 'sessions')
     return [
@@ -39,7 +38,6 @@ function consequence(action: UserAction, name: string): string[] {
   ];
 }
 
-// Hộp thoại xác nhận 1 thao tác lên người dùng; có ô lý do khi thao tác cần (khoá, hạn chế, đăng xuất mọi thiết bị).
 export function UserActionDialog(props: {
   userId: string;
   userName: string;

@@ -1,9 +1,8 @@
 import { cn } from '@pho-minh/ui';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
-/** 3 vạch lưới nhạt (đáy, giữa, đỉnh) + nhãn số bên trái — nằm dưới vùng vẽ, cùng chiều cao. Cả hàng (nhãn + vạch)
- * canh giữa đúng mốc, để vạch trùng toạ độ của điểm / đỉnh cột. */
+/** Cả hàng (nhãn + vạch) canh giữa đúng mốc để vạch trùng toạ độ của điểm / đỉnh cột. */
 export function YGrid({
   top,
   bottom = 0,
@@ -13,7 +12,6 @@ export function YGrid({
   top: number;
   bottom?: number;
   className: string;
-  /** Hậu tố nhãn trục, vd '%'. */
   unit?: string;
 }) {
   const marks = [top, (top + bottom) / 2, bottom];
@@ -29,7 +27,7 @@ export function YGrid({
           style={{ top: `${(i / (marks.length - 1)) * 100}%` }}
         >
           <span className="w-9 pr-2 text-right text-[11px] tabular-nums text-stone-600">
-            {num(Math.round(mark * 10) / 10)}
+            {formatCount(Math.round(mark * 10) / 10)}
             {unit}
           </span>
           <span
@@ -44,7 +42,7 @@ export function YGrid({
   );
 }
 
-/** Bong bóng chi tiết phía trên vùng vẽ, canh theo cột / điểm đang rê; kẹp trong khung để không tràn mép. */
+/** Canh theo cột / điểm đang rê, kẹp trong khung để không tràn mép. */
 export function ChartTooltip({
   leftPercent,
   title,
@@ -71,7 +69,6 @@ export function ChartTooltip({
   );
 }
 
-/** Chú giải cho biểu đồ ≥ 2 chuỗi: ô màu + tên, đặt trên vùng vẽ. */
 export function ChartLegend({
   series,
 }: {

@@ -5,7 +5,7 @@ import { PanelIcon } from './panel-icon';
 const FOOTER_BUTTON =
   'flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white';
 
-/** Chân sidebar (luôn ở đáy, không cuộn theo menu): mở / thu gọn mọi mục — trái; ẩn cả thanh — phải (chỉ màn rộng). */
+/** Luôn ở đáy, không cuộn theo menu. Nút ẩn cả thanh chỉ có ở màn rộng. */
 export function SidebarFooter(props: {
   expand: boolean;
   onToggleAll: () => void;

@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import { navItemForPath } from '@/lib/nav';
 
-// Đích của middleware khi admin mở 1 trang (gõ URL / link cũ) mà tài khoản không có quyền.
 export default async function NoAccessPage({
   searchParams,
 }: {

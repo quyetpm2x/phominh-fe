@@ -13,27 +13,24 @@ import {
   type RewardsData,
 } from '@/hooks/useGrowthHealth';
 import { percent, pooledRate, pooledShare, shareAtLeast } from '@/lib/growth-health-format';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatVnd } from '@/lib/number-format';
 
 interface Tile {
   label: string;
   value: string;
-  /** Khối nguồn của ô chưa tải xong lần đầu → khung xương thay cho "—". */
   loading: boolean;
   caption: string;
   chapter: ChapterId;
 }
 
-/** Tỉ lệ kích hoạt gộp mọi đợt đăng ký (theo số người đã đủ 7 ngày). */
+/** Gộp mọi đợt đăng ký, chỉ tính người đã đủ 7 ngày. */
 const activatedShare = (data: ActivationData) =>
   pooledShare(data.cohorts.map((c) => ({ eligible: c.eligible, rate: c.activatedRate })));
 
-/** Kỳ trọn gần nhất (bỏ kỳ đang chạy). */
+/** Bỏ kỳ đang chạy. */
 const lastDone = <T,>(list: readonly T[] | undefined) => list?.[list.length - 2];
 
-// Dải số chốt đầu trang — đọc 6 số là nắm tình hình; bấm 1 ô nhảy tới chương chi tiết. Dùng chung request với các khối
-// bên dưới (cùng đường dẫn → không gọi API thêm).
+// Cùng đường dẫn với các khối bên dưới nên không gọi API thêm.
 function useSummaryTiles(filter: Record<string, string>): Tile[] {
   const area = filter.areaId ? { areaId: filter.areaId } : undefined;
   const accounting = useGrowthBlock<AccountingData>('accounting', filter);
@@ -83,7 +80,7 @@ function useSummaryTiles(filter: Record<string, string>): Tile[] {
     },
     {
       label: 'Chi / người mới',
-      value: cost === null ? '—' : `${num(cost)}đ`,
+      value: cost === null ? '—' : formatVnd(cost),
       loading: rewards.loading,
       caption: 'tháng trước · thưởng + vận hành',
       chapter: 'chi-phi',

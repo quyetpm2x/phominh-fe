@@ -19,8 +19,7 @@ import {
 
 type Page = SeedPostPage<SeedPostItem>;
 
-// Trang đầu của 1 bộ lọc (hiện ngay bản trong cache rồi tải lại ngầm) + "Xem thêm" nối trang kế theo con trỏ; đổi bộ lọc
-// giữa chừng (begin mới) thì bỏ kết quả cũ. Trang đầu có số theo ô chọn → báo ra `onFacets`.
+// Đổi bộ lọc giữa chừng (begin mới) thì bỏ kết quả cũ. Trang đầu có số theo ô chọn nên báo ra `onFacets`.
 function useSeedPage(
   path: string,
   morePath: (cursor: string) => string,
@@ -76,14 +75,12 @@ function useSeedPage(
   return { page, error, reload: load, loadMore, loadingMore };
 }
 
-// Danh sách bài khởi động E1, cùng cách với hàng đợi report (useReportQueue): server lọc + tìm + đếm, mỗi trang 50 bài,
-// "Xem thêm" nối trang kế theo con trỏ. Số theo tab / ô chọn không phụ thuộc bộ lọc nên giữ bản mới nhất để ô chọn không
-// chớp trống khi đổi lọc.
+// Số theo tab / ô chọn không phụ thuộc bộ lọc nên giữ bản mới nhất để ô chọn không chớp trống khi đổi lọc.
 export function useSeedPostList() {
   const [rawFilter, setFilter] = React.useState<SeedPostFilter>(DEFAULT_SEED_FILTER);
   const [facets, setFacets] = React.useState<SeedFacets | null>(null);
   const options = seedFilterOptions(facets);
-  // Chưa có số đếm thì giữ nguyên lựa chọn (không ép về "Mọi …" chỉ vì chưa tải xong).
+  // Chưa có số đếm thì giữ nguyên lựa chọn, không ép về "Mọi …" chỉ vì chưa tải xong.
   const filter = facets ? effectiveSeedFilter(rawFilter, options) : rawFilter;
   const paging = useSeedPage(
     seedListPath(filter),

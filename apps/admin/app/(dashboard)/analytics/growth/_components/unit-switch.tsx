@@ -7,7 +7,6 @@ const UNITS: { id: GrowthUnit; label: string }[] = [
   { id: 'month', label: 'Theo tháng' },
 ];
 
-/** Chọn kỳ gộp số liệu: 12 tuần hoặc 12 tháng gần nhất. */
 export function UnitSwitch({
   value,
   onChange,

@@ -13,8 +13,7 @@ const MODES: { mode: RangeMode; label: string }[] = [
 const STEP =
   'flex size-9 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:text-stone-300 disabled:hover:bg-transparent';
 
-// Chọn kỳ xem KPI: Ngày / Tháng + lùi / tiến từng kỳ (không tiến quá kỳ hiện tại theo giờ VN). Không dùng ô lịch gốc
-// của trình duyệt vì nó hiện tên tháng tiếng Anh ("November 2026").
+// Không dùng ô lịch gốc vì nó hiện tên tháng tiếng Anh. Không tiến quá kỳ hiện tại theo giờ VN.
 export function PeriodPicker({
   mode,
   value,

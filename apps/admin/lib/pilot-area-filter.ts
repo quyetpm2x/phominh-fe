@@ -1,5 +1,4 @@
-// Lọc + sắp xếp bảng so sánh khu vực thí điểm (E2) ngay trên danh sách đã tải (backend trả cả bảng, mới tạo trước).
-// Hàm thuần — test chạy thẳng bằng node --test (pilot-area-filter.test.mjs).
+// Lọc tại chỗ vì backend trả cả bảng (mới tạo trước).
 import { foldText } from './select-nav.ts';
 
 export type AreaStatusFilter = 'all' | 'active' | 'inactive';
@@ -28,7 +27,6 @@ interface FilterableArea {
   postCount: number;
 }
 
-/** Tab trạng thái kèm số khu mỗi tab. */
 export function areaStatusTabs(areas: readonly FilterableArea[]) {
   const active = areas.filter((area) => area.isActive).length;
   return [
@@ -38,7 +36,7 @@ export function areaStatusTabs(areas: readonly FilterableArea[]) {
   ];
 }
 
-/** Đang thu hẹp bằng ô tìm (tab trạng thái và thứ tự sắp xếp không tính). */
+/** Tab trạng thái và thứ tự sắp xếp không tính là đang lọc. */
 export const isAreaSearchActive = (filter: AreaFilter) => filter.search.trim() !== '';
 
 const COMPARE: Record<AreaSort, (a: FilterableArea, b: FilterableArea) => number> = {
@@ -48,7 +46,6 @@ const COMPARE: Record<AreaSort, (a: FilterableArea, b: FilterableArea) => number
   name: (a, b) => a.name.localeCompare(b.name, 'vi'),
 };
 
-/** Khu khớp tab + tên (không phân biệt dấu / hoa thường), xếp theo `sort`. */
 export function filterPilotAreas<A extends FilterableArea>(
   areas: readonly A[],
   filter: AreaFilter,

@@ -16,7 +16,7 @@ const dayLabel = (day: string) => {
   return `${Number(date)}/${Number(month)}`;
 };
 
-/** Ba dãy cùng trục ngày, mỗi dãy 1 thang riêng (không gộp 2 trục y vào 1 biểu đồ). */
+/** Mỗi dãy 1 thang riêng, không gộp 2 trục y vào 1 biểu đồ. */
 const SERIES: {
   key: string;
   title: string;
@@ -52,7 +52,6 @@ const SERIES: {
   },
 ];
 
-/** Bong bóng giống nhau ở cả 3 dãy: đủ 3 số của ngày đó. */
 function dayLines(day: Day): string[] {
   return [
     `${fmt(day.activeUsers)} người hoạt động`,
@@ -74,9 +73,7 @@ function toPoints(trend: Day[], value: (day: Day) => number, withTicks: boolean)
   }));
 }
 
-// Hoạt động mỗi ngày (giờ VN, không tính CTV): 3 biểu đồ đường nhỏ xếp chồng, chung trục ngày — người hoạt động, lượt mở
-// app, phút dùng app TB / người. Mỗi dãy thang riêng vì độ lớn khác hẳn nhau; chỉ dãy cuối ghi nhãn ngày. Rê chuột ở dãy
-// nào cũng đồng bộ cả 3: 1 vạch dọc xuyên suốt, chấm trên từng đường, 1 bong bóng đủ 3 số.
+// Giờ VN, không tính CTV. Mỗi dãy thang riêng vì độ lớn khác hẳn nhau; rê ở dãy nào cũng đồng bộ cả 3.
 export function ActivityChart({
   trend,
   days,
@@ -84,7 +81,6 @@ export function ActivityChart({
 }: {
   trend: Day[];
   days: number;
-  /** Bộ lọc kỳ đặt cạnh tiêu đề. */
   controls?: React.ReactNode;
 }) {
   const [active, setActive] = React.useState<number | null>(null);

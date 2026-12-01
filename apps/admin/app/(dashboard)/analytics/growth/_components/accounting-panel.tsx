@@ -9,15 +9,13 @@ import { Headline } from '@/components/user-activity/trends/headline';
 import { useGrowthBlock, type AccountingData } from '@/hooks/useGrowthHealth';
 import { SERIES_COLORS } from '@/lib/chart-palette';
 import { periodTick, periodTitle } from '@/lib/growth-health-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-
-// Phân rã người hoạt động mỗi kỳ so với kỳ trước: hoạt động = mới + quay lại + ở lại; rời đi = có kỳ trước, vắng kỳ
-// này. Tỉ số tăng trưởng = (mới + quay lại) / rời đi — trên 1 là đang lớn, dưới 1 là co lại.
+// Hoạt động = mới + quay lại + ở lại. Tỉ số tăng trưởng = (mới + quay lại) / rời đi, trên 1 là đang lớn.
 export function AccountingPanel({ filter }: { filter: Record<string, string> }) {
   const state = useGrowthBlock<AccountingData>('accounting', filter);
   const word = filter.unit === 'month' ? 'tháng' : 'tuần';
-  // Kỳ trọn gần nhất (bỏ kỳ đang chạy).
+  // Kỳ trọn gần nhất, bỏ kỳ đang chạy.
   const done = state.data?.periods[state.data.periods.length - 2];
   return (
     <ReportPanel
@@ -54,7 +52,6 @@ const ACTIVE_SERIES = [
   { id: 'newUsers', label: 'Mới đăng ký', color: SERIES_COLORS[2] },
 ];
 
-/** Cột chồng người hoạt động (1 trục) + cột rời đi riêng bên dưới, cùng trục thời gian — không gộp 2 thang vào 1. */
 function AccountingCharts({ data, word }: { data: AccountingData; word: string }) {
   const title = (key: string) =>
     `${periodTitle(key, data.unit)}${key === data.current ? ' (đang chạy)' : ''}`;
@@ -70,8 +67,8 @@ function AccountingCharts({ data, word }: { data: AccountingData; word: string }
           title: title(p.key),
           values: { retained: p.retained, resurrected: p.resurrected, newUsers: p.newUsers },
           extra: [
-            `Tổng ${num(p.active)} người hoạt động`,
-            `Rời đi ${num(p.churned)} · tỉ số ${p.quickRatio ?? '—'}`,
+            `Tổng ${formatCount(p.active)} người hoạt động`,
+            `Rời đi ${formatCount(p.churned)} · tỉ số ${p.quickRatio ?? '—'}`,
           ],
         }))}
       />
@@ -86,8 +83,8 @@ function AccountingCharts({ data, word }: { data: AccountingData; word: string }
             value: p.churned,
             title: title(p.key),
             lines: [
-              `${num(p.churned)} người rời đi`,
-              `Quay lại + mới: ${num(p.resurrected + p.newUsers)}`,
+              `${formatCount(p.churned)} người rời đi`,
+              `Quay lại + mới: ${formatCount(p.resurrected + p.newUsers)}`,
             ],
           }))}
         />
@@ -121,7 +118,7 @@ function AccountingTable({ data }: { data: AccountingData }) {
               </td>
               {[p.active, p.newUsers, p.resurrected, p.retained, p.churned].map((v, i) => (
                 <td key={i} className="py-1.5 text-right">
-                  {num(v)}
+                  {formatCount(v)}
                 </td>
               ))}
               <td className="py-1.5 text-right">{p.quickRatio ?? '—'}</td>

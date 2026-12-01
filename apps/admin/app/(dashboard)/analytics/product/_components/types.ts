@@ -1,5 +1,3 @@
-// Dữ liệu từng khối G10 (mỗi khối 1 API riêng, kỳ riêng — backend analytics.controller product/*).
-
 import type { DailyCount } from '@/lib/count-chart';
 
 export type Period = 7 | 30 | 90;
@@ -54,6 +52,6 @@ export interface SocialStats {
   daily: { messages: DailyCount[]; conversations: DailyCount[] };
 }
 
-export const num = (value: number) => value.toLocaleString('vi-VN');
+export { formatCount as num } from '@/lib/number-format';
 
 export { productPath } from '@/lib/product-metrics';

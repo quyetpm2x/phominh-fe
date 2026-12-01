@@ -1,7 +1,5 @@
 import type { ScreenId } from './types';
 
-// Lọc + sắp xếp "Hàng đợi cần xử lý" (A2). Test: work-queue-sort.test.mjs.
-
 export interface QueueItem {
   id: ScreenId;
   count: number;

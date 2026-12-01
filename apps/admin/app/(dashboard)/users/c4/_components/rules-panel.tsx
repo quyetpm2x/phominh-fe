@@ -8,7 +8,6 @@ import {
 
 const GROUPS: FraudGroup[] = ['money', 'account', 'engagement'];
 
-// "Quy tắc đang theo dõi": admin biết vì sao 1 tài khoản bị gắn cờ, và những gì hệ thống KHÔNG dò.
 export function RulesPanel() {
   const entries = Object.entries(FRAUD_RULES) as [
     FraudSignalType,

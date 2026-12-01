@@ -4,7 +4,7 @@ import * as React from 'react';
 import { AdminApiError, adminFetch, isSessionExpired } from '@/lib/adminApi';
 import { cacheGet, cacheSet, sharedRequest } from '@/lib/resource-cache';
 
-/** Lỗi gọi API thành câu hiển thị; phiên admin hết hạn thì chuyển về đăng nhập (trả null). */
+/** Phiên admin hết hạn thì chuyển về đăng nhập và trả null. */
 export function useAdminErrorText() {
   const router = useRouter();
   return React.useCallback(
@@ -20,9 +20,8 @@ export function useAdminErrorText() {
 }
 
 /**
- * Tải 1 tài nguyên GET; `path` null thì chưa tải. Lỗi giữ riêng để trang hiện lỗi thay vì số liệu rỗng.
- * Có cache (lib/resource-cache): đã từng tải thì trả ngay dữ liệu cũ và tải lại ngầm — `loading` chỉ true khi CHƯA có gì
- * để hiện (skeleton), `refreshing` true khi đang tải lại trên dữ liệu đang hiện.
+ * Đã từng tải thì trả ngay dữ liệu cũ và tải lại ngầm: `loading` chỉ true khi chưa có gì để hiện,
+ * `refreshing` true khi đang tải lại trên dữ liệu đang hiện. `path` null thì chưa tải.
  */
 export function useAdminResource<T>(path: string | null) {
   const errorText = useAdminErrorText();
@@ -34,8 +33,8 @@ export function useAdminResource<T>(path: string | null) {
   const [loading, setLoading] = React.useState(false);
   const latest = React.useRef(0);
   const controller = React.useRef<AbortController | null>(null);
-  // `shared`: lần tải tự động khi mở màn — dùng chung request cùng đường dẫn đang chạy (không gọi trùng). `reload()` gọi tay
-  // (sau khi sửa dữ liệu) luôn gửi request mới để không nhận về bản cũ.
+  // Lần tải tự động dùng chung request đang chạy cùng đường dẫn. `reload()` sau khi sửa dữ liệu
+  // luôn gửi request mới để không nhận về bản cũ.
   const load = React.useCallback(
     async (shared: boolean) => {
       controller.current?.abort();

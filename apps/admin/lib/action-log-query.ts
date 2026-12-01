@@ -1,5 +1,5 @@
-// Bộ lọc nhật ký thao tác (A4) → query string gửi backend. Ngày là "YYYY-MM-DD" theo giờ Việt Nam, `to` tính trọn ngày
-// (backend tự cộng). Không import runtime file lib khác để node --test nạp trực tiếp được.
+// `to` tính trọn ngày, backend tự cộng.
+// Không import runtime file lib khác để node --test nạp trực tiếp được.
 
 export type DatePreset = 'today' | '7d' | '30d' | 'all' | 'custom';
 
@@ -14,12 +14,11 @@ export const DATE_PRESETS: { value: DatePreset; label: string }[] = [
 const DAY_MS = 86_400_000;
 const VN_MS = 7 * 60 * 60 * 1000;
 
-/** Ngày theo giờ VN, lùi `back` ngày, dạng YYYY-MM-DD. */
 export function vnDay(now: Date, back = 0): string {
   return new Date(now.getTime() + VN_MS - back * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** Mốc nhanh → khoảng ngày; "7 ngày" = hôm nay và 6 ngày trước. */
+/** "7 ngày" = hôm nay và 6 ngày trước. */
 export function presetRange(preset: DatePreset, now: Date): { from: string; to: string } {
   const back = { today: 0, '7d': 6, '30d': 29 }[preset as 'today' | '7d' | '30d'];
   return back === undefined ? { from: '', to: '' } : { from: vnDay(now, back), to: vnDay(now) };
@@ -33,7 +32,7 @@ export interface ActionLogFilter {
   to: string;
 }
 
-/** Bỏ trường trống (trang 1 cũng bỏ); khoảng ngày bị nhập ngược (từ > đến) thì đổi chỗ thay vì trả về rỗng khó hiểu. */
+/** Khoảng ngày bị nhập ngược thì đổi chỗ thay vì trả về rỗng khó hiểu. */
 export function actionLogQuery(filter: ActionLogFilter, page = 1): string {
   const [from, to] =
     filter.from && filter.to && filter.from > filter.to

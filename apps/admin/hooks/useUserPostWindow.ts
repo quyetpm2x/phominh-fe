@@ -37,7 +37,7 @@ export function useUserPostWindow(count: number) {
   }, []);
   return {
     list,
-    // Danh sách 1 cột (mỗi bài 1 dòng) ở mọi độ rộng — dễ quét hơn lưới thẻ.
-    ...userPostWindow(count, 1, viewport.offset, viewport.height),
+    // Danh sách 1 cột ở mọi độ rộng, dễ quét hơn lưới thẻ.
+    ...userPostWindow({ count, columns: 1, offset: viewport.offset, viewport: viewport.height }),
   };
 }

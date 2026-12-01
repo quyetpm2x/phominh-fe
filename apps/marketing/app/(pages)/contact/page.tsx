@@ -29,7 +29,7 @@ export default function ContactPage() {
             <FaqItem question="Vị trí của tôi có bị theo dõi không?">
               Không. Vị trí chỉ được lấy khi bạn đang mở app, không có theo dõi chạy nền và chúng
               tôi không lưu lịch sử di chuyển. Chi tiết đầy đủ ở mục “Dữ liệu vị trí GPS” trong{' '}
-              <Link href="/legal#qrt2" className="text-accent-text hover:text-[#6E3018]">
+              <Link href="/legal#qrt2" className="text-accent-text hover:text-accent-text-hover">
                 Chính sách quyền riêng tư
               </Link>
               .
@@ -42,7 +42,7 @@ export default function ContactPage() {
               Trong app: Cài đặt → Đăng xuất & Xoá tài khoản. Tài khoản được xoá vĩnh viễn sau 30
               ngày; trong thời gian này anh chị có thể đăng nhập lại để huỷ. Xem mục “Quyền xóa dữ
               liệu cá nhân” trong{' '}
-              <Link href="/legal#qrt3" className="text-accent-text hover:text-[#6E3018]">
+              <Link href="/legal#qrt3" className="text-accent-text hover:text-accent-text-hover">
                 Chính sách quyền riêng tư
               </Link>
               .
@@ -61,7 +61,7 @@ export default function ContactPage() {
               Hỗ trợ chung:{' '}
               <a
                 href={`mailto:${CONTACT_EMAILS.support}`}
-                className="text-accent-text hover:text-[#6E3018]"
+                className="text-accent-text hover:text-accent-text-hover"
               >
                 {CONTACT_EMAILS.support}
               </a>
@@ -71,7 +71,7 @@ export default function ContactPage() {
               Về dữ liệu cá nhân:{' '}
               <a
                 href={`mailto:${CONTACT_EMAILS.data}`}
-                className="text-accent-text hover:text-[#6E3018]"
+                className="text-accent-text hover:text-accent-text-hover"
               >
                 {CONTACT_EMAILS.data}
               </a>

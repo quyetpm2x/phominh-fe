@@ -20,8 +20,7 @@ export function initials(name: string): string {
 // Tên dự phòng khớp backend (REAL_NAME_FALLBACK) cho user cũ chưa điền tên thật.
 const REAL_NAME_FALLBACK = 'Cư dân Phố Mình';
 
-// "Tên thật (biệt danh: X)" — admin thấy cả 2 để đối chiếu bài/bình luận ẩn danh khi kiểm duyệt.
-// Biệt danh chỉ có khi user tự đặt (null nếu chưa đặt) — khi đó chỉ hiện tên thật, không để ngoặc rỗng.
+// Admin thấy cả tên thật và biệt danh để đối chiếu nội dung ẩn danh. Chưa đặt biệt danh thì chỉ hiện tên thật.
 export function displayName(realName: string | null, nickname: string | null): string {
   const name = realName?.trim() || REAL_NAME_FALLBACK;
   return nickname ? `${name} (biệt danh: ${nickname})` : name;

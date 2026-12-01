@@ -14,8 +14,7 @@ export { DOC_TYPE_LABEL } from '@/hooks/useLegalActions';
 
 const NEW = 'new';
 
-// Trạng thái màn F1: loại văn bản, bản đang chọn ('new' = đang soạn bản mới), cờ "có thay đổi chưa lưu" (đổi bản / đổi
-// loại khi còn thay đổi thì hỏi trước). Thao tác có xác nhận nằm ở useLegalActions.
+// selected = 'new' khi đang soạn bản mới.
 export function useLegalWorkspace() {
   const [docType, setDocType] = React.useState<LegalDocType>('terms');
   const legal = useLegalDocuments(docType);
@@ -27,7 +26,7 @@ export function useLegalWorkspace() {
   const actions = useLegalActions(docType, legal, confirm, () => setDirty(false));
 
   const doc = selected === NEW ? null : (docs.find((item) => item.id === selected) ?? null);
-  // Mới tải / bản đang chọn vừa bị xoá: tự chọn bản mặc định.
+  // Mới tải hoặc bản đang chọn vừa bị xoá thì tự chọn bản mặc định.
   React.useEffect(() => {
     if (legal.items && selected !== NEW && !docs.some((item) => item.id === selected))
       setSelected(defaultSelection(docs));
@@ -75,7 +74,7 @@ export function useLegalWorkspace() {
   };
 }
 
-/** Cờ "có thay đổi chưa lưu" + `guard(next)`: còn thay đổi thì hỏi bỏ hay không trước khi chạy `next`. */
+/** `guard(next)`: còn thay đổi chưa lưu thì hỏi trước khi chạy `next`. */
 function useDirtyGuard(confirm: ReturnType<typeof useConfirm>[0]) {
   const [dirty, setDirty] = React.useState(false);
   const guard = async (next: () => void) => {

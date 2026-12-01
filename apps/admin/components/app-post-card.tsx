@@ -18,13 +18,10 @@ export interface AppPostCardPost {
   likeIcon?: string;
   likeGifId?: string | null;
   addressText?: string | null;
-  /** Ảnh + video theo thứ tự (StripMedia). */
   images: StripMedia[];
 }
 
-// 1 bài đăng dựng lại đúng như thẻ bài trên app (thẻ trắng bo lớn: avatar + tên + thời gian tương đối, nhãn chủ đề, nội
-// dung, GIF, ảnh, dòng địa chỉ, hàng thích / bình luận / lượt xem) — người kiểm duyệt thấy đúng thứ người dùng thấy.
-// `authorName` là tên CÔNG KHAI (bài ẩn danh thì là biệt danh); thông tin chỉ admin biết đặt ngoài thẻ.
+// `authorName` là tên công khai (bài ẩn danh thì là biệt danh); thông tin chỉ admin biết đặt ngoài thẻ.
 export function AppPostCard({
   post,
   authorName,
@@ -37,9 +34,7 @@ export function AppPostCard({
   authorName: string;
   avatarUrl?: string | null;
   stats?: { votes: number; comments: number; views?: number };
-  /** Khối riêng của loại bài (khảo sát / sự kiện), đặt ngay dưới nội dung như trên app. */
   extra?: React.ReactNode;
-  /** Phần chỉ admin thấy, nằm chung thẻ, ngăn với bài bằng 1 đường kẻ. */
   footer?: React.ReactNode;
 }) {
   const [zoomed, setZoomed] = React.useState<string | null>(null);

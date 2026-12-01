@@ -3,7 +3,7 @@ import { useAdminResource } from './useAdminResource';
 import { useProductBlock } from '@/app/(dashboard)/analytics/product/_components/use-product-block';
 
 export interface LeaderboardRow {
-  /** null = tài khoản đã xoá hẳn (kỳ đã chốt vẫn giữ hạng/thưởng, ẩn danh). */
+  /** null = tài khoản đã xoá hẳn; kỳ đã chốt vẫn giữ hạng và thưởng nhưng ẩn danh. */
   userId: string | null;
   name: string;
   avatarUrl: string | null;
@@ -20,7 +20,7 @@ export interface LiveLeaderboard {
   activeUserCount: number;
   activationUsers: number;
   rewardsActivated: boolean;
-  /** Trang hiện tại sau khi tìm / lọc (backend làm); `total` = số người khớp, `rankedCount` = mọi người có hạng. */
+  /** `total` = số người khớp bộ lọc, `rankedCount` = mọi người có hạng. */
   items: (Omit<LeaderboardRow, 'reward' | 'userId'> & {
     userId: string;
     expectedReward: number | null;
@@ -42,9 +42,7 @@ type PageOf<T> = { items: T[]; total: number; page: number; pageSize: number };
 
 const BASE = '/api/admin/leaderboard-snapshots';
 
-// Bảng xếp hạng thưởng (I2, tai-lieu-chuc-nang.md #116). Bảng sống tháng đang chạy dùng cùng phép xếp hạng với app và
-// cron chốt; kỳ đã chốt đọc từ LeaderboardSnapshot — dữ liệu giống hệt app hiện ở tab "Tháng trước".
-/** 1 trang đã đổi sang dạng hàng của bảng, kèm tổng để phân trang. */
+// Bảng sống dùng cùng phép xếp hạng với app và cron chốt; kỳ đã chốt đọc từ LeaderboardSnapshot.
 export interface LeaderboardPage {
   rows: LeaderboardRow[];
   total: number;
@@ -52,7 +50,7 @@ export interface LeaderboardPage {
   pageSize: number;
 }
 
-/** Bảng sống, 1 trang theo bộ lọc. Đổi trang / bộ lọc thì giữ số cũ (mờ) tới khi có số mới. */
+/** Đổi trang / bộ lọc thì giữ số cũ (mờ) tới khi có số mới. */
 export function useLiveLeaderboard(query: string) {
   return useProductBlock<LiveLeaderboard>(`${BASE}/live${query ? `?${query}` : ''}`);
 }

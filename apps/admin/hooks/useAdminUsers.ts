@@ -12,7 +12,7 @@ export interface AdminUserListItem {
   nickname: string | null;
   phoneNumber: string;
   accountStatus: 'active' | 'banned' | 'restricted';
-  trusters: number; // số người đang tin tưởng — nguồn của huy hiệu 10 cấp
+  trusters: number; // nguồn của huy hiệu 10 cấp
   trustBadgeLabel: string;
   postCount: number;
   createdAt: string;
@@ -43,8 +43,7 @@ export interface AdminUserDetail extends AdminUserListItem {
   reportsSentCount: number;
 }
 
-// Danh sách người dùng (C1): tìm + lọc + sắp xếp ở server, phân trang offset (tai-lieu-chuc-nang.md #91). Trang do
-// trang gọi quản lý (nằm trên URL). Gõ nhanh / đổi lọc liên tục bắn nhiều request: chỉ nhận kết quả của request mới nhất.
+// Gõ nhanh / đổi lọc liên tục bắn nhiều request: chỉ nhận kết quả của request mới nhất.
 export function useAdminUsersList(filter: UserListFilter, page: number) {
   const errorText = useAdminErrorText();
   const [result, setResult] = React.useState<AdminUserListResult | null>(null);
@@ -55,7 +54,7 @@ export function useAdminUsersList(filter: UserListFilter, page: number) {
 
   const load = React.useCallback(async () => {
     const request = ++latest.current;
-    // Đã xem trang này (cùng bộ lọc) thì hiện ngay bản cũ, tải lại ngầm.
+    // Trang đã xem thì hiện ngay bản cũ, tải lại ngầm.
     const cached = cacheGet<AdminUserListResult>(path);
     if (cached) setResult(cached);
     setLoading(true);
@@ -86,7 +85,7 @@ export function useAdminUsersList(filter: UserListFilter, page: number) {
   };
 }
 
-// Mở hồ sơ trực tiếp; backend vẫn kiểm tra quyền và ghi audit cho mỗi lần đọc.
+// Backend vẫn kiểm tra quyền và ghi audit cho mỗi lần đọc hồ sơ.
 export function useAdminUserDetail(userId: string | null) {
   const { data, ...state } = useAdminResource<AdminUserDetail>(
     userId ? `/api/admin/users/${userId}` : null,

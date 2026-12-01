@@ -10,6 +10,7 @@ import { LoadingButton } from '@/components/admin-loading';
 import { useConfirm } from '@/components/confirm-dialog';
 import type { CollaboratorStatsItem } from '@/hooks/useCollaborators';
 import { peakHourText, teamTotals } from '@/lib/collaborator-kpi';
+import { formatCount } from '@/lib/number-format';
 
 const HEADERS = [
   'Cộng tác viên',
@@ -20,22 +21,18 @@ const HEADERS = [
   'Giờ cao điểm',
 ];
 const CELL = 'px-5 py-3.5 align-top';
-const fmt = (n: number) => n.toLocaleString('vi-VN');
 
 export interface CollaboratorTableProps {
   items: CollaboratorStatsItem[];
-  /** Bảng đang lọc bớt người — dòng tổng ghi "Đang lọc" thay vì "Cả nhóm". */
+  /** Dòng tổng ghi "Đang lọc" thay vì "Cả nhóm". */
   filtered?: boolean;
   savingId: string | null;
   onUnmark: (userId: string) => void;
   onSetTarget: (userId: string, target: KpiTarget) => void;
-  /** Bấm vào dòng (hoặc tên) → mở thông tin CTV. */
   onOpen: (userId: string) => void;
 }
 
-// Bảng KPI cộng tác viên — số liệu thật đếm từ Post/Vote/Comment theo kỳ đang xem, mục tiêu do admin tự đặt (không lưu
-// sẵn %). Dòng cuối là tổng các dòng đang hiện (cả nhóm hoặc theo bộ lọc). Bấm vào dòng mở thông tin CTV; "Mục tiêu" mở
-// form ngay dưới dòng; "Gỡ" hỏi xác nhận.
+// Mục tiêu do admin tự đặt, không lưu sẵn %. Dòng cuối là tổng các dòng đang hiện.
 export function CollaboratorTable(props: CollaboratorTableProps) {
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
@@ -97,7 +94,7 @@ function openUnlessControl(event: React.MouseEvent, onOpen: () => void) {
   if (!(event.target as HTMLElement).closest('button, a, input')) onOpen();
 }
 
-/** Cả dòng bấm được bằng chuột; bàn phím / trình đọc màn hình dùng nút tên. Bấm nút Mục tiêu / Gỡ không mở thông tin. */
+/** Bấm nút Mục tiêu / Gỡ không mở thông tin. */
 function CollaboratorRow({
   item,
   editing,
@@ -157,7 +154,7 @@ function CollaboratorRow({
   );
 }
 
-/** Tên là nút mở thông tin CTV — đường vào cho bàn phím / trình đọc màn hình (dòng chỉ bấm được bằng chuột). */
+/** Đường vào cho bàn phím và trình đọc màn hình vì dòng chỉ bấm được bằng chuột. */
 function NameCell({ item, onOpen }: { item: CollaboratorStatsItem; onOpen: () => void }) {
   return (
     <th scope="row" className={cn(CELL, 'font-normal')}>
@@ -198,12 +195,12 @@ function TeamTotalsRow({ items, filtered }: { items: CollaboratorStatsItem[]; fi
     <tfoot className="border-t border-stone-200 bg-stone-50 text-sm tabular-nums">
       <tr>
         <th scope="row" className="px-5 py-3 font-semibold text-stone-700">
-          {filtered ? 'Đang lọc' : 'Cả nhóm'} · {fmt(items.length)} người
+          {filtered ? 'Đang lọc' : 'Cả nhóm'} · {formatCount(items.length)} người
         </th>
         <td />
-        <td className="px-5 py-3 font-semibold">{fmt(totals.posts)}</td>
-        <td className="px-5 py-3 font-semibold">{fmt(totals.votes)}</td>
-        <td className="px-5 py-3 font-semibold">{fmt(totals.comments)}</td>
+        <td className="px-5 py-3 font-semibold">{formatCount(totals.posts)}</td>
+        <td className="px-5 py-3 font-semibold">{formatCount(totals.votes)}</td>
+        <td className="px-5 py-3 font-semibold">{formatCount(totals.comments)}</td>
         <td colSpan={2} />
       </tr>
     </tfoot>
@@ -216,7 +213,7 @@ function AdminAccountCell({ account }: { account: CollaboratorStatsItem['adminAc
     <>
       <div className="max-w-[14rem] truncate text-stone-900">{account.email}</div>
       <div className="mt-0.5 text-xs text-stone-600">
-        {fmt(account.permissionKeys.length)} quyền
+        {formatCount(account.permissionKeys.length)} quyền
       </div>
     </>
   );

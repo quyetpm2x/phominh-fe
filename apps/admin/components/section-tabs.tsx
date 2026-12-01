@@ -10,9 +10,7 @@ import { useWorkQueues } from '@/hooks/useWorkQueues';
 import { sectionOf, showsSectionTabs, visibleSections } from '@/lib/nav-sections';
 import type { ScreenId } from '@/lib/types';
 
-// Tab các màn cùng nhóm (sidebar chỉ còn 1 mục / nhóm). Nhóm chỉ có 1 màn admin được xem thì không hiện. Dạng "segmented":
-// rãnh xám nhạt, tab đang mở là nền trắng nổi lên và TRƯỢT sang tab mới; tab nào còn việc chờ thì kèm số (cùng nguồn với
-// số báo trên sidebar) để biết nên mở tab nào trước.
+// Nhóm chỉ có 1 màn admin được xem thì không hiện. Số việc chờ dùng chung nguồn với sidebar.
 export function SectionTabs({ screen }: { screen: ScreenId | undefined }) {
   const { access } = useAdminPermissions();
   const { data: queues } = useWorkQueues();
@@ -64,7 +62,7 @@ export function SectionTabs({ screen }: { screen: ScreenId | undefined }) {
 
 const FULL_ACCESS = { can: () => true, isOwner: true };
 
-/** Đang tải quyền: giữ chỗ hàng tab (theo nhóm đầy đủ) để nội dung bên dưới không bị đẩy xuống khi tab hiện ra. */
+/** Đang tải quyền: giữ chỗ hàng tab để nội dung bên dưới không bị đẩy xuống. */
 function TabsSkeleton({ screen }: { screen: ScreenId | undefined }) {
   const section = sectionOf(visibleSections(FULL_ACCESS), screen);
   if (!showsSectionTabs(section)) return null;

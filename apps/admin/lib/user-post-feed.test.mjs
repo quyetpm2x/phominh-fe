@@ -103,11 +103,11 @@ test('1000 bài đi qua 50 lần tải; cửa sổ DOM chỉ giữ hàng gần v
   assert.equal(feed.getSnapshot().items.length, 1000);
   assert.equal(calls, 50);
   // Danh sách 1 cột: 1000 bài = 1000 dòng, DOM chỉ giữ ~16 dòng quanh viewport.
-  const window = userPostWindow(1000, 1, 25_000, 800);
+  const window = userPostWindow({ count: 1000, columns: 1, offset: 25_000, viewport: 800 });
   assert.equal(window.height, 1000 * USER_POST_ROW_HEIGHT);
   assert.ok(window.end - window.start < 20);
   assert.ok(window.start > 0);
-  const mobile = userPostWindow(1000, 1, 0, 600);
+  const mobile = userPostWindow({ count: 1000, columns: 1, offset: 0, viewport: 600 });
   assert.ok(mobile.end <= 10);
 });
 test('danh sách rỗng kết thúc bình thường, không có yêu cầu thừa', async () => {

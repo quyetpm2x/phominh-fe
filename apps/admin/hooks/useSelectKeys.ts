@@ -9,8 +9,7 @@ import {
 
 const TYPEAHEAD_RESET_MS = 600;
 
-// Bàn phím của AdminSelect, như select gốc: đóng → ↑ ↓ Enter Space mở; mở → ↑ ↓ Home End di chuyển, Enter/Space chọn,
-// Esc đóng, Tab đóng và đi tiếp. Gõ chữ: đang mở thì trỏ tới lựa chọn khớp, đang đóng thì chọn luôn (như select gốc).
+// Bàn phím giống select gốc. Gõ chữ: đang mở thì trỏ tới lựa chọn khớp, đang đóng thì chọn luôn.
 export function useSelectKeys(ctx: {
   options: readonly SelectNavOption[];
   open: boolean;

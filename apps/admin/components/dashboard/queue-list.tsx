@@ -35,8 +35,7 @@ function queueTone(queue: WorkQueue): Tone {
   return queue.count === 0 ? 'ok' : 'warn';
 }
 
-// Hàng đợi cần xử lý (hàng riêng trên A2): số việc chờ + việc cũ nhất đã chờ bao lâu, bấm để tới màn xử lý. Lọc "chỉ mục
-// đang chờ" và sắp xếp (chờ lâu nhất / nhiều việc nhất / theo mã) làm ngay trên client — danh sách chỉ vài mục.
+// Lọc và sắp xếp ngay trên client vì danh sách chỉ vài mục.
 export function QueueList() {
   const { data, error } = useWorkQueues();
   const [sort, setSort] = React.useState<QueueSort>('oldest');

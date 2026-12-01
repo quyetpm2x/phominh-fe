@@ -17,7 +17,6 @@ const onOff = (value: boolean) => (value ? 'Đang bật' : 'Đang tắt');
 const dateTime = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-/** Đầu modal: ảnh, tên, trạng thái, huy hiệu, SĐT và ngày tham gia — đủ để nhận ra đúng người trước khi đọc tiếp. */
 export function UserProfileHeader({
   detail,
   titleId,
@@ -64,7 +63,6 @@ export function UserProfileHeader({
   );
 }
 
-// Thân hồ sơ: cảnh báo (hạn chế / khoá / xin xoá) lên đầu; dải số liệu; thông tin + hoạt động 30 ngày cạnh nhau.
 export function UserProfileCard({ detail }: { detail: AdminUserDetail }) {
   return (
     <section className="mb-8 flex flex-col gap-5">

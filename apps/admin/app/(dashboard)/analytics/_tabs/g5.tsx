@@ -22,7 +22,6 @@ interface Engagement {
 
 const num = (value: number | null) => (value === null ? '—' : value.toLocaleString('vi-VN'));
 
-// G5 — Tương tác nội dung, tính trên các bài đăng trong khoảng và khu đã chọn. 2 nhóm: bài đăng / bình luận & tag.
 export function AnalyticsG5() {
   const { query, days } = useAnalyticsFilters();
   const { data, error } = useAdminResource<Engagement>(`/api/admin/analytics/engagement?${query}`);

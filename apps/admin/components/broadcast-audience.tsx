@@ -21,8 +21,7 @@ const MODES: { value: AudienceMode; title: string; detail: string }[] = [
 
 type Audience = ReturnType<typeof useBroadcastAudience>;
 
-// Khối "Gửi tới ai" của A6: 3 chế độ là radio thật (bàn phím mũi tên như radio gốc); chỉ chế độ đang chọn mới hiện phần
-// nhập thêm — chọn khu, hoặc tìm và chọn từng người.
+// 3 chế độ là radio thật để có điều hướng bàn phím như radio gốc.
 export function BroadcastAudienceField({
   audience,
   areas,

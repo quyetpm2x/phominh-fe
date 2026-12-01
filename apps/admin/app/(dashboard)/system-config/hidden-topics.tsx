@@ -8,7 +8,7 @@ import { SaveActions } from '@/components/save-actions';
 import type { AdminTopic } from '@/components/topic-select';
 import { useAdminResource } from '@/hooks/useAdminResource';
 
-// Ẩn chủ đề khi đăng bài mới: mỗi chủ đề là 1 nút bật/tắt (aria-pressed = đang ẩn). Bài đã đăng giữ nguyên chủ đề.
+// Chỉ ẩn khi đăng bài mới, bài đã đăng giữ nguyên chủ đề.
 export function HiddenTopics({
   value,
   saving,

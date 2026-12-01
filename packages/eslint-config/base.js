@@ -22,9 +22,8 @@ module.exports = {
       alphabetize: { order: 'asc' },
     }],
   },
-  // no-floating-promises cần type information (parserOptions.project) — chỉ áp dụng cho
-  // .ts/.tsx, nếu không ESLint sẽ lỗi khi lint các file .js thuần (config, v.v).
-  // App tiêu thụ package này khai báo parserOptions.project trong override cùng `files`.
+  // no-floating-promises cần type info nên chỉ áp cho .ts/.tsx.
+  // App dùng package này khai báo parserOptions.project trong override cùng `files`.
   overrides: [
     {
       files: ['**/*.ts', '**/*.tsx'],

@@ -3,6 +3,7 @@ import { SEED_AUTHOR_NAME } from './seed-post-preview';
 import { AppPostCard } from '@/components/app-post-card';
 import { Pill } from '@/components/pill';
 import type { SeedPostItem } from '@/hooks/useSeedContent';
+import { formatCount } from '@/lib/number-format';
 import { postTypeLabel } from '@/lib/post-extras-format';
 import { formatLatLng, mapsUrl } from '@/lib/seed-location';
 import { seedStatusPill } from '@/lib/seed-post-list';
@@ -15,10 +16,7 @@ const FULL_TIME: Intl.DateTimeFormatOptions = {
   month: 'numeric',
   year: 'numeric',
 };
-const fmt = (n: number) => n.toLocaleString('vi-VN');
 
-// 1 bài khởi động: thẻ bài y như trên app (cư dân thấy gì thì admin thấy nấy), cuối thẻ là phần chỉ admin thấy:
-// ai đăng, đăng lúc nào, vị trí (toạ độ mở Google Maps), lượt xem / chia sẻ, trạng thái.
 export function SeedPostCard({
   post,
   placeName,
@@ -27,7 +25,6 @@ export function SeedPostCard({
 }: {
   post: SeedPostItem;
   placeName: string | null;
-  /** Bài vừa đăng xong — viền nổi để admin thấy ngay. */
   fresh: boolean;
   onOpen: () => void;
 }) {
@@ -64,8 +61,8 @@ export function SeedPostCard({
               </a>
             </div>
             <div className="tabular-nums text-stone-600">
-              {new Date(post.createdAt).toLocaleString('vi-VN', FULL_TIME)} · {fmt(post.viewCount)}{' '}
-              người xem · {fmt(post.shareCount)} chia sẻ
+              {new Date(post.createdAt).toLocaleString('vi-VN', FULL_TIME)} ·{' '}
+              {formatCount(post.viewCount)} người xem · {formatCount(post.shareCount)} chia sẻ
             </div>
             <button
               type="button"

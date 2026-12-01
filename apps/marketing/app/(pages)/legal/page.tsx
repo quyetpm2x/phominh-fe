@@ -157,7 +157,7 @@ export default function LegalPage() {
           Anh chị cũng có thể yêu cầu qua email{' '}
           <a
             href={`mailto:${CONTACT_EMAILS.data}`}
-            className="text-accent-text hover:text-[#6E3018]"
+            className="text-accent-text hover:text-accent-text-hover"
           >
             {CONTACT_EMAILS.data}
           </a>{' '}
@@ -183,7 +183,7 @@ export default function LegalPage() {
           Mọi thắc mắc hoặc khiếu nại về dữ liệu cá nhân, anh chị liên hệ bộ phận bảo vệ dữ liệu qua{' '}
           <a
             href={`mailto:${CONTACT_EMAILS.data}`}
-            className="text-accent-text hover:text-[#6E3018]"
+            className="text-accent-text hover:text-accent-text-hover"
           >
             {CONTACT_EMAILS.data}
           </a>{' '}

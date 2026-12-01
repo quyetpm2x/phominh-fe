@@ -19,10 +19,9 @@ import {
 } from './types';
 import { useProductBlock } from './use-product-block';
 
-import { formatVnd } from '@/lib/analytics-format';
 import { formatPercent } from '@/lib/fresh-feed';
+import { formatVnd } from '@/lib/number-format';
 
-/** Khối có kỳ riêng: giữ lựa chọn kỳ + tải đúng dữ liệu của kỳ đó. */
 export function usePeriodBlock<T>(block: string, initial: Period) {
   const [days, setDays] = React.useState<Period>(initial);
   const state = useProductBlock<T>(productPath(block, { days }));

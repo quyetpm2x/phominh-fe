@@ -20,10 +20,7 @@ import {
   type PostExtraOp,
 } from '@/hooks/usePostModeration';
 
-/**
- * Cờ "đã đổi gì trong modal": `afterApply` nối sau 1 thao tác, thành công thì bật cờ; ẩn / bỏ ẩn bình luận thì làm mới đúng
- * luồng đó (giữ các trang bình luận đã tải).
- */
+/** `afterApply` bật cờ khi thao tác thành công; ẩn / bỏ ẩn bình luận chỉ làm mới đúng luồng đó. */
 function useChangeFlag(refreshThread: (commentId: string) => Promise<void>) {
   const changed = React.useRef(false);
   const afterApply = React.useCallback(
@@ -38,11 +35,8 @@ function useChangeFlag(refreshThread: (commentId: string) => Promise<void>) {
   return [changed, afterApply] as const;
 }
 
-// Modal chi tiết 1 bài đăng — mở từ click 1 dòng trong bảng quản lý bài đăng (mục 120). Ảnh/bình
-// luận là dữ liệu THẬT. Ẩn
-// bài/bình luận, đóng khảo sát, huỷ sự kiện đều bắt buộc ghi lý do trước khi gọi API (HidePostDto/HideCommentDto phía backend
-// từ chối nếu thiếu — dialog ở đây chỉ là UX, backend mới là chốt chặn thật). Bấm nền tối ngoài hộp → đóng; đang mở hộp hỏi
-// lý do ẩn thì không (tránh mất lý do đang gõ). Thân modal nền kem "bảng tin" như Dòng tin của app, thẻ bài trắng nổi lên trên.
+// Ẩn bài / bình luận, đóng khảo sát, huỷ sự kiện bắt buộc có lý do; backend mới là chốt chặn thật.
+// Đang mở hộp hỏi lý do thì bấm nền không đóng modal, tránh mất lý do đang gõ.
 export function PostDetailModal({
   postId,
   highlightCommentId,
@@ -51,7 +45,7 @@ export function PostDetailModal({
   postId: string;
   /** Bình luận đang bị báo cáo: làm nổi và cuộn tới trong danh sách. */
   highlightCommentId?: string;
-  /** `changed`: trong lúc mở có ẩn / hiện lại bài hay bình luận, đóng khảo sát, huỷ sự kiện — nơi gọi chỉ tải lại danh sách khi true. */
+  /** `changed` true khi trong lúc mở đã có thao tác đổi dữ liệu; nơi gọi chỉ tải lại khi true. */
   onClose: (changed: boolean) => void;
 }) {
   const { detail, error, loading, pendingKey, apply } = useAdminPostDetail(postId);
@@ -105,7 +99,7 @@ export function PostDetailModal({
   );
 }
 
-// Khung modal: nền tối + hộp trắng, mở/đóng có hiệu ứng (lớp CSS ở app/globals.css). `overlay` nằm trên hộp (hộp hỏi lý do ẩn).
+// `overlay` nằm trên hộp (hộp hỏi lý do ẩn).
 function ModalFrame({
   closing,
   onBackdrop,
@@ -115,7 +109,7 @@ function ModalFrame({
   children,
 }: {
   closing: boolean;
-  /** Bấm đúng vào nền (không phải hộp bên trong) thì gọi. */
+  /** Chỉ gọi khi bấm đúng vào nền, không phải hộp bên trong. */
   onBackdrop?: () => void;
   overlay?: React.ReactNode;
   backdropClassName?: string;
@@ -147,14 +141,13 @@ function ModalFrame({
   );
 }
 
-// Đầu modal: tiêu đề + mã bài / người đăng (luôn thấy, không phải cuộn xuống) + nút đóng.
 function ModalHeader({
   ids,
   loading,
   onClose,
 }: {
   ids: { postId: string; authorId: string } | null;
-  /** Chưa có chi tiết bài → khung xương đúng chỗ dòng mã bài / người đăng. */
+  /** Chưa có chi tiết bài: khung xương đúng chỗ dòng mã bài / người đăng. */
   loading: boolean;
   onClose: () => void;
 }) {
@@ -197,14 +190,14 @@ function ModalHeader({
   );
 }
 
-/** Chân modal; lúc đang tải là khung xương cao bằng chân thật (trạng thái + câu giải thích + nút) để modal không nhảy. */
+/** Lúc đang tải là khung xương cao bằng chân thật để modal không nhảy. */
 function PostFooter({
   detail,
   failed,
   onModerate,
 }: {
   detail: AdminPostDetail | null;
-  /** Tải lỗi mà chưa có bài → không có chân. */
+  /** Tải lỗi mà chưa có bài thì không có chân. */
   failed: boolean;
   onModerate: (op: ModerationOp | PostExtraOp) => void;
 }) {

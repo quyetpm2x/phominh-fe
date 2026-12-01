@@ -1,6 +1,6 @@
 import { useAdminResource } from '@/hooks/useAdminResource';
 
-/** 1 tháng chi phí thật admin nhập từ hoá đơn (cấu hình monthlyActualCosts), backend tính sẵn tổng và chia đầu người. */
+/** Chi phí thật admin nhập từ hoá đơn; backend tính sẵn tổng và chia đầu người. */
 export interface ActualCostRow {
   month: string;
   sms: number;
@@ -25,8 +25,7 @@ export interface CostEstimateReport {
   actualCosts: ActualCostRow[];
 }
 
-// Chi phí vận hành G8 (tai-lieu-chuc-nang.md #110) — backend tự chặn 403 nếu không phải Owner
-// (OwnerOnlyGuard), lỗi đó hiện thẳng qua `error` bên dưới, không cần tự kiểm tra isOwner ở FE.
+// Backend chặn 403 nếu không phải Owner; lỗi hiện qua `error` nên FE không cần tự kiểm tra.
 export function useCostEstimate() {
   const { data, error, reload } = useAdminResource<CostEstimateReport>(
     '/api/admin/analytics/cost-estimate',

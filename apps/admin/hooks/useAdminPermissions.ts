@@ -8,9 +8,8 @@ interface MyPermissions {
   permissions: string[];
 }
 
-// Quyền của admin đang đăng nhập, tải 1 lần cho cả trang (mỗi dòng bảng đều hỏi — không được gọi API theo từng dòng).
-// Tải lỗi thì coi như "chưa biết" và hiện đủ nút: backend vẫn chặn ở từng route nên không mở thêm quyền nào.
-// Lưu promise vào resource-cache (xoá khi đăng nhập / đăng xuất) — đổi tài khoản không dùng nhầm quyền cũ.
+// Tải 1 lần cho cả trang, không gọi theo từng dòng. Tải lỗi thì hiện đủ nút vì backend vẫn chặn ở từng route.
+// Promise nằm trong resource-cache (xoá khi đăng nhập / đăng xuất) để đổi tài khoản không dùng nhầm quyền cũ.
 const KEY = 'permissions:me';
 
 function load(): Promise<MyPermissions | null> {
@@ -25,8 +24,8 @@ function load(): Promise<MyPermissions | null> {
 }
 
 /**
- * `can(key)`: true khi có quyền, hoặc khi chưa biết (đang tải / lỗi) — dùng cho nút thao tác.
- * `access`: null khi đang tải; khi lỗi coi như có mọi quyền (backend vẫn chặn) — dùng cho menu trái.
+ * `can(key)` trả true cả khi chưa biết quyền (đang tải / lỗi), dùng cho nút thao tác.
+ * `access` null khi đang tải, lỗi thì coi như đủ quyền; dùng cho menu trái.
  */
 export function useAdminPermissions() {
   const [state, setState] = React.useState<{ data: MyPermissions | null; failed: boolean }>({

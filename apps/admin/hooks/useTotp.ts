@@ -11,12 +11,10 @@ type TotpAction = 'setup' | 'enable' | 'disable';
 
 export interface TotpSetup {
   secret: string;
-  /** Link otpauth:// để vẽ mã QR. */
   uri: string;
 }
 
-// Xác thực 2 lớp của chính admin đang đăng nhập (A7). Bật / tắt xong backend đổi dấu phiên → mọi phiên cũ hết hiệu lực,
-// nên báo rồi đưa về màn đăng nhập (useForceRelogin).
+// Bật / tắt xong backend đổi dấu phiên làm mọi phiên cũ hết hiệu lực, nên báo rồi đưa về màn đăng nhập.
 export function useTotp() {
   const errorText = useAdminErrorText();
   const { pending, run } = usePendingAction();
@@ -24,7 +22,7 @@ export function useTotp() {
   const [setup, setSetup] = React.useState<TotpSetup | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
   const relogin = useForceRelogin();
-  // key = thao tác đang chạy ('setup' | 'enable' | 'disable'), màn hình dùng để hiện nút đang chờ.
+  // Thao tác đang chạy: 'setup' | 'enable' | 'disable'.
   const send = async <T>(key: TotpAction, method: 'POST' | 'PATCH', payload: object = {}) =>
     run(key, async (): Promise<T | null> => {
       setActionError(null);

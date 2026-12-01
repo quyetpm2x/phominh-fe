@@ -13,8 +13,7 @@ type Mode = 'now' | 'schedule';
 const PRIMARY =
   'bg-primary hover:bg-admin-wine-dark rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50';
 
-// Phát hành 1 bản nháp: ngay, hoặc hẹn giờ (server tự phát hành khi tới giờ). Còn thay đổi chưa lưu thì khoá — phát hành
-// phải đúng nội dung đã lưu. Xác nhận cuối cùng do nơi gọi hỏi (onPublishNow / onSchedule).
+// Còn thay đổi chưa lưu thì khoá: phát hành phải đúng nội dung đã lưu. Xác nhận cuối do nơi gọi hỏi.
 export function LegalPublishPanel(props: {
   doc: LegalDocumentItem;
   dirty: boolean;

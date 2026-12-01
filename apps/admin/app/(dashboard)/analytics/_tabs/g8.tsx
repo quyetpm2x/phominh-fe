@@ -7,9 +7,7 @@ import { AdminError } from '@/components/admin-error';
 import { AdminSkeleton } from '@/components/admin-loading';
 import { useCostEstimate } from '@/hooks/useCostEstimate';
 
-// Chi phí vận hành — G8 (tai-lieu-chuc-nang.md #110, bussiness §9.7). CHỈ Owner xem được — backend tự chặn 403 cho
-// admin thường (OwnerOnlyGuard). Phần trên là ƯỚC LƯỢNG (số lượng đếm được × đơn giá cấu hình); phần dưới là chi phí
-// thực admin nhập theo hoá đơn.
+// Backend tự chặn 403 với admin không phải Owner. Phần trên là ước lượng, phần dưới là chi phí thực nhập theo hoá đơn.
 export function AnalyticsG8() {
   const { report, error, reload } = useCostEstimate();
   return (

@@ -23,13 +23,12 @@ export interface SeedPostItem {
   topic: string;
   lat: number;
   lng: number;
-  /** Tên vị trí admin gõ lúc đăng (riêng tư, cư dân không thấy). */
+  /** Tên vị trí admin gõ lúc đăng, cư dân không thấy. */
   placeLabel: string | null;
   addressText: string | null;
   gifId: string | null;
   likeIcon: string;
   likeGifId: string | null;
-  /** active / removed (đã gỡ) / expired. */
   status: string;
   voteCount: number;
   commentCount: number;
@@ -37,9 +36,9 @@ export interface SeedPostItem {
   shareCount: number;
   createdAt: string;
   images: SeedPostImage[];
-  /** Admin đã đăng (theo nhật ký thao tác); null = bài cũ thiếu nhật ký. */
+  /** null = bài thiếu nhật ký thao tác. */
   postedBy: { id: string; name: string } | null;
-  /** Tên vị trí server tính: tên gõ lúc đăng → vị trí đã lưu / khu thí điểm trùng toạ độ → null. */
+  /** Server tính: tên gõ lúc đăng, rồi vị trí đã lưu / khu thí điểm trùng toạ độ, không có thì null. */
   placeName: string | null;
 }
 
@@ -52,7 +51,7 @@ export type CreateSeedPostInput = {
   media?: SeedMediaInput[];
 } & SeedExtras;
 
-/** 1 mục ảnh / video gửi kèm bài khởi động (khớp PostMediaInputDto của backend). */
+/** Khớp PostMediaInputDto của backend. */
 export type SeedMediaInput =
   | { kind: 'image'; url: string; width?: number; height?: number }
   | {
@@ -67,14 +66,13 @@ export type SeedMediaInput =
 
 const BASE = '/api/admin/seed-posts';
 
-// Đăng bài khởi động thủ công (tai-lieu-chuc-nang.md #100). Danh sách bài đã đăng ở useSeedPostList — đăng xong gọi
-// `onCreated` để tải lại trang đầu.
+// Đăng xong gọi `onCreated` để useSeedPostList tải lại trang đầu.
 export function useSeedContent(onCreated: () => Promise<void>) {
   const errorText = useAdminErrorText();
   const [error, setError] = React.useState<string | null>(null);
   const [creating, setCreating] = React.useState(false);
 
-  /** Trả id bài vừa đăng (để danh sách làm nổi bài mới), lỗi thì null. */
+  /** Trả id bài vừa đăng để danh sách làm nổi bài mới; lỗi thì null. */
   async function createSeedPost(input: CreateSeedPostInput): Promise<string | null> {
     setCreating(true);
     setError(null);

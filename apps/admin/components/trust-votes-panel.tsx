@@ -21,9 +21,8 @@ const date = (value: string) =>
   new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 const DAY_MS = 86_400_000;
 
-// Phiếu tin tưởng 1 người nhận được (tab trong modal hồ sơ). Huỷ phiếu = rút hộ người bỏ phiếu, số người tin tưởng và
-// bảng thưởng trừ theo; mỗi lần huỷ hỏi lý do riêng, ghi nhật ký thao tác (A4). Tài khoản bỏ phiếu mới tạo (< 7 ngày
-// trước lúc bỏ phiếu) được đánh dấu — dấu hiệu hay gặp của phiếu ảo.
+// Huỷ phiếu = rút hộ người bỏ phiếu, số người tin tưởng và bảng thưởng trừ theo.
+// Tài khoản bỏ phiếu mới tạo (< 7 ngày) được đánh dấu vì hay là phiếu ảo.
 export function TrustVotesPanel({ userId }: { userId: string }) {
   const { data, error, reload } = useAdminResource<TrustVote[]>(
     `/api/admin/users/${userId}/trust-votes`,

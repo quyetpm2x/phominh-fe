@@ -11,8 +11,6 @@ type FieldsProps = {
   onChange: (patch: Partial<SeedExtrasForm>) => void;
 };
 
-// Ô nhập riêng của bài khởi động loại khảo sát / sự kiện (E1) — hiện ngay dưới ô nội dung theo loại đang chọn. Bài thường
-// không có ô nào thêm.
 export function SeedPostExtrasFields(props: FieldsProps) {
   if (props.value.postType === 'poll') return <PollFields {...props} />;
   if (props.value.postType === 'event') return <EventFields {...props} />;

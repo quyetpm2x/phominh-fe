@@ -9,11 +9,8 @@ import { LineChart } from '@/components/charts/line-chart';
 import { Headline } from '@/components/user-activity/trends/headline';
 import { useGrowthBlock, type CreatorsData } from '@/hooks/useGrowthHealth';
 import { percent, periodTick, periodTitle } from '@/lib/growth-health-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-
-// Người tạo nội dung: % người hoạt động có đăng bài / bình luận trong kỳ, và độ tập trung — nếu vài người viết gần hết
-// nội dung thì cộng đồng dễ gãy khi họ rời đi.
 export function CreatorsPanel({ filter }: { filter: Record<string, string> }) {
   const state = useGrowthBlock<CreatorsData>('creators', filter);
   const word = filter.unit === 'month' ? 'tháng' : 'tuần';
@@ -42,8 +39,8 @@ export function CreatorsPanel({ filter }: { filter: Record<string, string> }) {
                 value: p.creatorRate === null ? 0 : Math.round(p.creatorRate * 100),
                 title: `${periodTitle(p.key, data.unit)}${p.key === data.current ? ' (đang chạy)' : ''}`,
                 lines: [
-                  `${num(p.creators)} / ${num(p.active)} người hoạt động có tạo nội dung (${percent(p.creatorRate)})`,
-                  `${num(p.posters)} người đăng bài (${percent(p.posterRate)})`,
+                  `${formatCount(p.creators)} / ${formatCount(p.active)} người hoạt động có tạo nội dung (${percent(p.creatorRate)})`,
+                  `${formatCount(p.posters)} người đăng bài (${percent(p.posterRate)})`,
                 ],
               }))}
             />
@@ -61,7 +58,7 @@ function Concentration({ value }: { value: CreatorsData['concentration'] }) {
       <p className="mb-2 text-xs font-semibold text-stone-700">
         Độ tập trung nội dung · 30 ngày gần nhất
         {value.authors > 0
-          ? ` · ${num(value.authors)} người viết ${num(value.total)} bài + bình luận`
+          ? ` · ${formatCount(value.authors)} người viết ${formatCount(value.total)} bài + bình luận`
           : ''}
       </p>
       {value.authors === 0 ? (

@@ -1,5 +1,5 @@
-// Hình học bản đồ dùng chung cho admin (thuần, không import gì để test chạy thẳng bằng node --test).
-// Toạ độ trả cho MapLibre luôn theo thứ tự [kinh độ, vĩ độ].
+// Toạ độ cho MapLibre luôn là [kinh độ, vĩ độ].
+// Không import gì để node --test nạp trực tiếp được.
 
 const EARTH_RADIUS_KM = 6371;
 const KM_PER_DEGREE_LAT = 111.32;
@@ -22,7 +22,7 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
-/** Vòng tròn thành đa giác khép kín 64 điểm — vẽ đúng bán kính thật ở mọi mức phóng. */
+/** Đa giác 64 điểm để vẽ đúng bán kính thật ở mọi mức phóng. */
 export function circleRing(circle: GeoCircle): [number, number][] {
   const dLat = circle.radiusKm / KM_PER_DEGREE_LAT;
   const dLng = dLat / Math.cos((circle.lat * Math.PI) / 180);
@@ -32,7 +32,7 @@ export function circleRing(circle: GeoCircle): [number, number][] {
   });
 }
 
-/** Khung [[tây, nam], [đông, bắc]] ôm trọn các vòng tròn (kể cả bán kính); không có vòng nào thì null. */
+/** Tính cả bán kính; không có vòng nào thì null. */
 export function circlesBounds(circles: readonly GeoCircle[]): LngLatBounds | null {
   if (circles.length === 0) return null;
   let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];

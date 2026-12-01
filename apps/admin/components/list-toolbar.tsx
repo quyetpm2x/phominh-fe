@@ -6,14 +6,10 @@ import type * as React from 'react';
 import { SkeletonBlock } from '@/components/admin-loading';
 import { TabIndicator } from '@/components/tab-indicator';
 
-// Khuôn thanh lọc dùng chung cho mọi danh sách admin (I1, I2, J1, B*, C*, E*, A3, H1…): hàng trên là tab trạng thái có gạch
-// trượt + thông tin bên phải (tổng, cập nhật lúc…); hàng dưới là ô tìm + ô chọn lọc + "Xoá bộ lọc". Trang nào không có tab
-// thì chỉ có hàng dưới.
-
 export interface UnderlineTab<T> {
   value: T;
   label: string;
-  /** Số nhỏ cạnh nhãn (vd số việc chờ); bỏ trống thì không hiện, null = đang tải (khung xương đúng chỗ số). */
+  /** Bỏ trống thì không hiện; null = đang tải (khung xương đúng chỗ số). */
   count?: number | null;
 }
 
@@ -24,7 +20,6 @@ export function UnderlineTabs<T>({
   onChange,
   getKey = String,
 }: {
-  /** Tên nhóm tab cho trình đọc màn hình. */
   label: string;
   tabs: readonly UnderlineTab<T>[];
   value: T;
@@ -66,13 +61,10 @@ export function ToolbarCard({
   flush = false,
   className,
 }: {
-  /** Hàng tab (thường là <UnderlineTabs>). */
   tabs?: React.ReactNode;
-  /** Bên phải hàng tab: tổng số khớp, "Cập nhật lúc…", nút Tải lại. */
   aside?: React.ReactNode;
-  /** Hàng lọc: <SearchInput>, <AdminSelect size="sm">, <ClearFiltersButton>. */
   children?: React.ReactNode;
-  /** true = nằm sát trên bảng trong cùng 1 khung (không viền / bo riêng). */
+  /** true = nằm sát trên bảng trong cùng 1 khung, không viền / bo riêng. */
   flush?: boolean;
   className?: string;
 }) {
@@ -113,7 +105,7 @@ function TabCount({ count }: { count: number | null | undefined }) {
   );
 }
 
-/** "<b>12</b> yêu cầu" — tổng số khớp bộ lọc đặt ở `aside`; count null = đang tải. */
+/** count null = đang tải. */
 export function MatchCount({ count, unit }: { count: number | null; unit: string }) {
   if (count === null) return <SkeletonBlock label={`Đang đếm ${unit}`} className="h-4 w-24" />;
   return (

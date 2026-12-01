@@ -13,11 +13,9 @@ import type { ScreenId } from '@/lib/types';
 
 const FULL_ACCESS = { can: () => true, isOwner: true };
 
-/** Chiều cao khối đầu sidebar = chiều cao topbar (app-shell) — 2 đường kẻ dưới phải thẳng hàng. */
+/** Bằng chiều cao topbar để 2 đường kẻ dưới thẳng hàng. */
 export const HEADER_HEIGHT = 'h-[4.5rem]';
 
-// Sidebar điều hướng — tách khỏi app-shell. Trên màn hẹp (< md) nó thành ngăn trượt, mở bằng nút
-// "Menu" ở topbar; từ md trở lên luôn hiện cố định như cũ.
 export function AdminSidebar({
   activeScreen,
   open,
@@ -28,7 +26,7 @@ export function AdminSidebar({
   activeScreen: ScreenId | undefined;
   open: boolean;
   onClose: () => void;
-  /** Màn rộng: người dùng đã ẩn cả thanh (nút ở chân sidebar, hiện lại ở topbar). */
+  /** Màn rộng: người dùng đã ẩn cả thanh. */
   desktopHidden: boolean;
   onHide: () => void;
 }) {
@@ -43,7 +41,7 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* Lớp tối sau ngăn trượt (màn hẹp): mờ dần vào / ra, chỉ bắt bấm khi đang mở. */}
+      {/* Lớp tối sau ngăn trượt: chỉ bắt bấm khi đang mở. */}
       <div
         aria-hidden="true"
         onClick={onClose}
@@ -52,8 +50,8 @@ export function AdminSidebar({
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
-      {/* Màn hẹp: trượt ra / vào từ trái. Màn rộng: ẩn = co bề ngang 16rem → 0 (nội dung bên trong giữ nguyên bề ngang nên
-          trượt khuất gọn, không bị bóp chữ). Khi khuất thì `invisible` để không tab vào được. */}
+      {/* Ẩn = co bề ngang 16rem về 0, nội dung giữ nguyên bề ngang nên không bị bóp chữ.
+          Khi khuất thì `invisible` để không tab vào được. */}
       <aside
         id="admin-sidebar"
         aria-label="Điều hướng chính"
@@ -83,8 +81,7 @@ function SidebarNav({
 }) {
   const pathname = usePathname();
   const { data: queues, reload } = useWorkQueues();
-  // Xử lý xong rồi chuyển trang là số báo cập nhật, không cần tải lại cả trang. Lần mở đầu tiên hook đã tự tải — chỉ tải lại
-  // khi đường dẫn THỰC SỰ đổi (trước đây gọi 2 lần lúc mở admin).
+  // Hook đã tự tải lần đầu, chỉ tải lại khi đường dẫn thực sự đổi để tránh gọi 2 lần.
   const lastPath = React.useRef(pathname);
   React.useEffect(() => {
     if (lastPath.current === pathname) return;
@@ -92,7 +89,7 @@ function SidebarNav({
     void reload();
   }, [pathname, reload]);
   const { access } = useAdminPermissions();
-  // Chưa có quyền: dựng khung theo menu đầy đủ (chỉ để vẽ thanh xương, không hiện link nào).
+  // Chưa có quyền: dựng thanh xương theo menu đầy đủ.
   const groups = visibleSections(access ?? FULL_ACCESS);
   const active = sectionOf(groups, activeScreen);
   const pendingOf = (screens: readonly ScreenId[]) =>

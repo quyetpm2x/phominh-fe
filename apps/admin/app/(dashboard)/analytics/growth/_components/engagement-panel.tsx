@@ -12,21 +12,18 @@ import { ColumnChart } from '@/components/charts/column-chart';
 import { Headline } from '@/components/user-activity/trends/headline';
 import { useGrowthBlock, type EngagementData } from '@/hooks/useGrowthHealth';
 import { percent, shareAtLeast } from '@/lib/growth-health-format';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 const WINDOWS = [
   { days: 7, key: 'days7', heavy: 4, label: '7 ngày' },
   { days: 30, key: 'days30', heavy: 15, label: '30 ngày' },
 ] as const;
 
-// Mức độ dùng app: trong 7 / 30 ngày gần nhất, bao nhiêu người mở app đúng 1, 2, … ngày. Lệch hẳn về bên trái = phần
-// lớn chỉ ghé qua; có "đuôi" bên phải = có nhóm dùng gần như hằng ngày (dấu hiệu thói quen).
 export function EngagementPanel({ filter }: { filter: Record<string, string> }) {
   const params = filter.areaId ? { areaId: filter.areaId } : undefined;
   const state = useGrowthBlock<EngagementData>('engagement', params);
   const [index, setIndex] = React.useState(0);
-  const win = WINDOWS[index]!;
+  const win = WINDOWS[index] ?? WINDOWS[0];
   const histogram = state.data?.[win.key] ?? [];
   const total = histogram.reduce((sum, n) => sum + n, 0);
   return (
@@ -57,7 +54,7 @@ export function EngagementPanel({ filter }: { filter: Record<string, string> }) 
                 value: users,
                 title: `Mở app ${i + 1}/${win.days} ngày`,
                 lines: [
-                  `${num(users)} người`,
+                  `${formatCount(users)} người`,
                   `${percent(total ? users / total : null)} người hoạt động`,
                 ],
               }))}

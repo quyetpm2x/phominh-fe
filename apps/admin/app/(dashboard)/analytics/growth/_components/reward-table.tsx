@@ -17,7 +17,6 @@ const HEAD = [
 ];
 const TD = 'py-1.5 text-right';
 
-/** Bảng số đầy đủ 6 tháng (mới nhất trên cùng) — mở bằng "Xem bảng số". */
 export function RewardTable({ data }: { data: RewardsData }) {
   return (
     <div className="overflow-x-auto">

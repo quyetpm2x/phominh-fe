@@ -3,37 +3,25 @@ import * as React from 'react';
 import { useAdminErrorText } from './useAdminResource';
 
 import { adminFetch } from '@/lib/adminApi';
-import {
-  cacheDelete,
-  cacheDeleteWhere,
-  cacheGet,
-  cacheSet,
-  sharedRequest,
-} from '@/lib/resource-cache';
+import { cacheDeleteWhere, cacheGet, cacheSet, sharedRequest } from '@/lib/resource-cache';
 
 interface Entry<T> {
   data: T;
   fetchedAt: number;
 }
 
-// Khoá riêng để không đụng cache của useAdminResource (cùng đường dẫn nhưng khác dạng giá trị).
+// Khoá riêng để không đụng cache của useAdminResource (cùng đường dẫn, khác dạng giá trị).
 const KEY_PREFIX = 'query:';
 const keyOf = (path: string) => `${KEY_PREFIX}${path}`;
 
-/** Đánh dấu 1 danh sách đã cũ — lần mở sau tải mới thay vì dùng cache. */
-export function invalidateQuery(path: string): void {
-  cacheDelete(keyOf(path));
-}
-
-/** Đánh dấu đã cũ mọi danh sách có đường dẫn thoả điều kiện (vd mọi bộ lọc + mọi trang rút tiền). */
+/** Đánh dấu đã cũ mọi danh sách có đường dẫn khớp, vd mọi bộ lọc + mọi trang rút tiền. */
 export function invalidateQueries(match: (path: string) => boolean): void {
   cacheDeleteWhere((key) => key.startsWith(KEY_PREFIX) && match(key.slice(KEY_PREFIX.length)));
 }
 
 /**
- * GET kiểu "cache trước": đã có trong cache (bộ nhớ tab, xoá khi đăng xuất) thì hiện ngay và KHÔNG gọi lại API — chỉ tải
- * khi chưa có hoặc khi gọi `reload()` (nút Tải lại). Khác useAdminResource (luôn tải lại ngầm mỗi lần mở).
- * `mutate` sửa dữ liệu tại chỗ sau thao tác của admin (giữ nguyên mốc fetchedAt).
+ * Đã có trong cache thì hiện ngay và không gọi lại API, chỉ tải khi chưa có hoặc gọi `reload()`.
+ * Khác useAdminResource luôn tải lại ngầm. `mutate` sửa tại chỗ, giữ nguyên fetchedAt.
  */
 export function useCachedQuery<T>(path: string) {
   const errorText = useAdminErrorText();

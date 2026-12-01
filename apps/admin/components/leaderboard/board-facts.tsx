@@ -1,4 +1,3 @@
-// Dải số liệu tóm tắt phía trên bảng (bảng sống / kỳ đã chốt).
 export function BoardFacts({
   items,
 }: {

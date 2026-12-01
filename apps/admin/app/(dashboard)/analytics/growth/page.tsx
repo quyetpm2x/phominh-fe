@@ -21,9 +21,6 @@ import { UnitSwitch } from './_components/unit-switch';
 import { useAnalyticsFilters } from '@/hooks/useAnalyticsFilters';
 import type { GrowthUnit } from '@/lib/growth-health-format';
 
-// G11 — Chỉ số tăng trưởng: số chốt ở đầu, rồi 4 chương theo câu hỏi nhà đầu tư hay hỏi (tăng trưởng & giữ chân, gắn bó
-// & cộng đồng, hiệu quả chi phí, tuân thủ). Thanh lọc dính trên cùng (tuần / tháng + khu, trên URL ?unit=&area=); khối
-// không theo bộ lọc có nhãn phạm vi riêng ở góc.
 export default function AnalyticsGrowthPage() {
   const params = useSearchParams();
   const router = useRouter();

@@ -9,7 +9,7 @@ import { type RevealedMessageData, useRevealMessage } from '@/hooks/useRevealMes
 import { formatDateTime } from '@/lib/format-time';
 import { displayName } from '@/lib/post-detail-labels';
 
-// Tin nhắn bị người nhận báo cáo. Tin nhắn là nội dung riêng tư nên phải ghi lý do mới xem được, mỗi lần xem đều lưu log (F3).
+// Tin nhắn là nội dung riêng tư nên phải ghi lý do mới xem được, mỗi lần xem đều lưu log.
 export default function ReportsB6Page() {
   const { revealed, error, pendingId, reveal } = useRevealMessage();
   return (

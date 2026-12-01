@@ -2,7 +2,6 @@ import { cn } from '@pho-minh/ui';
 
 import { kpiProgress } from '@/lib/collaborator-kpi';
 
-/** 1 ô KPI: số thực / mục tiêu + thanh tiến độ mảnh (xanh khi đạt). Chưa đặt mục tiêu thì chỉ có số. */
 export function KpiCell({
   count,
   target,

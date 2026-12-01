@@ -6,15 +6,12 @@ import { PaginationControls } from '@/components/pagination-controls';
 import type { LeaderboardPage } from '@/hooks/useAdminLeaderboard';
 import type { LeaderboardFilter } from '@/lib/leaderboard-format';
 
-// 1 trang bảng xếp hạng sau khi backend đã tìm / lọc (tra trong TOÀN BỘ người có hạng, không chỉ trang đang xem) — giữ
-// hạng gốc để không ai tưởng người đứng đầu kết quả tìm là hạng 1. Đang tải trang / bộ lọc mới thì số cũ mờ đi.
+// Giữ hạng gốc để không ai tưởng người đứng đầu kết quả tìm là hạng 1.
 export function FilteredLeaderboard(props: {
   board: LeaderboardPage;
-  /** Mọi người có hạng (không lọc). */
   allCount: number;
   filter: LeaderboardFilter;
   rewardHeader: string;
-  /** Hiện khi bảng gốc chưa có ai. */
   emptyText: string;
   stale: boolean;
   onPage: (page: number) => void;

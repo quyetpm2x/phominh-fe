@@ -10,8 +10,6 @@ import { CreateAdminDialog } from '@/components/create-admin-dialog';
 import { EditAdminPermissionsDialog } from '@/components/edit-admin-permissions-dialog';
 import { useAdminAccounts, type AdminAccountItem } from '@/hooks/useAdminAccounts';
 
-// Thay AdminsTable mock cũ (tai-lieu-chuc-nang.md #111/#113) — dữ liệu THẬT từ bảng admin_users,
-// không phải mock ADMINS[] nữa.
 export function AdminAccountsPanel() {
   const accounts = useAdminAccounts();
   const { admins, permissions, error, creating, savingId, createAdmin, updatePermissions } =
@@ -76,7 +74,7 @@ export function AdminAccountsPanel() {
   );
 }
 
-// Đặt lại 2FA làm tài khoản kia tạm chỉ cần mật khẩu để vào → hỏi lại, nói rõ hệ quả và việc cần làm tiếp.
+// Đặt lại 2FA làm tài khoản kia tạm chỉ cần mật khẩu để vào, nên hỏi lại và nói rõ hệ quả.
 function useResetTwoFactorConfirm(reset: (adminId: string) => Promise<boolean>) {
   const [confirm, dialog] = useConfirm();
   const run = async (admin: AdminAccountItem) => {

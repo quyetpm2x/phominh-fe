@@ -1,5 +1,5 @@
-// Bài khởi động loại khảo sát / sự kiện (E1): đổi dữ liệu form thành body gửi backend, kiểm tra trước các giới hạn hay sai (backend
-// vẫn là chốt chặn thật). Không import runtime file lib khác để node --test nạp trực tiếp được.
+// Kiểm tra trước các giới hạn hay sai; backend vẫn là chốt chặn thật.
+// Không import runtime file lib khác để node --test nạp trực tiếp được.
 import type { PostType } from './post-extras-format';
 
 export interface SeedPollInput {
@@ -18,12 +18,11 @@ export interface SeedEventInput {
 
 export interface SeedExtrasForm {
   postType: PostType;
-  /** Mỗi dòng 1 lựa chọn. */
   pollOptions: string;
   pollMultiple: boolean;
   pollDurationDays: string;
   eventTitle: string;
-  /** Giá trị ô datetime-local ("2026-12-05T19:00"), hiểu là giờ Việt Nam. */
+  /** Giá trị ô datetime-local, hiểu là giờ VN. */
   eventStartsAt: string;
   eventEndsAt: string;
   eventPlace: string;
@@ -50,7 +49,7 @@ export type SeedExtras =
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const fail = (error: string): Result<never> => ({ ok: false, error });
 
-/** "2026-12-05T19:00" (giờ Việt Nam, không phụ thuộc múi giờ máy admin) → ISO UTC; sai dạng thì null. */
+/** Hiểu là giờ VN, không phụ thuộc múi giờ máy admin; sai dạng thì null. */
 export function vnLocalToIso(local: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null;
   const date = new Date(`${local}:00+07:00`);
@@ -83,7 +82,7 @@ function parseCapacity(text: string): Result<number | undefined> {
   return { ok: true, value: capacity };
 }
 
-/** Giờ bắt đầu bắt buộc, giờ kết thúc tuỳ chọn (trống thì backend tự lấy bắt đầu + 2 giờ). */
+/** Giờ kết thúc trống thì backend tự lấy bắt đầu + 2 giờ. */
 function parseEventTimes(form: SeedExtrasForm): Result<{ startsAt: string; endsAt?: string }> {
   const startsAt = vnLocalToIso(form.eventStartsAt);
   if (!startsAt) return fail('Chọn giờ bắt đầu sự kiện.');
@@ -114,7 +113,6 @@ function buildEvent(form: SeedExtrasForm): Result<SeedEventInput> {
   };
 }
 
-/** Phần body riêng của loại bài; sai giới hạn thì trả câu báo lỗi để hiện ngay dưới form. */
 export function buildSeedExtras(form: SeedExtrasForm): Result<SeedExtras> {
   if (form.postType === 'poll') {
     const poll = buildPoll(form);

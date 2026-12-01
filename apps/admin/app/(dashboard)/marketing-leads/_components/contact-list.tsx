@@ -3,7 +3,6 @@ import { cn } from '@pho-minh/ui';
 import type { ContactLead } from '@/lib/contact-leads';
 import { relativeTime } from '@/lib/relative-time';
 
-// Cột trái: danh sách liên hệ như hộp thư — chấm đỏ rượu = chưa xử lý, tên đậm, xem trước 2 dòng nội dung.
 export function ContactList({
   leads,
   selectedId,

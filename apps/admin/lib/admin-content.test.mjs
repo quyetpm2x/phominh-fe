@@ -13,7 +13,7 @@ const mocks = {
     cn: (...values) => values.filter((value) => typeof value === 'string').join(' '),
   },
   '@/hooks/useAdminUserModal': { useAdminUserModal: () => () => {} },
-  // Dòng danh sách người dùng kéo theo adminApi (import tương đối, bộ nạp ở đây không theo được) — chỉ cần ảnh đại diện.
+  // Dòng danh sách người dùng kéo theo adminApi (import tương đối mà bộ nạp ở đây không theo được), chỉ cần ảnh đại diện.
   '@/components/users/user-list-row': { UserAvatar: () => null },
 };
 const cache = new Map();
@@ -73,7 +73,7 @@ test('moderation renders third-level replies, pinned anonymous comments and thei
     images: [],
     commentCount: 9,
   };
-  // Bình luận phân trang: gốc kèm trả lời phẳng (cấp 2, cấp 3) — web tự dựng cây; còn trả lời / bình luận gốc chưa tải.
+  // Bình luận phân trang: gốc kèm trả lời phẳng (cấp 2, cấp 3), web tự dựng cây; còn trả lời và bình luận gốc chưa tải.
   const root = {
     ...comment('c1'),
     replyCount: 7,

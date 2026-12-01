@@ -1,7 +1,6 @@
-import * as React from 'react';
-
 import { LoadingButton } from '@/components/admin-loading';
 import { Pill } from '@/components/pill';
+import { useCopyFeedback } from '@/hooks/useCopyFeedback';
 import { contactChannel, type ContactLead } from '@/lib/contact-leads';
 
 const CHANNEL_LABEL = { email: 'Email', phone: 'Số điện thoại', link: 'Liên kết', text: 'Liên hệ' };
@@ -16,7 +15,6 @@ const fullTime = (iso: string) =>
     year: 'numeric',
   });
 
-// Cột phải: đọc trọn tin nhắn, bấm để gọi / gửi mail / mở link, sao chép kênh liên hệ, đánh dấu đã xử lý.
 export function ContactDetail({
   lead,
   pending,
@@ -69,16 +67,11 @@ export function ContactDetail({
 }
 
 function ContactChannelRow({ contact }: { contact: string }) {
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy: copyText } = useCopyFeedback();
   const { channel, href } = contactChannel(contact);
   const copy = () => {
-    void navigator.clipboard
-      ?.writeText(contact)
-      .then(() => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
-      })
-      .catch(() => undefined);
+    // Trình duyệt chặn quyền clipboard: bỏ qua, admin vẫn tự bôi đen để chép được.
+    void copyText(contact)?.catch(() => undefined);
   };
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-100 px-6 py-3.5 text-sm">

@@ -13,9 +13,7 @@ import type { SeedPostList as SeedPostListState } from '@/hooks/useSeedPostList'
 import { masonryColumns } from '@/lib/masonry-columns';
 import { isSeedFilterNarrowed, seedStatusTabs, type SeedPostFilter } from '@/lib/seed-post-filter';
 
-// Bài khởi động dạng lưới thẻ bài như feed app, mới nhất trước; thanh lọc phía trên (tab trạng thái, tìm, chọn vị trí /
-// chủ đề / loại / người đăng) gửi lên server — lọc trên TOÀN BỘ bài khởi động, mỗi lần 50 bài, "Xem thêm" tải tiếp.
-// Bấm "Xem chi tiết" mở modal kiểm duyệt.
+// Lọc ở server trên toàn bộ bài khởi động, mỗi lần 50 bài.
 export function SeedPostList({
   list,
   freshId,
@@ -26,7 +24,7 @@ export function SeedPostList({
   onOpen: (postId: string) => void;
 }) {
   const { page, facets, filter } = list;
-  // Số đếm (facets) về cùng trang đầu: chưa có thì chưa biết có thanh lọc hay không → khung xương thanh lọc.
+  // Facets về cùng trang đầu: chưa có thì chưa biết có thanh lọc hay không nên hiện khung xương.
   const toolbarLoading = facets === null && !list.error;
   const hasToolbar = (facets?.total ?? 0) > 0;
 
@@ -64,7 +62,7 @@ export function SeedPostList({
   );
 }
 
-/** Cùng khuôn thanh lọc thật (hàng tab + số bài, hàng ô tìm + ô chọn) để lúc có dữ liệu không xô lệch. */
+/** Cùng khuôn thanh lọc thật để lúc có dữ liệu không xô lệch. */
 function ToolbarSkeleton() {
   return (
     <div role="status" aria-label="Đang tải bộ lọc" className="border-b border-stone-200">
@@ -134,7 +132,7 @@ function emptyText(total: number, filter: SeedPostFilter): string {
   return 'Không có bài nào ở trạng thái này.';
 }
 
-// Lưới thẻ: thứ tự đọc ngang (xoay vòng qua các cột), mỗi cột xếp liền — xem masonryColumns.
+// Thứ tự đọc ngang (xoay vòng qua các cột), mỗi cột xếp liền: xem masonryColumns.
 function SeedPostGrid({
   posts,
   freshId,

@@ -16,9 +16,6 @@ const DEFINITIONS = [
   ['Giữ chân sang tháng', '% người có mở app tháng trước và mở lại trong tháng này.'],
 ] as const;
 
-// Hiệu quả thưởng & giới thiệu (6 tháng, toàn hệ thống): tiền bỏ ra (thưởng + chi phí vận hành nhập ở G8) đổi được bao
-// nhiêu người mới / người hoạt động; mã mời kéo được bao nhiêu người; người bật "Kiếm tiền" có ở lại tốt hơn không —
-// nếu không thì người dùng ở lại vì tiền chứ không vì sản phẩm. Mô tả ngắn ở đầu; cách tính từng số nằm cùng bảng số.
 export function RewardsPanel() {
   const state = useGrowthBlock<RewardsData>('rewards');
   return (

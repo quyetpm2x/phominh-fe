@@ -1,6 +1,4 @@
-// Bộ lọc danh sách bài khởi động (E1) — server lọc / tìm / đếm trên TOÀN BỘ bài khởi động, phân trang con trỏ 50 bài
-// ("Xem thêm"). Ở đây chỉ dựng đường dẫn API, tab + ô chọn từ số server đếm, nối trang. Hàm thuần — test chạy thẳng bằng
-// node --test (seed-post-filter.test.mjs).
+// Server lọc, tìm và đếm trên toàn bộ bài khởi động, phân trang con trỏ 50 bài.
 import { POST_TOPIC_LABELS } from './post-topics.ts';
 import { ALL_PLACES, UNNAMED_PLACE } from './seed-post-list.ts';
 
@@ -15,7 +13,7 @@ export interface SeedPostFilter {
   author: string;
 }
 
-/** Bộ lọc phụ (ô tìm + ô chọn) — "Xoá bộ lọc" đưa về đây, giữ nguyên tab trạng thái. */
+/** "Xoá bộ lọc" đưa về đây, giữ nguyên tab trạng thái. */
 export const EMPTY_SEED_SUBFILTER = {
   search: '',
   place: ALL_PLACES,
@@ -26,7 +24,7 @@ export const EMPTY_SEED_SUBFILTER = {
 
 export const DEFAULT_SEED_FILTER: SeedPostFilter = { status: 'all', ...EMPTY_SEED_SUBFILTER };
 
-/** Khoá người đăng cho bài cũ thiếu nhật ký thao tác (trùng hằng UNKNOWN_AUTHOR của backend). */
+/** Trùng hằng UNKNOWN_AUTHOR của backend, cho bài cũ thiếu nhật ký thao tác. */
 export const UNKNOWN_AUTHOR = '__unknown';
 
 const SEED_API = '/api/admin/seed-posts';
@@ -43,11 +41,11 @@ const TYPE_LABEL: Record<string, string> = {
   event: 'Sự kiện',
 };
 
-/** 1 giá trị lọc kèm số bài server đếm; count null khi mẫu đếm đã chạm trần (chỉ liệt kê, không số). */
+/** count null khi mẫu đếm đã chạm trần: chỉ liệt kê, không có số. */
 export interface SeedFacet {
   value: string;
   count: number | null;
-  /** Ô người đăng: tên admin (null = bài cũ không rõ người đăng). */
+  /** null = bài cũ không rõ người đăng. */
   label?: string | null;
 }
 
@@ -64,16 +62,16 @@ export interface SeedFacets {
 export interface SeedPostPage<P> {
   items: P[];
   nextCursor: string | null;
-  /** Số bài khớp bộ lọc — chỉ ở trang đầu. */
+  /** Chỉ có ở trang đầu. */
   total: number | null;
   totalKind: 'exact' | 'atLeast' | 'estimate' | null;
-  /** Số theo tab / ô chọn trên toàn bộ bài khởi động — chỉ ở trang đầu. */
+  /** Đếm trên toàn bộ bài khởi động, chỉ có ở trang đầu. */
   facets: SeedFacets | null;
 }
 
 type Option = { value: string; label: string };
 
-/** Bộ lọc → đường dẫn API (cũng là khoá cache). Giá trị "Mọi …" không gửi. */
+/** Giá trị "Mọi …" không gửi. */
 export function seedListPath(filter: SeedPostFilter, cursor?: string): string {
   const params = new URLSearchParams();
   if (filter.status !== 'all') params.set('status', filter.status);
@@ -88,7 +86,7 @@ export function seedListPath(filter: SeedPostFilter, cursor?: string): string {
   return query ? `${SEED_API}?${query}` : SEED_API;
 }
 
-/** Nối trang kế: giữ tổng + số theo ô chọn của trang đầu, bỏ bài trùng. */
+/** Giữ tổng và số theo ô chọn của trang đầu, bỏ bài trùng. */
 export function appendSeedPage<P extends { id: string }>(
   current: SeedPostPage<P>,
   next: SeedPostPage<P>,
@@ -104,7 +102,7 @@ export function appendSeedPage<P extends { id: string }>(
 const withCount = (label: string, count: number | null) =>
   count === null ? label : `${label} (${count.toLocaleString('vi-VN')})`;
 
-/** Tab trạng thái kèm số bài mỗi tab (server đếm trên toàn bộ bài khởi động); chưa có số thì không hiện số. */
+/** Chưa có số thì không hiện số. */
 export function seedStatusTabs(facets: SeedFacets | null) {
   const byStatus = new Map((facets?.status ?? []).map((f) => [f.value, f.count]));
   return (Object.keys(STATUS_LABEL) as SeedStatusFilter[]).map((value) => {
@@ -120,7 +118,7 @@ function options(allLabel: string, list: SeedFacet[], labelOf: (f: SeedFacet) =>
   ];
 }
 
-/** Lựa chọn cho từng ô chọn — chỉ gồm giá trị thật sự có bài; vị trí chưa rõ tên gom cuối. */
+/** Chỉ gồm giá trị thật sự có bài; vị trí chưa rõ tên gom cuối. */
 export function seedFilterOptions(facets: SeedFacets | null) {
   const place = facets?.place ?? [];
   const sortedPlaces = [
@@ -139,7 +137,7 @@ export function seedFilterOptions(facets: SeedFacets | null) {
 
 export type SeedFilterOptions = ReturnType<typeof seedFilterOptions>;
 
-/** Giá trị đang chọn không còn bài nào (vừa gỡ / đổi dữ liệu) thì quay về "Mọi …" thay vì để danh sách trống khó hiểu. */
+/** Giá trị đang chọn không còn bài nào thì về "Mọi …" thay vì để danh sách trống khó hiểu. */
 export function effectiveSeedFilter(
   filter: SeedPostFilter,
   options: SeedFilterOptions,
@@ -165,7 +163,6 @@ export function isSeedFilterNarrowed(filter: SeedPostFilter): boolean {
   );
 }
 
-/** "12 bài" · "hơn 10.000 bài"; '' khi chưa có tổng. */
 export function seedTotalLabel(page: SeedPostPage<unknown> | null): string {
   if (!page || page.total === null) return '';
   const count = page.total.toLocaleString('vi-VN');

@@ -5,7 +5,6 @@ import * as React from 'react';
 import { ImageLightbox } from '@/components/image-lightbox';
 import { StickerMedia } from '@/components/sticker-media';
 
-// Tệp đính kèm của 1 bình luận, hiện như trong app: sticker / GIF thật, ảnh (bấm để phóng to), hoặc video.
 export function CommentMedia({
   mediaKind,
   mediaUrl,
@@ -44,7 +43,7 @@ export function CommentMedia({
         aria-label="Phóng to ảnh bình luận"
         className="mt-1.5 block cursor-zoom-in overflow-hidden rounded-2xl transition hover:opacity-90"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- URL ảnh bình luận từ storage */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- domain storage động */}
         <img
           src={mediaUrl}
           alt="Ảnh bình luận"

@@ -1,14 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: [
-    '@pho-minh/ui',
-    '@pho-minh/design-tokens',
-    '@pho-minh/api-client',
-    '@pho-minh/shared-types',
-  ],
+  transpilePackages: ['@pho-minh/ui'],
   reactStrictMode: true,
-  // Bắt buộc chặn Google index toàn bộ Admin (mục 4 tài liệu FE).
-  // G1–G8 đã gộp thành 1 trang /analytics?tab=…; link/bookmark cũ chuyển sang (query cũ như ?days= được giữ).
+  // Link cũ của từng trang thống kê, giữ nguyên query như ?days=.
   async redirects() {
     return [
       {

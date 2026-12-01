@@ -33,14 +33,12 @@ const DISPLAY_OPTIONS = withAll('Tên thật & ẩn danh', {
   nickname: 'Ẩn danh (biệt danh)',
 });
 
-// Đầu bảng J1: trạng thái là tab (lọc hay dùng nhất), loại / chủ đề / tên hiển thị gọn 1 hàng, tìm theo nội dung.
 export function PostsToolbar(props: {
   value: AdminPostFilters;
-  /** "504 bài đăng" / "khoảng 1,2 triệu bài đăng" — trống khi đang tải. */
+  /** "504 bài đăng" hoặc "khoảng 1,2 triệu bài đăng"; trống khi đang tải. */
   totalText: string;
-  /** Chưa có trang nào để hiện (không tính lúc lỗi) → khung xương thay cho tổng số bài. */
+  /** Chưa có trang nào (không tính lúc lỗi): khung xương thay cho tổng số bài. */
   loading: boolean;
-  /** "Cập nhật lúc 14:05". */
   fetchedText: string;
   refreshing: boolean;
   onReload: () => void;

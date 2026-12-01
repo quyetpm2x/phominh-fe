@@ -14,7 +14,7 @@ export interface CollaboratorStatsItem {
   votesTarget: number;
   commentsTarget: number;
   peakHour: number | null;
-  /** Tài khoản đăng nhập trang admin; null = CTV cũ đánh dấu trước khi có tính năng này. */
+  /** null = CTV chưa có tài khoản đăng nhập admin. */
   adminAccount: {
     id: string;
     email: string;
@@ -23,10 +23,7 @@ export interface CollaboratorStatsItem {
   } | null;
 }
 
-// Quản lý cộng tác viên (ngoài phạm vi tài liệu chức năng gốc — bổ sung theo yêu cầu vận hành,
-// thảo luận 2026-08-17). Số liệu THẬT tính trực tiếp từ Post/Vote/Comment/app_sessions theo khoảng
-// ngày truyền vào — không lưu sẵn, xem CollaboratorsService. Các hành động sửa đổi (đánh dấu/gỡ/đặt
-// mục tiêu) tách sang useCollaboratorActions để giữ file này gọn.
+// Số liệu tính trực tiếp từ Post/Vote/Comment/app_sessions theo khoảng ngày, không lưu sẵn.
 export function useCollaborators(dateFrom: string, dateTo: string) {
   const params = new URLSearchParams({ dateFrom, dateTo });
   const { data, error, reload, loading, refreshing } = useAdminResource<CollaboratorStatsItem[]>(

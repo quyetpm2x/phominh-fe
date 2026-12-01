@@ -16,8 +16,6 @@ const JOINED = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short',
 });
 
-// Thông tin 1 cộng tác viên (bấm vào dòng ở bảng E4): KPI kỳ đang xem, tài khoản đăng nhập admin + quyền đang có,
-// sửa quyền và đổi mật khẩu đăng nhập admin cho họ.
 export function CollaboratorDetailDialog({
   item,
   periodLabel,
@@ -25,9 +23,7 @@ export function CollaboratorDetailDialog({
   onClose,
 }: {
   item: CollaboratorStatsItem;
-  /** Kỳ KPI đang xem trên bảng, vd "Tháng 11/2026". */
   periodLabel: string;
-  /** Sửa quyền xong → tải lại danh sách. */
   onChanged: () => void;
   onClose: () => void;
 }) {

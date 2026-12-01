@@ -15,8 +15,7 @@ const RETENTION_SERIES = [
 ];
 const toPercent = (rate: number | null) => (rate === null ? null : Math.round(rate * 100));
 
-/** Chi / người mới theo tháng (cột) và giữ chân sang tháng của 2 nhóm (cột nhóm, trục 0–100%). 2 biểu đồ cùng khuôn:
- *  tiêu đề + 1 dòng chú thích / chú giải cao bằng nhau → đáy 2 vùng vẽ thẳng hàng. */
+/** Chú thích cao bằng nhau để đáy 2 vùng vẽ thẳng hàng. */
 export function RewardCharts({ data }: { data: RewardsData }) {
   const title = (m: RewardMonth) =>
     `${periodTitle(m.key, 'month')}${m.key === data.current ? ' (đang chạy, chưa trọn)' : ''}`;
@@ -76,7 +75,7 @@ function ChartBlock({ title, children }: { title: string; children: React.ReactN
   );
 }
 
-/** Thay cho biểu đồ toàn cột 0 (trục 0–1 vô nghĩa): cùng chiều cao vùng vẽ + nhãn tháng để 2 biểu đồ vẫn thẳng hàng. */
+/** Thay biểu đồ toàn 0 (trục 0..1 vô nghĩa), giữ chiều cao để 2 biểu đồ thẳng hàng. */
 function EmptyChart({ text }: { text: string }) {
   return (
     <div className="flex h-[12.375rem] items-center justify-center rounded-lg border border-dashed border-stone-300 bg-stone-50/60 px-6 text-center text-sm text-stone-600">

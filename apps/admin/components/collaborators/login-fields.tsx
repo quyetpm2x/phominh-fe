@@ -12,7 +12,6 @@ export interface LoginValue {
   password: string;
 }
 
-// Bước 2: thông tin đăng nhập trang admin của CTV. Mật khẩu tạm có nút tạo ngẫu nhiên + hiện / ẩn để chép gửi cho CTV.
 export function LoginFields({
   value,
   onChange,
@@ -57,7 +56,6 @@ export function LoginFields({
   );
 }
 
-/** Ô mật khẩu tạm: hiện / ẩn + tạo ngẫu nhiên (dùng cả khi thêm CTV lẫn khi đổi mật khẩu cho CTV). */
 export function PasswordField({
   id,
   label,

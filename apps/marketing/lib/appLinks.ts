@@ -1,7 +1,5 @@
-// Universal Links (iOS) / App Links (Android): 2 file xác minh để link https://phominh.vn/p/:id, /u/:id và link mời /r/:mã
-// tự mở app.
-// Bundle id / package khớp web-app/app/app.json. Team ID, vân tay chứng chỉ đọc từ env; thiếu hoặc sai định dạng thì
-// trả null (route trả 404), không bịa giá trị. Không import gì để test chạy thẳng bằng node --test.
+// Bundle id khớp app.json của app. Team ID, vân tay đọc từ env; thiếu hoặc sai thì trả null (route 404).
+// Không import gì để node --test nạp trực tiếp.
 export const APP_ID = 'vn.phominh.app';
 const SHARED_PATHS = ['/p/*', '/u/*', '/r/*'];
 
@@ -43,7 +41,6 @@ export function androidAssetLinks(fingerprints: string | undefined): object[] | 
   ];
 }
 
-/** Trả file xác minh dạng JSON; chưa cấu hình thì 404. */
 export function verificationResponse(body: object | null): Response {
   return body ? Response.json(body) : new Response('Not Found', { status: 404 });
 }

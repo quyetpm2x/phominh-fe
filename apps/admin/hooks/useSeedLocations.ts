@@ -13,7 +13,7 @@ export interface SeedLocation {
 
 const BASE = '/api/admin/seed-posts/locations';
 
-// Vị trí đặt bài khởi động đã lưu (dùng chung mọi admin). Lưu cùng tên = cập nhật toạ độ.
+// Dùng chung mọi admin. Lưu cùng tên = cập nhật toạ độ.
 export function useSeedLocations() {
   const errorText = useAdminErrorText();
   const [locations, setLocations] = React.useState<SeedLocation[] | null>(null);
@@ -24,7 +24,7 @@ export function useSeedLocations() {
     adminFetch<SeedLocation[]>(BASE)
       .then(setLocations)
       .catch((err: unknown) => {
-        // Lỗi thì coi như chưa có vị trí đã lưu — vẫn nhập toạ độ tay được, không treo "Đang tải…".
+        // Lỗi thì coi như chưa có vị trí đã lưu, vẫn nhập toạ độ tay được.
         setLocations([]);
         setError(errorText(err));
       });
@@ -38,7 +38,6 @@ export function useSeedLocations() {
         method: 'POST',
         body: JSON.stringify(input),
       });
-      // Cập nhật tại chỗ từ phản hồi — không tải lại cả danh sách.
       setLocations((current) => [saved, ...(current ?? []).filter((l) => l.id !== saved.id)]);
       return true;
     } catch (err) {

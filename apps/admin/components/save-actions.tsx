@@ -4,7 +4,7 @@ import { cn } from '@pho-minh/ui';
 
 import { LoadingButton } from '@/components/admin-loading';
 
-/** Cặp nút Huỷ + Lưu của 1 nhóm đang sửa. `onSave` bỏ trống = nút submit của <form> bao ngoài. */
+/** `onSave` bỏ trống thì nút Lưu là submit của <form> bao ngoài. */
 export function SaveActions(props: {
   label: string;
   saving: boolean;

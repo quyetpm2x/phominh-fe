@@ -9,11 +9,11 @@ import {
   formatRate,
 } from '@/lib/app-health-format';
 
-/** Bản app có gửi telemetry chưa — chưa thì thẻ Ổn định nói rõ, không hiện 0 / 100% gây hiểu nhầm là app rất ổn. */
+/** Chưa có telemetry thì nói rõ, không hiện 0 / 100% dễ hiểu nhầm là app rất ổn. */
 export const hasTelemetry = (health: AppHealth) =>
   health.stability.reportedSessions > 0 || health.versions.users > 0;
 
-// Thẻ Ổn định (cùng hàng với Người dùng / Mức dùng / Thông báo). Số chỉ tính trên bản app có gửi telemetry.
+// Số chỉ tính trên bản app có gửi telemetry.
 export function StabilityCard({ health }: { health: AppHealth }) {
   const s = health.stability;
   if (!hasTelemetry(health)) {
@@ -50,7 +50,6 @@ export function StabilityCard({ health }: { health: AppHealth }) {
   );
 }
 
-/** Phiên bản đang dùng + lỗi gặp nhiều nhất — chỉ hiện khi đã có telemetry. */
 export function StabilityDetails({ health }: { health: AppHealth }) {
   if (!hasTelemetry(health)) return null;
   return (

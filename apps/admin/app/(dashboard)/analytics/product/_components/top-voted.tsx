@@ -10,6 +10,7 @@ import { useProductBlock } from './use-product-block';
 
 import { AppAvatar } from '@/components/app-avatar';
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { FIELD } from '@/lib/field-styles';
 
 const MEDAL = [
@@ -18,15 +19,10 @@ const MEDAL = [
   'bg-primary-soft-100 text-primary',
 ];
 
-// Nhận nhiều phiếu tin tưởng nhất: kỳ riêng + tìm theo tên (không dấu) / SĐT, tối đa 20 người. Bấm 1 người mở hồ sơ.
 export function TopVoted() {
   const [days, setDays] = React.useState<Period>(7);
   const [text, setText] = React.useState('');
-  const [search, setSearch] = React.useState('');
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => setSearch(text.trim()), 300);
-    return () => window.clearTimeout(timer);
-  }, [text]);
+  const search = useDebouncedValue(text.trim());
   const state = useProductBlock<TopVotedUser[]>(productPath('top-voted', { days, search }));
   return (
     <div className="flex min-w-0 flex-col gap-3">

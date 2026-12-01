@@ -1,8 +1,5 @@
-// Kích thước ảnh trong bài — chép quy tắc của app (web-app/app/src/features/home/mediaLayout.ts) để admin thấy đúng như
-// Dòng tin. Không import gì để node --test nạp trực tiếp được.
-// - 1 ảnh: rộng hết cột, cao theo tỉ lệ, cao nhất bằng bề ngang (ảnh dọc hẹp lại, nằm sát trái).
-// - Nhiều ảnh: cùng chiều cao, vuốt ngang; mỗi ảnh rộng ít nhất 80% cột (trừ khi chạm trần chiều cao).
-// - Khung dọc nhất 3:4, ngang nhất 2:1 — phần thừa bị cắt, bấm vào xem ảnh đủ.
+// Chép quy tắc của app (web-app/app/src/features/home/mediaLayout.ts) để admin thấy đúng như Dòng tin.
+// Không import gì để node --test nạp trực tiếp được.
 
 export const DEFAULT_ASPECT = 0.8;
 export const TALLEST_ASPECT = 3 / 4;

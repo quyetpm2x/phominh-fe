@@ -4,8 +4,7 @@ interface FieldA11yProps {
   'aria-describedby': string | undefined;
 }
 
-// Nhãn + ô nhập + lỗi: gắn nhãn bằng htmlFor, nối lỗi vào ô qua aria-describedby/aria-invalid
-// để trình đọc màn hình đọc lỗi khi focus vào ô.
+// Nối lỗi vào ô qua aria-describedby để trình đọc màn hình đọc lỗi khi focus.
 export function FormField({
   id,
   label,

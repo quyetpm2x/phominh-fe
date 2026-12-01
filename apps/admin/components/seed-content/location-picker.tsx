@@ -12,20 +12,17 @@ export interface LocationPickerProps {
   onCoordsText: (text: string) => void;
   name: string;
   onName: (name: string) => void;
-  /** Vị trí đã lưu (xoá được) + tâm khu thí điểm (chỉ chọn). */
   saved: QuickPlace[] | null;
   areas: QuickPlace[];
   onRemoveSaved: (id: string) => void;
   onSave: () => void;
   saving: boolean;
-  /** Toạ độ + tên đang nhập đã trùng 1 vị trí đã lưu. */
   alreadySaved: boolean;
 }
 
-/** Bấm chọn 1 vị trí có sẵn / bấm "Dùng toạ độ này" → khung vị trí gọn lại. */
+/** Chọn vị trí có sẵn hoặc "Dùng toạ độ này" thì khung vị trí gọn lại. */
 type PickerProps = LocationPickerProps & { onDone: () => void };
 
-// Vị trí đặt bài khởi động: dán toạ độ (từ Google Maps) + đặt tên để lưu dùng lại; hoặc bấm 1 vị trí đã lưu / khu thí điểm.
 export function LocationPicker(props: PickerProps) {
   const coords = parseLatLng(props.coordsText);
   const invalid = props.coordsText.trim() !== '' && !coords;

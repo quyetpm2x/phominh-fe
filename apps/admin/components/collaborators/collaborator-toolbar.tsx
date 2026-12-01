@@ -16,8 +16,7 @@ import {
 } from '@/lib/collaborator-filter';
 import type { RangeMode } from '@/lib/vn-date-range';
 
-// Đầu bảng KPI, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab tiến độ mục tiêu trong kỳ + số người khớp; hàng
-// dưới tìm tên / SĐT, lọc tài khoản admin và chọn kỳ (Ngày / Tháng). Lọc ngay trên danh sách đã tải của kỳ đang xem.
+// Lọc ngay trên danh sách đã tải của kỳ đang xem.
 export function CollaboratorToolbar({
   filter,
   onFilter,
@@ -28,9 +27,9 @@ export function CollaboratorToolbar({
 }: {
   filter: CollaboratorFilter;
   onFilter: (patch: Partial<CollaboratorFilter>) => void;
-  /** null = chưa tải / chưa có CTV nào — chỉ hiện ô chọn kỳ. */
+  /** null = chưa tải hoặc chưa có CTV nào: chỉ hiện ô chọn kỳ. */
   tabs: ReturnType<typeof goalTabs> | null;
-  /** Đang tải danh sách kỳ đang xem (không tính lúc lỗi) → khung xương thay cho tab, số người khớp, ô tìm, ô chọn. */
+  /** Đang tải (không tính lúc lỗi): khung xương thay cho tab, số người khớp, ô tìm, ô chọn. */
   loading: boolean;
   matched: number;
   period: { mode: RangeMode; value: string; onChange: (mode: RangeMode, value: string) => void };
@@ -105,7 +104,7 @@ function Filters({
   );
 }
 
-/** 4 tab tiến độ (Tất cả / Chưa đạt / Đã đạt / Chưa đặt) lúc đang tải; cả thanh chỉ đọc 1 lần "đang tải". */
+/** Cả thanh chỉ đọc 1 lần "đang tải". */
 function TabsSkeleton() {
   return (
     <div role="status" aria-label="Đang tải danh sách cộng tác viên" className="flex gap-1">

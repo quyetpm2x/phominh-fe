@@ -1,6 +1,5 @@
 import type { RankingGroup } from './feed-ranking-config';
 
-// Nhóm + nhãn tiếng Việt + khoảng hợp lệ của từng hệ số xếp hạng Dòng tin (màn Cấu hình hệ thống).
 const ratio = { min: 0, max: 1 };
 const boost = { min: 1, max: 5 };
 const days = { min: 1, max: 365, integer: true };

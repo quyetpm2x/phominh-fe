@@ -4,7 +4,6 @@ import { test } from 'node:test';
 
 import {
   bankName,
-  formatVnd,
   groupAccountNumber,
   matchesBankSearch,
   manualReviewReasons,
@@ -35,8 +34,7 @@ test('manualReviewReasons: lần rút đầu, từ 2 triệu, cả hai, hoặc k
   assert.deepEqual(manualReviewReasons({ amount: 1_999_999, isFirstPayout: false }), []);
 });
 
-test('formatVnd và splitDateTime theo giờ Việt Nam', () => {
-  assert.equal(formatVnd(2_500_000), '2.500.000₫');
+test('splitDateTime theo giờ Việt Nam', () => {
   assert.deepEqual(splitDateTime('2026-11-29T01:13:00.000Z'), {
     time: '08:13',
     date: '29/11/2026',

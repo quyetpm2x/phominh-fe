@@ -7,11 +7,16 @@ import {
   sessionCookieOptions,
 } from '@/lib/admin-session-server';
 
+/** Body đăng nhập không bao giờ vượt mức này, lớn hơn là request rác. */
+const MAX_LOGIN_BODY_CHARS = 8192;
+const LOGIN_TIMEOUT_MS = 15_000;
+
 export async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json({ message: 'Origin không hợp lệ' }, { status: 403 });
   const raw = await request.text();
-  if (raw.length > 8192) return NextResponse.json({ message: 'Request quá lớn' }, { status: 413 });
+  if (raw.length > MAX_LOGIN_BODY_CHARS)
+    return NextResponse.json({ message: 'Request quá lớn' }, { status: 413 });
   // Backend sập/timeout hoặc trả HTML (502 từ proxy) thì báo lỗi máy chủ, không để route ném 500 trống
   // khiến trang đăng nhập hiểu nhầm thành "Sai email hoặc mật khẩu".
   const response = await fetch(`${backendUrl()}/api/admin/auth/sessions`, {
@@ -20,7 +25,7 @@ export async function POST(request: Request) {
     body: raw,
     cache: 'no-store',
     redirect: 'error',
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
   }).catch(() => null);
   const body = await response?.json().catch(() => null);
   if (!response || (!response.ok && !body))

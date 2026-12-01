@@ -33,14 +33,13 @@ function leadsPath(status: ContactStatus, q: string, page: number): string {
   return `/api/admin/marketing-leads?${params}`;
 }
 
-// Hộp thư H1: lọc trạng thái + tìm chữ (không dấu) ở server, phân trang số 30 liên hệ (?page= trên URL); đổi lọc → trang 1.
-// Đánh dấu đã xử lý xong thì tải lại trang hiện tại để số đếm + danh sách (đang lọc "chưa xử lý") khớp server.
+// Đánh dấu đã xử lý thì tải lại trang hiện tại để số đếm và danh sách đang lọc khớp server.
 export function useContactLeads() {
   const errorText = useAdminErrorText();
   const [page, setPage] = useUrlPage();
   const [status, setStatus] = React.useState<ContactStatus>('pending');
   const [query, setQuery] = React.useState('');
-  // Ô tìm (SearchInput) đã tự đợi ngừng gõ mới báo giá trị → gọi server luôn.
+  // SearchInput đã tự debounce nên gọi server luôn.
   const { data, error, reload } = useAdminResource<LeadPage>(leadsPath(status, query, page));
   const [actionError, setActionError] = React.useState<string | null>(null);
   const [pendingId, setPendingId] = React.useState<string | null>(null);

@@ -1,4 +1,4 @@
-// Nhãn hiển thị khớp danh mục app; kiểm tra đồng bộ trong catalog-contract.test.mjs.
+// Phải khớp danh mục app; catalog-contract.test.mjs kiểm tra đồng bộ.
 export const POST_TOPIC_LABELS: Record<string, string> = {
   'khan-cap': 'Khẩn cấp',
   'canh-bao': 'Cảnh báo',

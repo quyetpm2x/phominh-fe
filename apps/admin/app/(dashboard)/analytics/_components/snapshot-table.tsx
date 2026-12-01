@@ -16,8 +16,7 @@ export interface SnapshotColumn {
 const dateText = (value: string) =>
   new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-// Bảng "Theo khu vực" dùng chung cho G2/G3/G4 — 1 dòng/khu thí điểm (+ "Toàn hệ thống"), bản mới nhất do cron tính lúc
-// 3h sáng; cột tuỳ trang truyền vào. Số căn phải để so theo cột.
+// Bản mới nhất do cron tính lúc 3h sáng.
 export function SnapshotTable({ columns }: { columns: SnapshotColumn[] }) {
   const { items, error } = useLatestSnapshots();
   return (

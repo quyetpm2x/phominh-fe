@@ -12,8 +12,7 @@ import {
 } from '@/lib/post-extras-format';
 import { formatVnPhone } from '@/lib/user-list-format';
 
-// Khối sự kiện trong modal chi tiết bài (chỉ admin thấy): giờ, địa điểm, trạng thái, số người tham gia, số lần đổi giờ và
-// danh sách người tham gia — trên app chỉ người tạo thấy danh sách này.
+// Trên app chỉ người tạo thấy danh sách người tham gia.
 export function AdminEventBlock({ event }: { event: AdminPostEvent }) {
   const status = eventStatusLabel(event, new Date());
   return (
@@ -41,7 +40,7 @@ export function AdminEventBlock({ event }: { event: AdminPostEvent }) {
   );
 }
 
-// Sự kiện lớn: backend chỉ trả 100 người tham gia sớm nhất, ghi rõ đang hiện bao nhiêu / tổng.
+// Backend chỉ trả 100 người tham gia sớm nhất nên ghi rõ đang hiện bao nhiêu / tổng.
 function AttendeeList({
   attendees,
   total,

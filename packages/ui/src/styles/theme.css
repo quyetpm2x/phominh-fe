@@ -1,4 +1,4 @@
-/* Nguồn màu: @pho-minh/design-tokens — đổi màu thương hiệu ở đó, không sửa tay ở đây. */
+/* Màu ngữ nghĩa; thang màu hex nằm ở @pho-minh/design-tokens. */
 :root {
   --color-background: #fafbfc;
   --color-foreground: #20242b;

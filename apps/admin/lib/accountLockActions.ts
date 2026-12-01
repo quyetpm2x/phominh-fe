@@ -1,10 +1,10 @@
-// Các nút xử lý tài khoản ở màn C5 theo trạng thái hiện tại. Không import gì để test chạy thẳng bằng node --test.
+// Không import gì để node --test nạp trực tiếp được.
 export type AccountStatus = 'active' | 'banned' | 'restricted';
 
 export interface LockAction {
   label: string;
   status: AccountStatus;
-  /** Hạn chế bao nhiêu ngày kể từ lúc bấm. */
+  /** Số ngày tính từ lúc bấm. */
   restrictDays?: number;
   needsReason: boolean;
   danger?: boolean;
@@ -27,7 +27,6 @@ const BAN: LockAction = {
 };
 const REOPEN: LockAction = { label: 'Mở lại', status: 'active', needsReason: false };
 
-// Đang hoạt động: hạn chế hoặc khoá. Đang hạn chế: đổi thời hạn (tính lại từ lúc bấm), khoá hẳn hoặc mở lại. Đang khoá: chỉ mở lại.
 export function lockActions(status: AccountStatus): LockAction[] {
   if (status === 'banned') return [REOPEN];
   if (status === 'restricted') return [...restrictActions('Đổi thành hạn chế'), BAN, REOPEN];

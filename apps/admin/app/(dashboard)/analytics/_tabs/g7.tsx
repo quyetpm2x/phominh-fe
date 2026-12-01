@@ -8,11 +8,9 @@ import { AdminSkeleton } from '@/components/admin-loading';
 import { useAnalyticsFilters } from '@/hooks/useAnalyticsFilters';
 import { useSafetyReport, type SafetyReport } from '@/hooks/useSafetyReport';
 import { formatPercent } from '@/lib/fresh-feed';
+import { formatCount } from '@/lib/number-format';
 
-const fmt = (n: number) => n.toLocaleString('vi-VN');
-
-// An toàn & kiểm duyệt — G7 (tai-lieu-chuc-nang.md #109, bussiness §9.7). 2 nhóm: report & xử lý / quan hệ giữa người
-// dùng. Toàn hệ thống (không lọc theo khu).
+// Toàn hệ thống, không lọc theo khu.
 export function AnalyticsG7() {
   const { days } = useAnalyticsFilters();
   const { report, error } = useSafetyReport(days);
@@ -40,17 +38,19 @@ function SafetyPanels({ report }: { report: SafetyReport }) {
             {
               label: 'Tỉ lệ bài bị report',
               value: formatPercent(report.reportRatePercent),
-              hint: `${fmt(report.totalReports)} report / ${fmt(report.totalPosts)} bài`,
+              hint: `${formatCount(report.totalReports)} report / ${formatCount(report.totalPosts)} bài`,
             },
             {
               label: 'Thời gian xử lý trung bình',
               value:
-                report.avgReviewTimeHours === null ? '—' : `${fmt(report.avgReviewTimeHours)} giờ`,
+                report.avgReviewTimeHours === null
+                  ? '—'
+                  : `${formatCount(report.avgReviewTimeHours)} giờ`,
               hint: 'Từ lúc gửi report tới lúc admin xử lý lần đầu',
             },
             {
               label: 'Report tin nhắn',
-              value: fmt(report.messageReports),
+              value: formatCount(report.messageReports),
               hint: 'Tin nhắn bị người nhận báo cáo',
             },
           ]}
@@ -60,10 +60,10 @@ function SafetyPanels({ report }: { report: SafetyReport }) {
         <MetricGrid
           columns={2}
           metrics={[
-            { label: 'Lượt chặn người dùng', value: fmt(report.blockedUsers) },
+            { label: 'Lượt chặn người dùng', value: formatCount(report.blockedUsers) },
             {
               label: 'Lời mời nhắn tin chưa được chấp nhận',
-              value: fmt(report.pendingMessageRequests),
+              value: formatCount(report.pendingMessageRequests),
               hint: 'Người nhận chưa chấp nhận hay trả lời',
             },
           ]}

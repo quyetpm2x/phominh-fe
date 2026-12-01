@@ -20,8 +20,6 @@ export const vnDateTime = (value: string) =>
 const vnDate = (value: string) =>
   new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-// Chi tiết 1 tín hiệu C4: vì sao bị gắn cờ (quy tắc), lúc nào, và bảng MỌI tài khoản liên quan — tên, SĐT, ngày tham gia,
-// số người tin tưởng, trạng thái. Bấm 1 dòng mở hồ sơ để xử lý (hạn chế / khoá ở đó).
 export function SignalDetailDialog({
   signal: s,
   onClose,

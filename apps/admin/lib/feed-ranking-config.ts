@@ -1,5 +1,4 @@
-// Khoá app-config `feedRanking` — hệ số xếp hạng Dòng tin v2. Khoảng hợp lệ PHẢI khớp FEED_RANKING_BOUNDS phía server
-// (backend/src/modules/app-config/feed-ranking-config.ts); server vẫn tự kiểm tra lại khi lưu.
+// Khoảng hợp lệ phải khớp FEED_RANKING_BOUNDS ở backend (app-config/feed-ranking-config.ts); server vẫn kiểm tra lại.
 export type FeedRankingConfig = Record<string, number | Record<string, number>>;
 
 export interface RankingField {
@@ -23,8 +22,7 @@ export function readField(config: FeedRankingConfig, path: string): number | und
   return field === undefined ? (value as number) : (value as Record<string, number>)?.[field];
 }
 
-// Danh sách ô (FEED_RANKING_FIELDS ở feed-ranking-groups.ts) truyền vào để file này không phụ thuộc dữ liệu nhãn — test chạy
-// thẳng bằng node --test.
+// Nhận danh sách ô từ ngoài để file này không phụ thuộc dữ liệu nhãn và node --test nạp trực tiếp được.
 export function toDraft(
   config: FeedRankingConfig,
   fields: readonly RankingField[],
@@ -34,7 +32,6 @@ export function toDraft(
   );
 }
 
-/** Câu báo lỗi cho 1 ô, null khi hợp lệ. */
 export function fieldError(field: RankingField, text: string): string | null {
   const value = Number(text);
   if (text.trim() === '' || !Number.isFinite(value)) return 'Phải là số';
@@ -43,7 +40,6 @@ export function fieldError(field: RankingField, text: string): string | null {
   return null;
 }
 
-/** Bản nháp (đã hợp lệ) → object đầy đủ gửi lên PUT /api/admin/config-entries/feedRanking. */
 export function draftToConfig(
   draft: Record<string, string>,
   fields: readonly RankingField[],

@@ -7,9 +7,7 @@ import { UserActionsMenu } from '@/components/users/user-actions-menu';
 import type { AdminUserListItem } from '@/hooks/useAdminUsers';
 import { avatarInitial, avatarTone, formatVnPhone } from '@/lib/user-list-format';
 
-// Cột: người dùng (ảnh + tên + biệt danh/huy hiệu) · SĐT · bài đăng · người tin tưởng · tham gia · trạng thái · nút ⋯.
-// Cột tên rộng nhất nhưng chia tỉ lệ (2.2fr) thay vì ôm hết chỗ trống — màn rộng không đẩy các cột số dạt hẳn sang
-// phải; cột còn lại co giãn theo tỉ lệ, có mức tối thiểu đủ cho tiêu đề 1 dòng ("Người tin tưởng") và số / ngày dài nhất.
+// Cột tên chia tỉ lệ (2.2fr) thay vì ôm hết chỗ trống để màn rộng không đẩy các cột số dạt sang phải.
 export const USER_ROW_GRID =
   'grid grid-cols-[minmax(14rem,2.2fr)_minmax(8.5rem,1fr)_minmax(4.5rem,0.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,0.8fr)_minmax(6.5rem,0.8fr)_2rem] items-center gap-x-6';
 
@@ -48,7 +46,7 @@ export function UserAvatar({
   );
 }
 
-// Trạng thái "Hoạt động" là mặc định nên chỉ hiện chữ nhạt; hạn chế / khoá mới dùng nhãn màu để nổi lên khi quét.
+// "Hoạt động" là mặc định nên chỉ hiện chữ nhạt; hạn chế / khoá mới dùng nhãn màu.
 function StatusCell({ status }: { status: AdminUserListItem['accountStatus'] }) {
   if (status === 'active') return <span className="text-sm text-stone-600">Hoạt động</span>;
   return <Pill tone={STATUS[status].tone}>{STATUS[status].label}</Pill>;

@@ -1,14 +1,12 @@
 'use client';
 
-import * as React from 'react';
-
 import { LoadingButton } from '@/components/admin-loading';
 import type { AdminPayoutItem } from '@/hooks/useAdminPayouts';
+import { useCopyFeedback } from '@/hooks/useCopyFeedback';
 import type { PayoutAccountReveal } from '@/hooks/usePayoutAccountReveal';
 import { bankName, groupAccountNumber } from '@/lib/payout-display';
 
-// Ô "Tài khoản nhận": ngân hàng, số tài khoản (che 4 số cuối, bấm "Hiện" để xem đủ — có ghi nhật ký), tên chủ tài khoản.
-// Số đã hiện thì bấm vào để sao chép, đối chiếu với ngân hàng trước khi chi.
+// Bấm "Hiện" số tài khoản đầy đủ có ghi nhật ký.
 export function PayoutAccountCell({
   payout,
   reveal,
@@ -17,7 +15,7 @@ export function PayoutAccountCell({
   reveal: PayoutAccountReveal;
 }) {
   const full = reveal.revealed[payout.id];
-  // Tài khoản ngân hàng đã xoá cùng tài khoản người dùng (dữ liệu cá nhân) — lệnh rút chỉ còn số tiền, trạng thái.
+  // Tài khoản ngân hàng đã xoá cùng tài khoản người dùng, lệnh rút chỉ còn số tiền và trạng thái.
   if (!payout.bankCode)
     return <span className="text-xs italic text-stone-500">Đã xoá cùng tài khoản</span>;
   return (
@@ -52,16 +50,11 @@ export function PayoutAccountCell({
 }
 
 function CopyNumber({ value }: { value: string }) {
-  const [copied, setCopied] = React.useState(false);
-  const copy = () =>
-    void navigator.clipboard?.writeText(value.replace(/\s+/g, '')).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
+  const { copied, copy } = useCopyFeedback();
   return (
     <button
       type="button"
-      onClick={copy}
+      onClick={() => void copy(value.replace(/\s+/g, ''))}
       title="Bấm để sao chép số tài khoản"
       className="rounded-md bg-stone-50 px-1.5 py-0.5 font-mono text-[0.8rem] tabular-nums text-stone-900 ring-1 ring-inset ring-stone-200 hover:bg-white hover:ring-stone-300"
     >

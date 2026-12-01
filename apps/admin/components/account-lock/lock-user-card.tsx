@@ -12,7 +12,6 @@ const STATUS = {
   banned: { label: 'Đã khoá', tone: 'bad' },
 } as const;
 
-// Người tìm thấy: đủ để chắc đúng người (tên, SĐT, biệt danh, ngày tham gia) + tình trạng hiện tại nếu đang bị xử lý.
 export function LockUserCard({ user }: { user: AdminUserLookupResult }) {
   const openUser = useAdminUserModal();
   const name = user.realName ?? user.nickname ?? 'Cư dân Phố Mình';

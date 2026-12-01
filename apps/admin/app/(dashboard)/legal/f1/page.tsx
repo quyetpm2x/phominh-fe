@@ -17,9 +17,7 @@ const DOC_TYPE_TABS = (Object.keys(DOC_TYPE_LABEL) as LegalDocType[]).map((value
 
 type Workspace = ReturnType<typeof useLegalWorkspace>;
 
-// Điều khoản & chính sách (tai-lieu-chuc-nang.md #103): cột trái là dòng thời gian các phiên bản, cột phải xem / sửa bản
-// đang chọn. Nháp sửa thoải mái, phát hành ngay hoặc hẹn giờ; bản đã phát hành bị khoá. Phát hành ở đây ảnh hưởng THẬT
-// tới luồng bắt buộc đồng ý điều khoản lúc onboarding mobile (mục 67), xem AccountLifecycleService.
+// Bản đã phát hành bị khoá. Phát hành ở đây ảnh hưởng thật tới bước bắt buộc đồng ý điều khoản lúc onboarding.
 export default function LegalF1Page() {
   const ws = useLegalWorkspace();
   return (

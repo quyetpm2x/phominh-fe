@@ -1,7 +1,6 @@
 import { cn } from '@pho-minh/ui';
 import type * as React from 'react';
 
-// Khung 1 bước của trang E1: số bước (thành dấu ✓ khi xong) + tiêu đề + nút góc phải.
 export function StepCard({
   step,
   title,

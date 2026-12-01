@@ -5,7 +5,7 @@ import { useAdminErrorText } from './useAdminResource';
 import { adminFetch } from '@/lib/adminApi';
 import type { PilotAreaValue } from '@/lib/pilot-area-form';
 
-/** Khu không kèm số liệu — `/api/admin/pilot-areas/options`, cho ô chọn khu / bản đồ (không quét địa lý mỗi lần mở trang). */
+/** Khu không kèm số liệu, cho ô chọn và bản đồ, để không quét địa lý mỗi lần mở trang. */
 export interface PilotAreaOption {
   id: string;
   name: string;
@@ -24,8 +24,6 @@ export interface PilotAreaItem extends PilotAreaOption {
   postCount: number;
 }
 
-// Quản lý khu vực thí điểm (tai-lieu-chuc-nang.md #101) — dữ liệu THẬT từ bảng pilot_areas (mới),
-// không phải mock AREAS[] cũ.
 type PendingWrite = { kind: 'create' | 'update' | 'toggle'; id: string | null } | null;
 
 export function usePilotAreas() {
@@ -47,7 +45,7 @@ export function usePilotAreas() {
     void load();
   }, [load]);
 
-  // Mọi thao tác ghi: gọi API rồi tải lại danh sách. Trả true khi xong để form tự đóng.
+  // Trả true khi xong để form tự đóng.
   async function write(next: NonNullable<PendingWrite>, path: string, init: RequestInit) {
     setPending(next);
     setError(null);
@@ -66,7 +64,7 @@ export function usePilotAreas() {
   const base = '/api/admin/pilot-areas';
   const create = (input: PilotAreaValue) =>
     write({ kind: 'create', id: null }, base, { method: 'POST', body: JSON.stringify(input) });
-  // Sửa tên/tâm/bán kính — chỉ gửi trường đã đổi.
+  // Chỉ gửi trường đã đổi.
   const update = (id: string, patch: Partial<PilotAreaValue>) =>
     write({ kind: 'update', id }, `${base}/${id}`, {
       method: 'PATCH',

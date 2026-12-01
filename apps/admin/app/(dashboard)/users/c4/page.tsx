@@ -18,13 +18,11 @@ import {
 } from '@/lib/fraud-signal-filter';
 import { fetchedAtLabel } from '@/lib/payout-list';
 
-// Tín hiệu gian lận tổng hợp — C4 (tai-lieu-chuc-nang.md #94, bussiness §9.9: "cờ tham khảo, không tự động khoá — admin
-// quyết định thủ công"). 14 bộ dò ở backend (src/modules/moderation/fraud-signals), quy tắc liệt kê ở RulesPanel.
+// Chỉ là cờ tham khảo, không tự động khoá: admin quyết định thủ công.
 export default function UsersC4Page() {
   const { signals, error, computedAt, refresh, recomputing } = useFraudSignals();
   const [filter, setFilter] = React.useState(EMPTY_FRAUD_FILTER);
   const shown = signals && filterFraudSignals(signals, filter);
-  // Lần tải đầu: giữ chỗ dòng "cập nhật lúc" và thanh lọc bằng khung xương (khung danh sách bên dưới đọc "Đang tải").
   const firstLoad = signals === null && !error;
 
   return (
@@ -58,7 +56,6 @@ export default function UsersC4Page() {
   );
 }
 
-/** "Cập nhật lúc … · kết quả giữ 10 phút" + nút Làm mới; đang tải lần đầu thì khung xương đúng chỗ. */
 function RefreshLine(props: {
   computedAt: string | null;
   firstLoad: boolean;
@@ -87,7 +84,6 @@ function RefreshLine(props: {
   );
 }
 
-/** Câu báo trống: chưa có tín hiệu nào ≠ có nhưng không khớp bộ lọc ≠ nhóm đang xem chưa có. */
 function emptyText(total: number, filter: FraudSignalFilter): string {
   if (total === 0) return 'Chưa phát hiện tín hiệu bất thường nào.';
   if (isFraudFilterNarrowed(filter))

@@ -24,9 +24,7 @@ const SELECTS: { key: SelectKey; label: string; width: string }[] = [
   { key: 'author', label: 'Lọc theo người đăng', width: 'w-48' },
 ];
 
-// Đầu lưới bài khởi động, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab trạng thái + số bài khớp; hàng dưới tìm
-// nội dung / người đăng / vị trí (chờ ngừng gõ 300ms rồi hỏi server) và chọn vị trí, chủ đề, loại bài, người đăng. Số
-// bài mỗi tab / lựa chọn do server đếm trên toàn bộ bài khởi động.
+// Ô tìm chờ ngừng gõ 300ms rồi hỏi server; số bài mỗi tab và lựa chọn do server đếm trên toàn bộ bài khởi động.
 export function SeedPostToolbar({
   filter,
   tabs,
@@ -38,9 +36,9 @@ export function SeedPostToolbar({
   filter: SeedPostFilter;
   tabs: { value: SeedStatusFilter; label: string; count?: number }[];
   options: SeedFilterOptions;
-  /** Trang đầu của bộ lọc đang xem (có tổng); null khi đang tải. */
+  /** Có tổng; null khi đang tải. */
   page: SeedPostPage<unknown> | null;
-  /** Chưa có trang của bộ lọc đang xem (không tính lúc lỗi) → khung xương thay cho số bài. */
+  /** Chưa có trang (không tính lúc lỗi): khung xương thay cho số bài. */
   loading: boolean;
   onFilter: (patch: Partial<SeedPostFilter>) => void;
 }) {

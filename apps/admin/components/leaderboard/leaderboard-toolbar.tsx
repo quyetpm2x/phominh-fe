@@ -14,7 +14,7 @@ const REWARD_OPTIONS: { value: RewardFilter; label: string }[] = [
   { value: 'none', label: 'Không có thưởng' },
 ];
 
-/** Tab kỳ: bảng sống + các tháng đã chốt (kèm số tháng; undefined khi chưa tải xong thì không hiện số). */
+/** undefined khi chưa tải xong thì không hiện số tháng. */
 function modeTabs(liveLabel: string, monthCount: number | undefined) {
   return [
     { value: 'live' as const, label: liveLabel },
@@ -22,15 +22,14 @@ function modeTabs(liveLabel: string, monthCount: number | undefined) {
   ];
 }
 
-// Đầu bảng I2, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab kỳ (đang chạy / đã chốt), hàng dưới chọn tháng đã chốt +
-// tìm tên + lọc thưởng. Bảng chỉ có Top N nên lọc ngay trên dữ liệu đã tải.
+// Bảng chỉ có Top N nên lọc ngay trên dữ liệu đã tải.
 export function LeaderboardToolbar(props: {
   mode: BoardMode;
   liveLabel: string;
   onMode: (mode: BoardMode) => void;
-  /** Lựa chọn tháng đã chốt (mới nhất trước); rỗng = chưa chốt tháng nào. */
+  /** Mới nhất trước; rỗng = chưa chốt tháng nào. */
   months: { value: string; label: string }[];
-  /** Danh sách tháng đã chốt đang tải lần đầu: chưa hiện số cạnh tab, ô chọn tháng là khung xương. */
+  /** Đang tải lần đầu: chưa hiện số cạnh tab, ô chọn tháng là khung xương. */
   monthsLoading: boolean;
   month: string | null;
   onMonth: (month: string) => void;

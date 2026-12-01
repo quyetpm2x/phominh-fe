@@ -12,8 +12,7 @@ import { type UserModalTab } from '@/hooks/useAdminUserModal';
 import { useAdminUserDetail, type AdminUserDetail } from '@/hooks/useAdminUsers';
 import { useOnUserChanged } from '@/hooks/useUserAction';
 
-// Modal hồ sơ người dùng. Mở / đóng có hiệu ứng (lớp .admin-dialog ở globals.css, tắt khi bật giảm chuyển động); Esc
-// hay bấm ra nền khi đang xem 1 bài thì chỉ đóng bài đó.
+// Esc hay bấm ra nền khi đang xem 1 bài thì chỉ đóng bài đó.
 export function UserDetailModal({
   userId,
   initialTab,
@@ -46,7 +45,7 @@ export function UserDetailModal({
       aria-labelledby={titleId}
       data-closing={closing ? '' : undefined}
       onCancel={(event) => {
-        // Esc ở hộp thoại con (xác nhận thao tác) cũng nổi lên đây qua cây React — chỉ xử lý Esc của chính modal này.
+        // Esc ở hộp thoại con cũng nổi lên đây qua cây React, nên chỉ xử lý Esc của chính modal này.
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
         if (postId) setPostId(null);
@@ -101,10 +100,7 @@ function ModalHeader(props: {
   );
 }
 
-/**
- * Đầu modal lúc đang tải hồ sơ: khung xương đúng cỡ ảnh + tên + dòng phụ của UserProfileHeader. Tiêu đề ẩn vẫn đặt tên
- * cho hộp thoại; "Đang tải" do khung xương ở thân modal đọc.
- */
+/** Tiêu đề ẩn vẫn đặt tên cho hộp thoại; "Đang tải" do khung xương ở thân modal đọc. */
 function HeaderSkeleton({ titleId }: { titleId: string }) {
   return (
     <div className="flex items-center gap-4">

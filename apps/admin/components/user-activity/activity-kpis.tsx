@@ -17,13 +17,12 @@ const ARROW: Record<DeltaTone, string> = { up: '▲ ', down: '▼ ', flat: '', n
 interface Kpi {
   label: string;
   value: string;
-  /** Số kỳ trước (đã định dạng) + hướng thay đổi; null = không so. */
+  /** null = không so với kỳ trước. */
   compare: { previous: string; change: ReturnType<typeof delta> } | null;
   hint: string;
 }
 
-// Hàng chỉ số chính: số lớn, ngay dưới là thay đổi so với kỳ liền trước (kèm số kỳ trước để biết +200% là từ đâu ra),
-// cuối là 1 dòng ngữ cảnh. Tăng/giảm chỉ là hướng, không phải tốt/xấu tuyệt đối.
+// Kèm số kỳ trước để biết +200% là từ đâu ra. Tăng / giảm chỉ là hướng, không phải tốt / xấu.
 export function ActivityKpis({ data, days }: { data: UserActivityOverview; days: number }) {
   const items = buildKpis(data);
   return (

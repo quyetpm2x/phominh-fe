@@ -9,8 +9,7 @@ import { ScopeTag } from './chapter';
 import { BlockBody } from '@/app/(dashboard)/analytics/product/_components/block-body';
 import { useGrowthBlock, type LegalData } from '@/hooks/useGrowthHealth';
 import { periodTitle } from '@/lib/growth-health-format';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 const STATUS = {
   ok: {
@@ -30,7 +29,7 @@ const STATUS = {
   },
 } as const;
 
-// Ngưỡng NĐ 147/2024 (tài liệu business mục 6): vượt 1 trong 2 → phải có Giấy phép MXH đầy đủ, dù chưa thu phí.
+// Ngưỡng NĐ 147/2024: vượt 1 trong 2 là phải có Giấy phép MXH đầy đủ, dù chưa thu phí.
 export function LegalPanel() {
   const state = useGrowthBlock<LegalData>('legal');
   return (
@@ -83,8 +82,8 @@ function LegalBody({ data }: { data: LegalData }) {
           {[...data.months].reverse().map((m) => (
             <tr key={m.key} className="border-b border-stone-100 last:border-0">
               <td className="py-1.5 text-stone-800">{periodTitle(m.key, 'month')}</td>
-              <td className="py-1.5 text-right text-stone-900">{num(m.users)}</td>
-              <td className="py-1.5 text-right text-stone-900">{num(m.visits)}</td>
+              <td className="py-1.5 text-right text-stone-900">{formatCount(m.users)}</td>
+              <td className="py-1.5 text-right text-stone-900">{formatCount(m.visits)}</td>
             </tr>
           ))}
         </tbody>
@@ -93,7 +92,6 @@ function LegalBody({ data }: { data: LegalData }) {
   );
 }
 
-/** Thanh tiến độ tới ngưỡng, vạch mốc 80%. */
 function Meter({ label, value, limit }: { label: string; value: number; limit: number }) {
   const ratio = value / limit;
   return (
@@ -103,7 +101,8 @@ function Meter({ label, value, limit }: { label: string; value: number; limit: n
         <span className="text-xs text-stone-600">{Math.round(ratio * 100)}% ngưỡng</span>
       </div>
       <div className="mt-1 text-xl font-semibold tabular-nums text-stone-900">
-        {num(value)} <span className="text-sm font-normal text-stone-500">/ {num(limit)}</span>
+        {formatCount(value)}{' '}
+        <span className="text-sm font-normal text-stone-500">/ {formatCount(limit)}</span>
       </div>
       <div
         role="meter"
@@ -116,7 +115,7 @@ function Meter({ label, value, limit }: { label: string; value: number; limit: n
         <div
           className={cn(
             'h-full rounded-full',
-            ratio >= 1 ? 'bg-red-600' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-[#881144]',
+            ratio >= 1 ? 'bg-red-600' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-admin-wine',
           )}
           style={{ width: `${Math.min(100, ratio * 100)}%` }}
         />
@@ -129,7 +128,6 @@ function Meter({ label, value, limit }: { label: string; value: number; limit: n
   );
 }
 
-/** Băng cảnh báo đầu trang khi đã sắp chạm / vượt ngưỡng (≥ 80%) — dưới ngưỡng thì không hiện gì. */
 export function LegalAlert() {
   const { data } = useGrowthBlock<LegalData>('legal');
   if (!data || data.status === 'ok') return null;

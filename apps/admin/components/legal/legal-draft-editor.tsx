@@ -5,8 +5,7 @@ import { cn } from '@pho-minh/ui';
 import type { LegalDraftInput } from '@/hooks/useLegalDocuments';
 import { FIELD, FIELD_HINT, FIELD_LABEL } from '@/lib/field-styles';
 
-// Form soạn bản nháp (dùng cho cả bản mới lẫn sửa nháp có sẵn). State nằm ở LegalVersionDetail để tab "So sánh" dùng
-// đúng nội dung đang gõ (chưa lưu).
+// State nằm ở LegalVersionDetail để tab "So sánh" dùng đúng nội dung đang gõ, chưa lưu.
 export function LegalDraftEditor({
   value,
   onChange,

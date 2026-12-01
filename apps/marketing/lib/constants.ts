@@ -1,6 +1,4 @@
-// Nguồn: Homepage.dc.html (claude.ai/design) — props gốc dùng brand mặc định "Phố Mình",
-// đã đổi sang "Phố Mình" (tên chính thức đã chốt — tài liệu business mục 1.6) và domain
-// email tương ứng. KHÔNG nhắc "Vinhomes Ocean Park"/"OCP" ở bất kỳ đâu (mục 1.6).
+// Không nhắc "Vinhomes Ocean Park"/"OCP" ở bất kỳ đâu.
 export const BRAND = 'Phố Mình';
 export const BRAND_LOGO_LETTER = 'O';
 

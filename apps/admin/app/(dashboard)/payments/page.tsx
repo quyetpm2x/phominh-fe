@@ -18,18 +18,20 @@ interface PayoutCapability {
   message: string;
 }
 
-/** Đang tải lần đầu: chưa có dữ liệu để hiện và chưa lỗi. */
 const waiting = (data: unknown, error: string | null) => data === null && !error;
 
-// I1 — Rút tiền & ngân hàng. Mọi danh sách lấy từ cache: quay lại trang hay đổi bộ lọc đã xem KHÔNG gọi lại API; chỉ tải
-// khi chưa có hoặc bấm "Tải lại". Duyệt / từ chối / chi xong thì sửa đúng dòng đó tại chỗ. Bấm tên người để mở hồ sơ ở
-// tab "Rút tiền" (lịch sử rút + hoạt động) trước khi duyệt.
+// Danh sách lấy từ cache, chỉ gọi API khi chưa có hoặc bấm Tải lại. Duyệt/chi xong thì sửa đúng dòng đó tại chỗ.
 export default function PaymentsPage() {
   const capability = useCachedQuery<PayoutCapability>('/api/admin/payout-capabilities');
   const bank = useAdminBankAccounts();
   const payouts = useAdminPayouts();
   const totalPages = Math.max(1, Math.ceil(payouts.total / payouts.pageSize));
-  useClampPage(payouts.page, totalPages, payouts.payouts !== null, payouts.setPage);
+  useClampPage({
+    page: payouts.page,
+    totalPages,
+    ready: payouts.payouts !== null,
+    setPage: payouts.setPage,
+  });
   const payoutsLoading = waiting(payouts.payouts, payouts.error);
   const firstLoad = capability.loading || waiting(bank.accounts, bank.error) || payoutsLoading;
   const stamps = [capability.fetchedAt, bank.fetchedAt, payouts.fetchedAt].filter(
@@ -40,7 +42,7 @@ export default function PaymentsPage() {
     <div>
       <RefreshBar
         message={capability.data?.message ?? capability.error}
-        // Mốc cũ nhất trong các phần đang hiện — "cập nhật lúc" không được trẻ hơn dữ liệu thật.
+        // Lấy mốc cũ nhất để "cập nhật lúc" không trẻ hơn dữ liệu thật.
         fetchedAt={stamps.length ? Math.min(...stamps) : null}
         loading={firstLoad}
         refreshing={capability.refreshing || bank.refreshing || payouts.refreshing}
@@ -58,7 +60,7 @@ export default function PaymentsPage() {
       {!payouts.error || payouts.payouts !== null ? (
         <PayoutsTable
           canProcess={capability.data?.canProcess === true}
-          // Chờ biết quyền chi hộ rồi mới hiện bảng — không thì cột "Chi tiền" bật ra sau.
+          // Chờ biết quyền chi hộ để cột "Chi tiền" không bật ra sau.
           payouts={capability.loading ? null : payouts.payouts}
           pendingId={payouts.pendingId}
           onProcess={(id) => void payouts.processPayout(id)}

@@ -3,11 +3,10 @@ import * as React from 'react';
 
 import { AdminApiError, adminLogin, getMe } from '@/lib/adminApi';
 
-/** Câu server trả khi mật khẩu đúng nhưng tài khoản đã bật 2 lớp (AdminTotpService.assertLoginCode). */
+/** Câu server trả khi mật khẩu đúng nhưng tài khoản đã bật 2 lớp. */
 const NEED_OTP_MESSAGE = 'Cần mã xác thực 2 lớp';
 
-// Luồng đăng nhập A1: bước 1 gửi email + mật khẩu; tài khoản đã bật 2 lớp thì server trả "Cần mã…" → mở modal 6 ô mã
-// (bước 2). Lỗi lúc đang ở modal (sai mã…) hiện trong modal, lỗi bước 1 hiện dưới form.
+// Lỗi lúc đang ở modal nhập mã hiện trong modal, lỗi bước 1 hiện dưới form.
 export function useAdminLogin() {
   const router = useRouter();
   const [email, setEmail] = React.useState('');
@@ -16,8 +15,7 @@ export function useAdminLogin() {
   const [error, setError] = React.useState<string | null>(null);
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
-  // Đã đăng nhập từ trước (còn cookie hợp lệ) mà vẫn vào /login → đẩy thẳng về dashboard. Xác thực bằng GET /api/admin/me
-  // thay vì chỉ tin cookie còn tồn tại, vì token có thể đã hết hạn / bị thu hồi phía backend.
+  // Hỏi /api/admin/me thay vì tin cookie còn tồn tại, vì token có thể đã hết hạn hoặc bị thu hồi.
   const [checkingSession, setCheckingSession] = React.useState(true);
 
   React.useEffect(() => {

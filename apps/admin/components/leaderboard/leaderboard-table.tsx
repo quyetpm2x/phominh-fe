@@ -5,16 +5,15 @@ import { cn } from '@pho-minh/ui';
 import { AppAvatar } from '@/components/app-avatar';
 import type { LeaderboardRow } from '@/hooks/useAdminLeaderboard';
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
-import { formatMoney } from '@/lib/leaderboard-format';
+import { formatVnd } from '@/lib/number-format';
 
 const CELL = 'px-5 py-2';
 const MEDAL = [
-  'bg-[#881144] text-white',
-  'bg-[#C24366] text-white',
-  'bg-primary-soft-200 text-[#881144]',
+  'bg-admin-wine text-white',
+  'bg-admin-wine-rose text-white',
+  'bg-primary-soft-200 text-admin-wine',
 ];
 
-// Bảng xếp hạng dùng chung cho bảng sống và kỳ đã chốt. Top 3 có huy hiệu hạng; bấm tên mở hồ sơ.
 export function LeaderboardTable(props: { rows: LeaderboardRow[]; rewardHeader: string }) {
   const openUser = useAdminUserModal();
   return (
@@ -50,7 +49,7 @@ export function LeaderboardTable(props: { rows: LeaderboardRow[]; rewardHeader: 
   );
 }
 
-// onOpen = null: tài khoản đã xoá hẳn — không còn hồ sơ để mở, chỉ hiện tên "Tài khoản đã xoá".
+// onOpen = null: tài khoản đã xoá hẳn, không còn hồ sơ để mở.
 function Row({
   row,
   onOpen,
@@ -95,7 +94,7 @@ function Row({
       </td>
       <td className={`${CELL} text-right`}>
         {row.reward ? (
-          <span className="font-semibold text-stone-900">{formatMoney(row.reward)}</span>
+          <span className="font-semibold text-stone-900">{formatVnd(row.reward)}</span>
         ) : (
           <span className="text-stone-600">—</span>
         )}

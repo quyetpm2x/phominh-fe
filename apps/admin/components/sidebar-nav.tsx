@@ -9,12 +9,8 @@ import { useCollapsedSections } from '@/hooks/useCollapsedSections';
 import type { Section, SectionTab } from '@/lib/nav-sections';
 import type { ScreenId } from '@/lib/types';
 
-// Menu gọn 2 tầng (không vẽ cây, không nhãn nhóm — tiết kiệm chỗ). Các nhóm (Vận hành, Phân tích & tài chính, Hệ thống)
-// chỉ còn là 1 vạch mảnh ngăn cách; tên nhóm vẫn đọc được qua trình đọc màn hình (aria-label của danh sách).
-//  · MỤC (Người dùng, Thống kê…): 1 dòng thấp. Nhiều trang con thì bấm để đóng / mở (mũi tên), mặc định mở hết, nút ở chân
-//    sidebar đóng / mở tất cả (nhớ trong trình duyệt); 1 trang thì là link thẳng. Mục chứa trang đang mở: chữ trắng đậm.
-//  · TRANG CON: chữ nhỏ hơn, thụt vào bằng lề trong dòng. Trang đang mở là viên trắng chữ rượu vang TRẢI HẾT bề ngang
-//    (chữ không bị bóp xuống dòng). Số việc chờ ở từng trang con; mục đang đóng thì cộng dồn lên mục.
+// Nhóm chỉ là 1 vạch mảnh; tên nhóm vẫn đọc được qua aria-label của danh sách.
+// Mục đang đóng thì cộng dồn số việc chờ của các trang con lên mục.
 
 type Pending = (screens: readonly ScreenId[]) => number;
 
@@ -24,7 +20,7 @@ export function SidebarSections(props: {
   activeSectionId: string | undefined;
   pendingOf: Pending;
   onHideSidebar: () => void;
-  /** Chưa tải xong quyền: chưa biết admin được thấy mục nào → thanh xương theo nhịp dòng menu thay vì hiện thiếu rồi bật thêm. */
+  /** Chưa tải xong quyền: thanh xương theo nhịp dòng menu thay vì hiện thiếu rồi bật thêm. */
   loading?: boolean;
 }) {
   const ids = props.groups.flatMap((g) =>
@@ -64,7 +60,6 @@ export function SidebarSections(props: {
 
 const ACTIVE = 'admin-nav-active text-admin-wine bg-white font-semibold';
 
-/** Thanh xương mờ trên nền sidebar tối: 1 dòng / mục (h-8) + 1 dòng / trang con (h-7) của mục đang mở, cùng vạch ngăn nhóm. */
 function NavSkeleton(props: {
   groups: { label: string; sections: Section[] }[];
   collapsed: Set<string>;
@@ -151,8 +146,7 @@ function ParentItem(props: {
   );
 }
 
-/** Trang con của 1 mục: mở / thu gọn có hiệu ứng (khung lưới co chiều cao 1fr ↔ 0fr); lúc đóng `inert` để không tab
- *  vào link đang ẩn. */
+/** Co chiều cao bằng lưới 1fr / 0fr; lúc đóng `inert` để không tab vào link đang ẩn. */
 function ChildList(props: {
   id: string;
   tabs: SectionTab[];

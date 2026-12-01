@@ -9,7 +9,7 @@ import { pickMediaFiles, type SeedMediaKind } from '@/lib/seed-media';
 export interface SeedMediaItem {
   key: string;
   kind: SeedMediaKind;
-  /** File tại máy (object URL) — hiện ngay khi chọn, không đợi tải lên. */
+  /** Object URL tại máy, hiện ngay khi chọn, không đợi tải lên. */
   preview: string;
   status: 'uploading' | 'done' | 'error';
   /** Video: % đã tải lên kho. */
@@ -26,7 +26,7 @@ function measureImage(src: string): Promise<{ width?: number; height?: number }>
   });
 }
 
-// Ảnh + video bài khởi động: chọn là tải lên luôn (lần lượt từng mục, giữ đúng thứ tự chọn). Video kèm % tiến trình.
+// Tải lần lượt từng mục để giữ đúng thứ tự chọn.
 export function useSeedMedia() {
   const errorText = useAdminErrorText();
   const [items, setItems] = React.useState<SeedMediaItem[]>([]);
@@ -57,7 +57,7 @@ export function useSeedMedia() {
         patch(item.key, { status: 'done', result: await upload(file, item) });
       } catch (err) {
         patch(item.key, { status: 'error' });
-        // Lỗi API qua errorText (hết phiên → về đăng nhập); lỗi đọc / tải video tại máy hiện thẳng câu báo.
+        // Lỗi API qua errorText (hết phiên thì về đăng nhập); lỗi đọc / tải video tại máy hiện thẳng câu báo.
         const local = err instanceof Error && !(err instanceof AdminApiError);
         setError(local ? err.message : errorText(err));
       }

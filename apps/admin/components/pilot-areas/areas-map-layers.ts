@@ -1,13 +1,12 @@
 import type maplibregl from 'maplibre-gl';
 
+import { WINE_HEX } from '@/lib/chart-palette';
 import { areaFeatures, draftFeatures } from '@/lib/pilot-area-map';
 
-const WINE = '#881144';
-const ROSE = '#C24366';
+const WINE = WINE_HEX.wine;
+const ROSE = WINE_HEX.rose;
 const STONE = '#8A7B80';
 
-/** Nguồn + lớp vẽ của bản đồ khu vực: khu đang mở (rượu vang, nét liền), đã tắt (xám, nét đứt), khu đang chọn viền
- * dày hơn; vòng xem trước (hồng, nét đứt) + chấm tâm của khu đang tạo / sửa nằm trên cùng. */
 export function addAreaLayers(map: maplibregl.Map) {
   map.addSource('areas', { type: 'geojson', data: areaFeatures([], null) });
   map.addSource('draft', { type: 'geojson', data: draftFeatures(null) });

@@ -17,8 +17,6 @@ interface LoginInput {
 
 const INPUT_CLASS = `${FIELD} mt-1.5 font-normal`;
 
-// Hộp thoại tạo tài khoản admin mới (tai-lieu-chuc-nang.md #111): thông tin đăng nhập ở trên, quyền theo nhóm ở dưới,
-// nút Tạo luôn nằm ở chân hộp thoại. Lỗi từ server hiện ngay trong hộp thoại (không bị che phía sau).
 export function CreateAdminDialog({
   permissions,
   creating,
@@ -29,7 +27,7 @@ export function CreateAdminDialog({
   permissions: PermissionOption[];
   creating: boolean;
   error: string | null;
-  /** Trả về true khi tạo xong — hộp thoại tự đóng (có hiệu ứng); false thì giữ nguyên để sửa. */
+  /** Trả true khi tạo xong để hộp thoại tự đóng; false thì giữ nguyên để sửa. */
   onSubmit: (input: LoginInput & { permissionKeys: string[] }) => Promise<boolean>;
   onClose: () => void;
 }) {

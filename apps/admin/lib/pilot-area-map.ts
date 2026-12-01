@@ -8,7 +8,7 @@ export interface MapAreaItem extends GeoCircle {
   postCount: number;
 }
 
-/** Các khu thành đa giác GeoJSON cho MapLibre; khu đang sửa (`hiddenId`) bỏ ra vì đã có vòng xem trước thay chỗ. */
+/** Khu đang sửa (`hiddenId`) bỏ ra vì đã có vòng xem trước thay chỗ. */
 export function areaFeatures(
   areas: readonly MapAreaItem[],
   focusId: string | null,
@@ -33,7 +33,7 @@ export function areaFeatures(
   };
 }
 
-/** Vòng xem trước + chấm tâm của khu đang tạo / sửa; chưa có tâm hợp lệ thì rỗng. */
+/** Chưa có tâm hợp lệ thì rỗng. */
 export function draftFeatures(draft: GeoCircle | null) {
   return {
     type: 'FeatureCollection' as const,

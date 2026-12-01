@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 
-// Avatar tròn như trên app: ảnh đại diện nếu có (và tải được), không thì chữ cái đầu của tên trên nền màu thương hiệu.
 export function AppAvatar({
   name,
   url,
@@ -16,7 +15,7 @@ export function AppAvatar({
   const box = { width: size, height: size };
   if (url && !failed)
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện từ storage, domain động theo dự án
+      // eslint-disable-next-line @next/next/no-img-element -- domain storage động
       <img
         src={url}
         alt=""

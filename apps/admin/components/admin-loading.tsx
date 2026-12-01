@@ -57,9 +57,8 @@ export function AdminSkeleton({ rows = 4, compact = false }: { rows?: number; co
 }
 
 /**
- * Khung xương nhỏ, đặt đúng chỗ phần tử sẽ hiện (ô chọn, con số, chip, 1 dòng chữ) để không nhảy layout. `className`
- * quyết định kích thước, vd "h-10 w-56" cho ô chọn, "h-7 w-16" cho số lớn. `label` đọc cho trình đọc màn hình; nhiều khối
- * gom trong 1 vùng role="status" thì truyền label="" để từng khối không đọc lặp.
+ * Khung xương đặt đúng chỗ phần tử sẽ hiện; `className` quyết định kích thước.
+ * Nhiều khối gom trong 1 vùng role="status" thì truyền label="" để không đọc lặp.
  */
 export function SkeletonBlock({
   className = 'h-4 w-24',

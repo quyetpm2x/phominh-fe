@@ -1,9 +1,7 @@
-'use client';
-
-/** Toạ độ ngang trong khung có lề trục y 2.25rem (pl-9 của LineChart): x là % của vùng vẽ. */
+/** Khung có lề trục y 2.25rem (pl-9 của LineChart); x là % của vùng vẽ. */
 const left = (x: number) => `calc(2.25rem + (100% - 2.25rem) * ${x / 100})`;
 
-/** 1 vạch dọc xuyên cả chồng biểu đồ (trừ hàng nhãn ngày ở đáy). */
+/** Xuyên cả chồng biểu đồ, trừ hàng nhãn ngày ở đáy. */
 export function SharedCrosshair({ x }: { x: number }) {
   return (
     <span
@@ -14,7 +12,7 @@ export function SharedCrosshair({ x }: { x: number }) {
   );
 }
 
-/** 1 bong bóng cho cả chồng, đặt cạnh vạch dọc (lật sang trái khi vạch đã quá nửa khung để không tràn mép). */
+/** Lật sang trái khi vạch đã quá nửa khung để không tràn mép. */
 export function SharedTooltip({ x, title, lines }: { x: number; title: string; lines: string[] }) {
   return (
     <div

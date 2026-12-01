@@ -14,11 +14,8 @@ type Tab = 'content' | 'diff';
 const isEditableDoc = (doc: LegalDocumentItem | null) =>
   !doc || doc.status === 'draft' || doc.status === 'scheduled';
 
-// Cột phải F1. 3 trường hợp:
-// - doc = null: soạn bản nháp MỚI (mặc định chép từ bản đang áp dụng để sửa tiếp).
-// - doc chưa phát hành (nháp / hẹn giờ): sửa được, lưu, phát hành ngay / hẹn giờ, xoá.
-// - doc đã phát hành: chỉ xem; muốn đổi thì "Tạo bản nháp mới từ bản này".
-// Tab "So sánh" đối chiếu với `compareWith` (bản đang áp dụng, hoặc bản trước nó nếu đang xem chính bản áp dụng).
+// doc = null: soạn bản nháp mới, chép từ bản đang áp dụng. Bản đã phát hành chỉ xem.
+// `compareWith`: bản đang áp dụng, hoặc bản trước nó nếu đang xem chính bản áp dụng.
 export function LegalVersionDetail(props: {
   doc: LegalDocumentItem | null;
   base: LegalDraftInput;
@@ -36,7 +33,7 @@ export function LegalVersionDetail(props: {
   const dirty = editable && (!doc || isDraftDirty(draft, props.base));
   React.useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   const save = async () => {
-    // Server cắt khoảng trắng 2 đầu phiên bản / tóm tắt — đồng bộ lại để không còn báo "chưa lưu".
+    // Server cắt khoảng trắng 2 đầu, đồng bộ lại để không còn báo "chưa lưu".
     if (await props.onSave(draft))
       setDraft({ ...draft, version: draft.version.trim(), changeNote: draft.changeNote.trim() });
   };

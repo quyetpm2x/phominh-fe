@@ -1,5 +1,3 @@
-// Đọc thông tin video ngay trên trình duyệt (E1): thời lượng, kích thước, ảnh bìa JPEG lấy từ khung hình đầu.
-
 export interface VideoMeta {
   durationMs: number;
   width: number;
@@ -49,7 +47,7 @@ export function readVideoMeta(file: Blob): Promise<VideoMeta> {
   });
 }
 
-/** PUT thẳng lên link ký sẵn của R2, báo % tiến trình. Bucket R2 phải bật CORS cho tên miền admin (PUT, Content-Type). */
+/** Bucket R2 phải bật CORS cho tên miền admin (PUT, Content-Type). */
 export function putWithProgress(
   url: string,
   body: Blob,

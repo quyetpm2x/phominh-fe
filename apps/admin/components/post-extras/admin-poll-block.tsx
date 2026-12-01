@@ -6,8 +6,7 @@ import {
   type AdminPostPoll,
 } from '@/lib/post-extras-format';
 
-// Khối khảo sát trong modal chi tiết bài (chỉ admin thấy): trạng thái, kết quả từng lựa chọn, tổng người bầu và cảnh báo khi
-// phần lớn người bầu là tài khoản mới. Bình chọn ẩn danh — ở đây chỉ có số đếm, không có danh sách ai bầu gì.
+// Bình chọn ẩn danh: ở đây chỉ có số đếm, không có danh sách ai bầu gì.
 export function AdminPollBlock({ poll }: { poll: AdminPostPoll }) {
   const warning = pollNewAccountWarning(poll);
   return (

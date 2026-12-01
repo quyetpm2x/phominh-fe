@@ -10,8 +10,7 @@ import type { AdminUserListItem } from '@/hooks/useAdminUsers';
 import { adminFetch } from '@/lib/adminApi';
 import { FIELD } from '@/lib/field-styles';
 
-// Tìm 1 người dùng theo SĐT hoặc tên rồi chọn, dùng chung cho các màn thao tác trên 1 tài khoản. Truyền `selectedIds`
-// (chọn nhiều người, vd A6) thì mỗi dòng có ô tick, bấm lại người đã chọn để bỏ chọn qua `onUnpick`.
+// Truyền `selectedIds` để chọn nhiều người; bấm lại người đã chọn để bỏ chọn qua `onUnpick`.
 export function AdminUserPicker({
   onPick,
   selectedIds,
@@ -61,7 +60,7 @@ function useUserSearch() {
   const [items, setItems] = React.useState<AdminUserListItem[] | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  // Từ khoá của kết quả đang hiện: bấm Tìm lại đúng từ đó thì không gọi lại API.
+  // Bấm Tìm lại đúng từ khoá đang hiện thì không gọi lại API.
   const [searched, setSearched] = React.useState<string | null>(null);
   const search = async (event: React.FormEvent) => {
     event.preventDefault();

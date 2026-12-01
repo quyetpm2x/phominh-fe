@@ -15,8 +15,6 @@ import { useProductBlock } from './use-product-block';
 
 import { formatPercent } from '@/lib/fresh-feed';
 
-// Uy tín: số phiếu mới / bị rút theo kỳ (chọn ở góc khối); dưới chia đôi — cấp huy hiệu hiện tại (không theo kỳ) và bảng
-// nhận nhiều phiếu nhất (kỳ + ô tìm riêng).
 export function TrustPanel() {
   const [days, setDays] = React.useState<Period>(30);
   const state = useProductBlock<TrustStats>(productPath('trust', { days }));

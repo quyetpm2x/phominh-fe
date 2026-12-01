@@ -21,8 +21,7 @@ const TABS: { value: Tab; label: string; permission: string }[] = [
   { value: 'payouts', label: 'Rút tiền', permission: 'manage_payouts' },
 ];
 
-// Phần dưới modal hồ sơ: bài viết / phiếu tin tưởng / phiên đăng nhập / rút tiền (gộp từ màn C8 cũ). Tab chỉ hiện khi admin có
-// quyền tương ứng; tab chưa mở thì chưa tải dữ liệu.
+// Tab chỉ hiện khi admin có quyền tương ứng; tab chưa mở thì chưa tải dữ liệu.
 export function UserModalTabs({
   userId,
   initialTab = 'posts',

@@ -10,12 +10,11 @@ import { AdminSkeleton } from '@/components/admin-loading';
 import { useAdminResource } from '@/hooks/useAdminResource';
 import { FRESH_FEED_TARGET, formatPercent } from '@/lib/fresh-feed';
 import { analyticsHref } from '@/lib/nav';
+import { formatCount } from '@/lib/number-format';
 
 const WINDOW_DAYS = 30;
-const fmt = (n: number) => n.toLocaleString('vi-VN');
 
-// G1 — tỉ lệ lượt mở app thấy ít nhất 1 bài mới, 30 ngày qua. Con số chính kèm nhãn đạt / dưới mục tiêu, bên dưới là cột
-// % theo ngày có vạch mục tiêu (cùng biểu đồ với trang G1) — rê vào cột để xem số lượt của ngày đó.
+// Tỉ lệ lượt mở app thấy ít nhất 1 bài mới trong 30 ngày qua.
 export function FreshFeedCard() {
   const { data, error } = useAdminResource<FreshFeedRate>(
     `/api/admin/analytics/fresh-feed-rate?days=${WINDOW_DAYS}`,
@@ -46,7 +45,7 @@ export function FreshFeedCard() {
             <FreshFeedStatusPill percent={data.percentage} />
           </div>
           <p className="mt-1 text-xs tabular-nums text-stone-600">
-            {fmt(data.sessionsWithNewPost)} / {fmt(data.totalSessions)} lượt mở app
+            {formatCount(data.sessionsWithNewPost)} / {formatCount(data.totalSessions)} lượt mở app
           </p>
           <div className="mt-auto pt-4">
             <DailyBars
@@ -57,7 +56,7 @@ export function FreshFeedCard() {
               days={data.trend.map((day) => ({
                 day: day.day,
                 percent: day.percent,
-                detail: `${fmt(day.hits)} / ${fmt(day.total)} lượt mở app`,
+                detail: `${formatCount(day.hits)} / ${formatCount(day.total)} lượt mở app`,
               }))}
             />
           </div>

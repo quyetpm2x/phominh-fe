@@ -8,7 +8,6 @@ import { durationLabel } from '@/lib/user-activity-format';
 const HEADERS = ['Tổng thời gian', 'Lượt mở app', 'Số ngày dùng', 'Mỗi lượt'];
 const CELL = 'px-5 py-2.5';
 
-// Người dùng nhiều nhất trong kỳ (theo tổng thời gian). Bấm tên mở hồ sơ.
 export function TopUsersTable({ users }: { users: UserActivityOverview['topUsers'] }) {
   const openUser = useAdminUserModal();
   if (users.length === 0) {

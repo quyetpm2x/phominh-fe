@@ -10,10 +10,7 @@ import {
   type PilotAreaDraft,
 } from '@/lib/pilot-area-form';
 
-/**
- * Trạng thái màn E2 ngoài dữ liệu: nội dung form đang mở (giữ ở đây để bản đồ vẽ vòng xem trước và bấm bản đồ đặt
- * được tâm), khu đang chọn trên bảng, và bộ đếm "bay tới tâm mới" khi gõ / dán xong toạ độ.
- */
+/** Form đang mở giữ ở đây để bản đồ vẽ vòng xem trước và bấm bản đồ đặt được tâm. */
 export function useAreaWorkspace(setEditing: (target: EditingTarget) => void) {
   const [draft, setDraft] = React.useState<PilotAreaDraft>(EMPTY_DRAFT);
   const [focusId, setFocusId] = React.useState<string | null>(null);

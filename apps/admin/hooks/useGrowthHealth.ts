@@ -1,7 +1,7 @@
 import { useProductBlock } from '@/app/(dashboard)/analytics/product/_components/use-product-block';
 import type { GrowthUnit } from '@/lib/growth-health-format';
 
-// Dữ liệu "Chỉ số tăng trưởng" G11 (backend growth-health). Mỗi khối 1 API; kỳ cuối (`current`) là kỳ đang chạy.
+// Mỗi khối 1 API; kỳ cuối (`current`) là kỳ đang chạy.
 
 export interface CohortLine {
   key: string;
@@ -147,7 +147,7 @@ type Endpoint =
   | 'area-density'
   | 'rewards';
 
-/** 1 khối G11; đổi tuần / tháng hay khu thì giữ số cũ (mờ) tới khi có số mới. */
+/** Đổi tuần / tháng hay khu thì giữ số cũ (mờ) tới khi có số mới. */
 export function useGrowthBlock<T>(endpoint: Endpoint, params: Record<string, string> = {}) {
   const query = new URLSearchParams(params).toString();
   return useProductBlock<T>(`/api/admin/growth-health/${endpoint}${query ? `?${query}` : ''}`);

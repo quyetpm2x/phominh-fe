@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-/** Observer gắn vào vùng cuộn thực của modal, tải trước khi chạm đáy khoảng 360px. */
+/** Gắn vào vùng cuộn thực của modal, tải trước khi chạm đáy khoảng 360px. */
 export function useUserPostAutoLoad(enabled: boolean, loadMore: () => Promise<void>) {
   const sentinel = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {

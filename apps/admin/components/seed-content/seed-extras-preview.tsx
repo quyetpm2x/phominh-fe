@@ -1,7 +1,7 @@
 import { eventMoment } from '@/lib/post-extras-format';
 import { vnLocalToIso, type SeedExtrasForm } from '@/lib/seed-post-input';
 
-// Khối khảo sát / sự kiện trong bản xem trước E1 — dựng từ chính các ô đang nhập, chưa qua kiểm tra giới hạn.
+// Dựng từ chính các ô đang nhập, chưa qua kiểm tra giới hạn.
 export function SeedExtrasPreview({ extras }: { extras: SeedExtrasForm }) {
   if (extras.postType === 'poll') return <PollPreview extras={extras} />;
   if (extras.postType === 'event') return <EventPreview extras={extras} />;

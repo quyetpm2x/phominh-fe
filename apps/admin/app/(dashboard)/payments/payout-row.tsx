@@ -7,7 +7,8 @@ import { PayoutAccountCell } from '@/components/payout-account-cell';
 import { Pill } from '@/components/pill';
 import type { AdminPayoutItem, PayoutStatus } from '@/hooks/useAdminPayouts';
 import type { PayoutAccountReveal } from '@/hooks/usePayoutAccountReveal';
-import { formatVnd, manualReviewReasons, splitDateTime } from '@/lib/payout-display';
+import { formatVnd } from '@/lib/number-format';
+import { manualReviewReasons, splitDateTime } from '@/lib/payout-display';
 import { PAYOUT_SOURCE_LABEL, PAYOUT_STATUS_LABEL } from '@/lib/payout-list';
 import type { Tone } from '@/lib/types';
 

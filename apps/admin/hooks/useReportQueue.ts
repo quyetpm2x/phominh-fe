@@ -83,8 +83,8 @@ export interface UpdateStatusInput {
   applyToGroup?: boolean;
 }
 
-// Trang đầu của 1 bộ lọc: đổi tab / bộ lọc / quay lại trang thì hiện ngay bản đã có trong cache rồi tải lại ngầm, không
-// skeleton. patchPage sửa trang đang xem + cache của đúng bộ lọc đó (không tải lại cả hàng đợi).
+// Đổi tab / bộ lọc thì hiện ngay bản trong cache rồi tải lại ngầm, không skeleton.
+// patchPage sửa trang đang xem và cache của đúng bộ lọc đó.
 function useReportPage(path: string, morePath: (cursor: string) => string) {
   const errorText = useAdminErrorText();
   const [loadingMore, setLoadingMore] = React.useState(false);
@@ -120,7 +120,7 @@ function useReportPage(path: string, morePath: (cursor: string) => string) {
   );
   const more = React.useRef(morePath);
   more.current = morePath;
-  // "Xem thêm": nối 30 report kế; đổi bộ lọc giữa chừng (begin mới) thì bỏ kết quả cũ.
+  // Đổi bộ lọc giữa chừng (begin mới) thì bỏ kết quả cũ.
   const loadMore = React.useCallback(async () => {
     if (!page?.nextCursor) return;
     const current = begin();
@@ -139,9 +139,8 @@ function useReportPage(path: string, morePath: (cursor: string) => string) {
   return { page, error, setError, patchPage, loadMore, loadingMore };
 }
 
-// Dùng chung cho các hàng đợi report (B1/B2/B6) — chỉ khác endpoint nguồn, cùng 1 endpoint cập nhật trạng thái
-// (PATCH admin/reports/:id/status). Server lọc + phân trang (30 report/trang, "Xem thêm" nối trang kế). Bộ lọc giữ nguyên
-// khi đổi tab trạng thái: admin hay tìm 1 người rồi xem lần lượt các tab.
+// Các hàng đợi report chỉ khác endpoint nguồn. Bộ lọc giữ nguyên khi đổi tab trạng thái
+// vì admin hay tìm 1 người rồi xem lần lượt các tab.
 export function useReportQueue(endpoint: string) {
   const errorText = useAdminErrorText();
   const [statusFilter, setStatusFilter] = React.useState<ReportStatus | undefined>('pending');

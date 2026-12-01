@@ -15,21 +15,18 @@ import {
   periodTitle,
   pooledRate,
 } from '@/lib/growth-health-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-
-// Bậc màu 1 sắc rượu vang, nhạt → đậm theo tỉ lệ; 2 bậc đậm dùng chữ trắng.
 const HEAT = [
   'bg-stone-50 text-stone-400',
   'bg-[#FBEAF0] text-stone-800',
   'bg-[#F4C9D7] text-stone-900',
   'bg-[#E595AF] text-stone-900',
-  'bg-[#C24366] text-white',
-  'bg-[#881144] text-white',
+  'bg-admin-wine-rose text-white',
+  'bg-admin-wine text-white',
 ];
 
-// Giữ chân theo đợt đăng ký: hàng = đợt, cột = số tuần / tháng sau khi đăng ký; ô = % người của đợt có mở app trong kỳ
-// đó. Đường tỉ lệ đi ngang (không tụt về 0) là dấu hiệu sản phẩm giữ được người.
+// Ô = % người của đợt có mở app trong kỳ đó. Đường đi ngang (không tụt về 0) là sản phẩm giữ được người.
 export function CohortPanel({ filter }: { filter: Record<string, string> }) {
   const state = useGrowthBlock<CohortData>('cohorts', filter);
   const word = filter.unit === 'month' ? 'tháng' : 'tuần';
@@ -59,7 +56,6 @@ export function CohortPanel({ filter }: { filter: Record<string, string> }) {
   );
 }
 
-/** Đường giữ chân trung bình: % quay lại ở kỳ thứ k (gộp các đợt đã đi hết kỳ đó). Đi ngang = giữ được người. */
 function RetentionCurve({ data, word }: { data: CohortData; word: string }) {
   const points = Array.from({ length: data.cohorts.length - 1 }, (_, i) => i + 1)
     .map((k) => ({ k, rate: pooledRate(data.cohorts, k) }))
@@ -119,7 +115,7 @@ function CohortTable({ data, word }: { data: CohortData; word: string }) {
                     ? `Tuần ${periodTick(line.key, 'week')}`
                     : periodTitle(line.key, 'month')}
                 </th>
-                <td className="pr-2 text-right text-stone-900">{num(line.size)}</td>
+                <td className="pr-2 text-right text-stone-900">{formatCount(line.size)}</td>
                 {line.rates.map((rate, k) => (
                   <CohortCell
                     key={k}
@@ -147,7 +143,7 @@ function CohortCell(props: {
   if (props.users === null) return <td aria-hidden="true" />;
   return (
     <td
-      title={`${num(props.users)} / ${num(props.size)} người`}
+      title={`${formatCount(props.users)} / ${formatCount(props.size)} người`}
       className={cn(
         'h-8 min-w-11 rounded-[4px] text-center',
         HEAT[heatLevel(props.rate)],

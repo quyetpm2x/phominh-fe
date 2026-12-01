@@ -1,21 +1,26 @@
 import { ReportPanel } from '../report-panel';
 
 import type { CostEstimateReport } from '@/hooks/useCostEstimate';
-import { formatVnd } from '@/lib/analytics-format';
+import { WINE_HEX } from '@/lib/chart-palette';
 import { shareLabel } from '@/lib/cost-format';
+import { formatVnd } from '@/lib/number-format';
+import { formatCount } from '@/lib/number-format';
 
-// Đậm → nhạt trong dải rượu vang; mục 0đ vẫn có màu ở chú giải nhưng không chiếm chỗ trên thanh.
-const SWATCH = ['#881144', '#C24366', '#C7A3A5'];
+// Mục 0đ vẫn có màu ở chú giải nhưng không chiếm chỗ trên thanh.
+const SWATCH = [WINE_HEX.wine, WINE_HEX.rose, WINE_HEX.stone400];
 
-// Phần ước tính của G8: con số tổng bên trái, cơ cấu (1 thanh xếp chồng + chú giải có tỉ trọng) bên phải.
 export function EstimatePanel({ report }: { report: CostEstimateReport }) {
   const total = report.totalCostVnd;
   const parts = [
-    { label: 'SMS OTP', value: report.smsCostVnd, note: `${num(report.smsCount)} lượt gửi` },
+    {
+      label: 'SMS OTP',
+      value: report.smsCostVnd,
+      note: `${formatCount(report.smsCount)} lượt gửi`,
+    },
     {
       label: 'Lưu trữ ảnh (R2)',
       value: report.storageCostVndPerMonth,
-      note: `${num(report.imageCount)} ảnh đang lưu · tính theo tháng`,
+      note: `${formatCount(report.imageCount)} ảnh đang lưu · tính theo tháng`,
     },
     { label: 'Vision API', value: report.visionApiCostVnd, note: 'Chưa tích hợp' },
   ];
@@ -38,7 +43,7 @@ export function EstimatePanel({ report }: { report: CostEstimateReport }) {
                 report.costPerActiveUserVnd === null ? '—' : formatVnd(report.costPerActiveUserVnd)
               }
             />
-            <Fact label="Người hoạt động trong kỳ" value={num(report.activeUsers)} />
+            <Fact label="Người hoạt động trong kỳ" value={formatCount(report.activeUsers)} />
           </dl>
         </div>
         <div className="min-w-0 px-5 py-5">
@@ -50,8 +55,6 @@ export function EstimatePanel({ report }: { report: CostEstimateReport }) {
     </ReportPanel>
   );
 }
-
-const num = (value: number) => value.toLocaleString('vi-VN');
 
 type Part = { label: string; value: number; note: string };
 

@@ -1,8 +1,8 @@
 import * as React from 'react';
 
 /**
- * Chống response cũ ghi đè response mới khi đổi bộ lọc liên tục: mỗi lần tải gọi `begin()`,
- * chỉ áp kết quả khi hàm trả về vẫn còn `true` (chưa có lần tải nào mới hơn).
+ * Chống response cũ ghi đè response mới: mỗi lần tải gọi `begin()`,
+ * chỉ áp kết quả khi hàm nó trả về vẫn còn `true`.
  */
 export function useLatestRequest() {
   const latest = React.useRef(0);

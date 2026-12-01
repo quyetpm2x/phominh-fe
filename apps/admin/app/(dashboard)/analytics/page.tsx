@@ -17,7 +17,6 @@ import { analyticsTab, type AnalyticsTab } from '@/lib/nav';
 
 interface TabDef {
   View: () => React.ReactNode;
-  /** Bộ lọc tab đó thật sự dùng — chỉ hiện đúng bộ lọc này cạnh thanh tab. */
   range?: boolean;
   area?: boolean;
   defaultDays?: number;
@@ -33,9 +32,7 @@ const TABS: Record<AnalyticsTab, TabDef> = {
   G8: { View: AnalyticsG8 },
 };
 
-// Thống kê G1–G8 trên 1 trang: tab + bộ lọc đều nằm trên URL (?tab=g7&days=30&area=…), chuyển tab giữ nguyên bộ lọc.
-// Thanh tab dựng 1 lần ở đây (không nằm trong từng tab) nên đổi tab thì thanh đứng yên, gạch chân trượt sang; chỉ phần
-// nội dung bên dưới hiện dần. `key` theo tab để mỗi tab mở ra với state sạch.
+// Thanh tab dựng ở đây nên đổi tab thì thanh đứng yên; `key` theo tab để mỗi tab mở với state sạch.
 export default function AnalyticsPage() {
   const tab = analyticsTab(useSearchParams().get('tab'));
   const { View, ...chrome } = TABS[tab];

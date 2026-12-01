@@ -5,7 +5,6 @@ import * as React from 'react';
 
 import type { UserAction } from '@/lib/user-action-request';
 
-// Nút mở + danh sách của menu thao tác người dùng (logic mở / đóng ở user-actions-menu.tsx).
 export type Item =
   | { type: 'action'; action: UserAction; danger?: boolean }
   | { type: 'copy'; label: string; value: string };

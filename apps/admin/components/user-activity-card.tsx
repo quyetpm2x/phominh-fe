@@ -4,8 +4,7 @@ import { AdminSkeleton } from '@/components/admin-loading';
 import { FactList } from '@/components/fact-list';
 import { useUserActivityDetail } from '@/hooks/useUserActivityDetail';
 
-// Hoạt động 30 ngày gần nhất (bổ sung ngoài 117 mục gốc, thảo luận 2026-08-17) — C2 (chi tiết người dùng,
-// tai-lieu-chuc-nang.md #92). Thời lượng THẬT từ app_sessions.closed_at. Cùng kiểu danh sách với khối "Thông tin".
+// Thời lượng thật từ app_sessions.closed_at.
 export function UserActivityCard({ userId }: { userId: string }) {
   const { detail, error } = useUserActivityDetail(userId);
   if (error && !detail)

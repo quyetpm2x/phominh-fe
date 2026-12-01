@@ -2,8 +2,7 @@
 
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
 
-// Tên người nhận bấm được → mở hồ sơ ở tab "Rút tiền" (lịch sử rút, hoạt động, phiên đăng nhập, bài viết) để soát trước
-// khi duyệt. Tên trên, SĐT dưới để cột bảng gọn. Tài khoản đã xoá hẳn (userId null): chỉ hiện tên, không mở được.
+// Tài khoản đã xoá hẳn (userId null) chỉ hiện tên, không mở được.
 export function UserLink({
   userId,
   name,

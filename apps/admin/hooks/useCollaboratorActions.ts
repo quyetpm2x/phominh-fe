@@ -9,7 +9,7 @@ export interface UserLookupResult {
   phoneNumber: string;
 }
 
-/** Tra tài khoản theo SĐT; lỗi trả về cho ô tìm hiện tại chỗ (không đẩy lên thông báo lỗi đầu trang). */
+/** Lỗi trả về cho ô tìm hiện tại chỗ, không đẩy lên thông báo đầu trang. */
 export async function lookupByPhone(
   phone: string,
 ): Promise<{ user: UserLookupResult; error: null } | { user: null; error: string }> {
@@ -26,8 +26,6 @@ export async function lookupByPhone(
   }
 }
 
-// Hành động sửa đổi cho màn Quản lý cộng tác viên — tách khỏi useCollaborators (chỉ load danh
-// sách) để mỗi hook giữ dưới 60 dòng.
 export function useCollaboratorActions(
   reload: () => Promise<void>,
   setError: (e: string | null) => void,
@@ -79,7 +77,7 @@ export interface CreateCollaboratorInput {
   permissionKeys: string[];
 }
 
-/** Tick lại toàn bộ quyền cho tài khoản admin của CTV. Trả câu lỗi (vd server từ chối cấp); null = thành công. */
+/** Thay toàn bộ quyền. Trả câu lỗi, null = thành công. */
 export async function updateAdminPermissions(
   adminId: string,
   permissionKeys: string[],
@@ -95,7 +93,7 @@ export async function updateAdminPermissions(
   }
 }
 
-/** Đặt mật khẩu mới cho tài khoản admin của CTV. Trả câu lỗi để hộp thoại hiện tại chỗ; null = thành công. */
+/** Trả câu lỗi để hộp thoại hiện tại chỗ; null = thành công. */
 export async function resetAdminPassword(
   adminId: string,
   newPassword: string,
@@ -111,7 +109,7 @@ export async function resetAdminPassword(
   }
 }
 
-/** Thêm CTV kèm tài khoản đăng nhập admin. Trả câu lỗi để hộp thoại hiện tại chỗ; null = thành công. */
+/** Trả câu lỗi để hộp thoại hiện tại chỗ; null = thành công. */
 export async function createCollaborator(input: CreateCollaboratorInput): Promise<string | null> {
   try {
     await adminFetch('/api/admin/collaborators', { method: 'POST', body: JSON.stringify(input) });

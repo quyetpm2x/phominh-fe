@@ -10,7 +10,7 @@ import { appendPage, patchPost, postsPath, type PostFilters, type PostPage } fro
 
 const FILTER_KEYS = ['status', 'postType', 'topic', 'displayMode', 'search'] as const;
 
-/** Bộ lọc nằm trên URL (?status=removed&search=…) — tải lại / gửi link / bấm Back giữ nguyên. */
+/** Bộ lọc nằm trên URL để tải lại, gửi link hay bấm Back đều giữ nguyên. */
 function useUrlFilters(): [PostFilters, (next: PostFilters) => void] {
   const params = useSearchParams();
   const pathname = usePathname();
@@ -32,10 +32,7 @@ function useUrlFilters(): [PostFilters, (next: PostFilters) => void] {
   return [filters, setFilters];
 }
 
-/**
- * Dòng danh sách cập nhật từ chi tiết bài: chỉ lấy các trường dòng đang có (chi tiết còn bình luận, ảnh... không lưu vào
- * danh sách). Trường chi tiết không có (ảnh bìa) giữ nguyên giá trị cũ.
- */
+/** Chỉ lấy các trường dòng đang có; trường chi tiết không có (ảnh bìa) giữ giá trị cũ. */
 function toListItem(detail: AdminPostDetail, current: AdminPostListItem): AdminPostListItem {
   const source = detail as unknown as Record<string, unknown>;
   const picked = Object.fromEntries(
@@ -44,8 +41,8 @@ function toListItem(detail: AdminPostDetail, current: AdminPostListItem): AdminP
   return { ...current, ...picked, imageCount: detail.images.length };
 }
 
-// Danh sách bài J1: phân trang con trỏ ("Xem thêm" nối 30 bài kế), mỗi bộ lọc cache riêng — quay lại trang / bộ lọc đã xem
-// không gọi lại API, chỉ tải khi chưa có hoặc bấm Tải lại. Thao tác trong modal xong chỉ tải lại đúng bài đó.
+// Mỗi bộ lọc cache riêng, chỉ tải khi chưa có hoặc bấm Tải lại. Thao tác trong modal xong
+// chỉ tải lại đúng bài đó.
 export function usePostsList() {
   const errorText = useAdminErrorText();
   const [filters, setFilters] = useUrlFilters();

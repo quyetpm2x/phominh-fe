@@ -16,9 +16,6 @@ function initials(name: string): string {
     .join('');
 }
 
-// Dropdown tên + avatar ở topbar, thay cho nút "Thoát" trần trước đây — gộp cả đăng xuất và đổi
-// mật khẩu vào 1 chỗ, khớp mô hình "mỗi admin tự quản lý tài khoản của mình" (không có box tên
-// giả cứng "Hồng Thắm" nữa, đọc tên thật qua useCurrentAdmin).
 export function AdminMenu() {
   const { admin, error: profileError, reload } = useCurrentAdmin();
   const [open, setOpen] = React.useState(false);

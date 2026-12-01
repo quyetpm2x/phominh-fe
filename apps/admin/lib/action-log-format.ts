@@ -1,6 +1,5 @@
-// Nhật ký thao tác (A4): đổi mã thao tác của backend thành câu tiếng Việt + nhóm + mức độ, đọc metadata thành chi tiết.
-// Thao tác lạ (backend thêm sau) vẫn hiện mã gốc, không vỡ trang. Không import runtime file lib khác để test node --test
-// nạp trực tiếp được.
+// Mã thao tác lạ (backend thêm sau) vẫn hiện mã gốc, không vỡ trang.
+// Không import runtime file lib khác để node --test nạp trực tiếp được.
 import type { Tone } from './types';
 
 export type ActionCategory =
@@ -68,7 +67,7 @@ const ACTIONS: Record<string, Meta> = {
   process_payout: m('Chi tiền thưởng', 'money', 'warn'),
 };
 
-/** Đổi trạng thái tài khoản: nhãn theo trạng thái mới cho rõ việc gì đã xảy ra. */
+/** Nhãn theo trạng thái mới cho rõ việc gì đã xảy ra. */
 const ACCOUNT_STATUS: Record<string, Meta> = {
   banned: m('Khoá tài khoản', 'users', 'bad'),
   restricted: m('Hạn chế tài khoản', 'users', 'warn'),
@@ -104,10 +103,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** UUID rút còn 8 ký tự đầu để quét nhanh (bản đầy đủ vẫn sao chép được); mã đọc được (khoá cấu hình…) giữ nguyên. */
 export const shortId = (id: string) => (UUID.test(id) ? `${id.slice(0, 8)}…` : id);
 
-/**
- * Mã thao tác thuộc 1 nhóm — gửi lên server để lọc theo nhóm. Nhóm "Khác" (mã lạ) không liệt kê được nên không có ở bộ
- * lọc; tìm theo chữ vẫn ra.
- */
+/** Nhóm "Khác" (mã lạ) không liệt kê được nên không có ở bộ lọc; tìm theo chữ vẫn ra. */
 export function actionsInCategory(category: ActionCategory): string[] {
   const codes = Object.keys(ACTIONS).filter((code) => ACTIONS[code]?.category === category);
   return category === 'users' ? ['set_account_status', ...codes] : codes;
@@ -121,8 +117,8 @@ const WEEKDAY: Intl.DateTimeFormatOptions = {
 };
 
 /**
- * Gom theo ngày (giờ Việt Nam), danh sách đã sắp mới trước. `label`: "Hôm nay", "Hôm qua", còn lại "Thứ Năm, 5/11/2026";
- * `detail`: thứ + ngày cho 2 nhóm gần nhất (để biết "hôm nay" là ngày nào), rỗng với nhóm cũ hơn.
+ * Gom theo ngày giờ VN, danh sách đã sắp mới trước. `detail` chỉ có ở 2 nhóm gần nhất
+ * để biết "hôm nay" là ngày nào.
  */
 export function groupByDay<T extends { createdAt: string }>(
   logs: readonly T[],

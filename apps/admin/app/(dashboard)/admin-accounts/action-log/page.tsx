@@ -9,9 +9,7 @@ import { useActionLog, type ActionLogState } from '@/hooks/useActionLog';
 import { useClampPage } from '@/hooks/useUrlPage';
 import { groupByDay } from '@/lib/action-log-format';
 
-// Nhật ký thao tác của admin, chỉ đọc. Khác F3: F3 là việc XEM dữ liệu nhạy cảm, đây là việc THAY ĐỔI dữ liệu. Mỗi dòng
-// đọc như 1 câu tiếng Việt, gom theo ngày; lọc và phân trang số ở server (?page= trên URL). Thanh lọc luôn giữ nguyên khi tải lại để ô tìm
-// kiếm không mất con trỏ.
+// Thanh lọc giữ nguyên khi tải lại để ô tìm kiếm không mất con trỏ.
 export default function ActionLogPage() {
   const log = useActionLog();
   return (
@@ -52,7 +50,12 @@ function Summary({ log }: { log: ActionLogState }) {
 function Results({ log }: { log: ActionLogState }) {
   const groups = groupByDay(log.logs, new Date());
   const totalPages = Math.max(1, Math.ceil(log.total / log.pageSize));
-  useClampPage(log.page, totalPages, !log.loading && !log.error, log.setPage);
+  useClampPage({
+    page: log.page,
+    totalPages,
+    ready: !log.loading && !log.error,
+    setPage: log.setPage,
+  });
   return (
     <>
       <Summary log={log} />

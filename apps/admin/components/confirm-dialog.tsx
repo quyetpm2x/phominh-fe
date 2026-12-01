@@ -6,11 +6,10 @@ import * as React from 'react';
 import { AdminDialog, DialogCancelButton } from '@/components/admin-dialog';
 
 export interface ConfirmOptions {
-  /** Nêu hành động + đối tượng, vd "Gửi thông báo tới 1.240 người?" — không dùng "Bạn chắc chứ?". */
+  /** Nêu hành động + đối tượng, vd "Gửi thông báo tới 1.240 người?", không dùng "Bạn chắc chứ?". */
   title: string;
   /** Hậu quả: mất gì, có hoàn tác được không. */
   description?: React.ReactNode;
-  /** Động từ + đối tượng, vd "Gửi thông báo". */
   confirmLabel: string;
   cancelLabel?: string;
   /** danger: hành động phá huỷ/không hoàn tác (nút đỏ). */
@@ -18,11 +17,8 @@ export interface ConfirmOptions {
 }
 
 /**
- * Thay window.confirm bằng hộp thoại cùng giao diện admin. Cách dùng:
- *   const [confirm, confirmDialog] = useConfirm();
- *   if (await confirm({ title, description, confirmLabel, tone: 'danger' })) doIt();
- *   ...render {confirmDialog} ở đâu đó trong JSX.
- * Promise trả true khi bấm nút xác nhận, false khi Huỷ / Esc / bấm ra ngoài.
+ * Thay window.confirm bằng hộp thoại admin; render phần tử thứ hai trong JSX.
+ * Promise trả true khi xác nhận, false khi Huỷ, Esc hoặc bấm ra ngoài.
  */
 export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, React.ReactNode] {
   const [request, setRequest] = React.useState<{
@@ -61,7 +57,7 @@ function ConfirmDialog({
     >
       {(close) => (
         <div className="mt-5 flex justify-end gap-2">
-          {/* showModal() focus vào nút đầu tiên — để Huỷ đứng trước cho an toàn. */}
+          {/* showModal() focus vào nút đầu tiên, nên để Huỷ đứng trước cho an toàn. */}
           <DialogCancelButton
             label={options.cancelLabel}
             className="border-border rounded-md border bg-white px-3.5 py-2 text-xs font-medium"

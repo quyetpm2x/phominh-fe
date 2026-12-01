@@ -4,6 +4,7 @@ import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
+import { useCopyFeedback } from '@/hooks/useCopyFeedback';
 import { actionDetails } from '@/lib/action-log-details';
 import { describeAction, shortId, targetLabel, type ActionLogItem } from '@/lib/action-log-format';
 import type { Tone } from '@/lib/types';
@@ -24,8 +25,7 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-// 1 dòng nhật ký dạng dòng thời gian: giờ · chấm mức độ trên trục · nội dung (thao tác + đối tượng, ai làm, lý do,
-// chi tiết). Người làm nằm ngay dưới tiêu đề thay vì cột riêng bên phải — đọc liền 1 mạch, màn hẹp không bị cắt.
+// Người làm nằm ngay dưới tiêu đề thay vì cột riêng để màn hẹp không bị cắt.
 export function ActionLogRow({ log }: { log: ActionLogItem }) {
   const meta = describeAction(log);
   const reason = typeof log.metadata?.reason === 'string' ? log.metadata.reason : null;
@@ -97,10 +97,10 @@ function Actor({ name, email }: { name: string; email: string }) {
   );
 }
 
-// Đối tượng: người dùng → bấm mở hồ sơ ngay; loại khác → bấm sao chép ID đầy đủ. Không có ID (toàn bộ người dùng…) → chữ.
+// Không có ID (vd toàn bộ người dùng) thì chỉ hiện chữ.
 function Target({ type, id }: { type: string | null; id: string | null }) {
   const openUser = useAdminUserModal();
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyFeedback();
   const label = targetLabel(type);
   if (!label && !id) return null;
   const chip =
@@ -119,12 +119,7 @@ function Target({ type, id }: { type: string | null; id: string | null }) {
     <button
       type="button"
       title={`${id} — bấm để sao chép`}
-      onClick={() => {
-        void navigator.clipboard?.writeText(id).then(() => {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        });
-      }}
+      onClick={() => void copy(id)}
       className={action}
     >
       {copied ? 'Đã chép ID' : text}

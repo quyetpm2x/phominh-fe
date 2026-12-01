@@ -1,9 +1,9 @@
-// Tổng của danh sách phân trang số khi backend không đếm đủ (capped-count.util): exact = đếm đủ; estimate = ước lượng
-// thống kê (không lọc, bảng lớn); atLeast = còn nhiều hơn `total` (đếm dừng ở trần 10.000). Thuần — test bằng node --test.
+// Backend không luôn đếm đủ (capped-count.util): estimate là ước lượng thống kê cho bảng lớn không lọc,
+// atLeast là đếm dừng ở trần 10.000.
 
 export type TotalKind = 'exact' | 'estimate' | 'atLeast';
 
-/** Phần số của tổng: "1.234" · "khoảng 12.000" · "khoảng 1,2 triệu" · "hơn 10.000". Thiếu kind → coi như đếm đủ. */
+/** Thiếu kind thì coi như đếm đủ. */
 export function countLabel(total: number, kind?: TotalKind | null): string {
   if (kind === 'atLeast') return `hơn ${total.toLocaleString('vi-VN')}`;
   if (kind === 'estimate') {

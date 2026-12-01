@@ -2,15 +2,15 @@ import * as React from 'react';
 
 import { AdminApiError, adminFetch } from '@/lib/adminApi';
 
-// Khớp ReportsService.revealMessage ở backend — tin chỉ có ảnh/sticker thì content rỗng.
+// Tin chỉ có ảnh/sticker thì content rỗng.
 export interface RevealedMessageData {
   content: string;
   hasImage: boolean;
   sticker: string | null;
 }
 
-// Bắt buộc ghi lý do trước khi xem nội dung tin nhắn bị report (bussiness §9.9) — mỗi report giữ nội dung đã reveal riêng trong state cục bộ, KHÔNG
-// cache lâu dài/không lưu localStorage (tránh lộ dữ liệu nhạy cảm ngoài ý muốn).
+// Nội dung đã xem chỉ giữ trong state cục bộ của từng report, không cache lâu hay lưu localStorage
+// để tránh lộ dữ liệu nhạy cảm.
 export function useRevealMessage() {
   const [revealed, setRevealed] = React.useState<Record<string, RevealedMessageData>>({});
   const [error, setError] = React.useState<string | null>(null);

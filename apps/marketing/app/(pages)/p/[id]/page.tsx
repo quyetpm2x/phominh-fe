@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { OpenInAppActions } from '../../../../components/OpenInAppActions';
 import { PostPreviewCard } from '../../../../components/PostPreviewCard';
 import { BRAND } from '../../../../lib/constants';
 import { APP_POST_DEEP_LINK, getPublicPost } from '../../../../lib/publicPost';
@@ -10,7 +10,6 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-// Thẻ OpenGraph cho Zalo/Messenger/Facebook hiện xem trước đẹp khi dán link chia sẻ.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const post = await getPublicPost(id);
@@ -55,23 +54,10 @@ export default async function SharedPostPage({ params }: PageProps) {
         <PostPreviewCard post={post} />
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-        <a
-          href={APP_POST_DEEP_LINK(post.id)}
-          className="from-primary rounded-2xl bg-gradient-to-br to-[#1A4794] px-6 py-3.5 text-center text-base font-bold text-white no-underline shadow-[0_10px_24px_rgba(45,108,223,.25)]"
-        >
-          Mở trong app {BRAND}
-        </a>
-        <Link
-          href="/"
-          className="border-border rounded-2xl border bg-white px-6 py-3.5 text-center text-base font-semibold text-gray-900 no-underline"
-        >
-          Chưa có app? Tìm hiểu {BRAND}
-        </Link>
-      </div>
-      <p className="mt-3 text-[13px] leading-[1.6] text-gray-800">
-        Xem đầy đủ bình luận và trò chuyện với hàng xóm ngay trong app.
-      </p>
+      <OpenInAppActions
+        deepLink={APP_POST_DEEP_LINK(post.id)}
+        hint="Xem đầy đủ bình luận và trò chuyện với hàng xóm ngay trong app."
+      />
     </main>
   );
 }

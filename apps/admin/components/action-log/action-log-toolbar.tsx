@@ -9,7 +9,7 @@ import { CATEGORY_LABEL, type ActionCategory } from '@/lib/action-log-format';
 import { DATE_PRESETS, type DatePreset } from '@/lib/action-log-query';
 import { FIELD, FIELD_SM } from '@/lib/field-styles';
 
-// Nhóm "Khác" là mã thao tác lạ — server không liệt kê được nên không có tab; tìm theo chữ vẫn ra.
+// Nhóm "Khác" là mã thao tác lạ server không liệt kê được nên không có tab; tìm theo chữ vẫn ra.
 const CATEGORY_TABS: { value: CategoryFilter; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   ...(Object.keys(CATEGORY_LABEL) as ActionCategory[])
@@ -17,8 +17,7 @@ const CATEGORY_TABS: { value: CategoryFilter; label: string }[] = [
     .map((key) => ({ value: key as CategoryFilter, label: CATEGORY_LABEL[key] })),
 ];
 
-// Thanh lọc A4 gói trong 1 khung: hàng trên tìm chữ + thời gian + admin (khoảng ngày tự chọn mở thêm 1 hàng), hàng dưới
-// là tab nhóm thao tác. Mọi bộ lọc chạy ở server.
+// Mọi bộ lọc chạy ở server.
 export function ActionLogToolbar({ log }: { log: ActionLogState }) {
   const { filters } = log;
   return (

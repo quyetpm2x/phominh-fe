@@ -9,7 +9,7 @@ export type SubmitSeedPost = (input: CreateSeedPostInput) => Promise<string | nu
 
 type Media = ReturnType<typeof useSeedMedia>;
 
-/** Lý do nút Đăng đang tắt — hiện ngay cạnh nút để admin không phải đoán. */
+/** Lý do nút Đăng đang tắt, hiện cạnh nút để admin không phải đoán. */
 function blockedReason(coordsText: string, content: string, media: Media): string | null {
   if (coordsText.trim() === '') return 'Nhập toạ độ hoặc chọn vị trí đã lưu';
   if (!parseLatLng(coordsText)) return 'Toạ độ chưa đúng dạng “vĩ độ, kinh độ”';
@@ -20,8 +20,7 @@ function blockedReason(coordsText: string, content: string, media: Media): strin
   return null;
 }
 
-// Trạng thái form đăng bài khởi động (E1). Đăng xong thì xoá nội dung + ảnh / video nhưng GIỮ vị trí, chủ đề, loại bài để đăng tiếp
-// hàng loạt cho cùng 1 chỗ.
+// Đăng xong xoá nội dung và media nhưng giữ vị trí, chủ đề, loại bài để đăng tiếp hàng loạt cho cùng 1 chỗ.
 export function useSeedPostForm(creating: boolean, onSubmit: SubmitSeedPost) {
   const [coordsText, setCoordsText] = React.useState('');
   const [locationName, setLocationName] = React.useState('');

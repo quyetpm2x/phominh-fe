@@ -34,8 +34,7 @@ const SWITCHES: { key: KillSwitchKey; feature: string; detail: string }[] = [
   },
 ];
 
-// Công tắc khẩn cấp: BẬT = tính năng đang chạy bình thường. Tắt (tạm dừng) phải xác nhận; bật lại thì không cần hỏi.
-// Có tính năng đang tạm dừng thì cả khối viền đỏ và đầu khối báo số tính năng đang dừng — nhìn lướt cũng thấy.
+// BẬT nghĩa là tính năng chạy bình thường. Tạm dừng phải xác nhận, bật lại thì không.
 export function KillSwitches({
   values,
   pendingKey,

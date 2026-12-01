@@ -8,8 +8,7 @@ import { lookupByPhone, type UserLookupResult } from '@/hooks/useCollaboratorAct
 import { FIELD, FIELD_HINT } from '@/lib/field-styles';
 import { displayName } from '@/lib/post-detail-labels';
 
-// Bước 1 của hộp thoại Thêm CTV: tìm tài khoản app theo SĐT (người đó phải tự đăng ký Phố Mình trước). Lỗi tra cứu
-// hiện ngay dưới ô. Không dùng <form> riêng (đang nằm trong form của hộp thoại) — Enter trong ô gọi tìm.
+// Không dùng <form> riêng vì đang nằm trong form của hộp thoại; Enter trong ô gọi tìm.
 export function PhoneSearch({ onFound }: { onFound: (user: UserLookupResult) => void }) {
   const id = React.useId();
   const [phone, setPhone] = React.useState('');
@@ -73,7 +72,6 @@ export function PhoneSearch({ onFound }: { onFound: (user: UserLookupResult) => 
   );
 }
 
-/** Tài khoản app đã chọn, kèm nút Đổi để tìm người khác. */
 export function FoundUserCard({
   user,
   onChange,

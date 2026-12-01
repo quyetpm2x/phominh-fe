@@ -11,7 +11,7 @@ const OPTION: Record<AdminSelectSize, string> = {
   md: 'px-2.5 py-2 text-sm',
 };
 
-// Danh sách thả xuống của AdminSelect (role=listbox). Mở lên trên khi phía dưới không đủ chỗ (useAdminSelect tính).
+// Mở lên trên khi phía dưới không đủ chỗ (useAdminSelect tính).
 export function SelectList({
   id,
   optionId,

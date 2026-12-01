@@ -2,8 +2,7 @@
 
 import { cn } from '@pho-minh/ui';
 
-// Công tắc bật/tắt dùng chung (role="switch" — trình đọc màn hình đọc "bật"/"tắt"). Chỉ đổi trạng thái qua onChange: nơi
-// gọi tự hỏi xác nhận / gọi API rồi mới đổi `checked`.
+// Chỉ báo qua onChange; nơi gọi tự xác nhận hoặc gọi API rồi mới đổi `checked`.
 export function AdminSwitch({
   checked,
   onChange,
@@ -12,7 +11,6 @@ export function AdminSwitch({
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
-  /** Tên đọc cho trình đọc màn hình, VD "Cho phép đăng bài". */
   label: string;
   disabled?: boolean;
 }) {

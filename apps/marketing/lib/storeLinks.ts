@@ -1,4 +1,4 @@
-// Link tải app ở nút App Store / Google Play. Chưa có link (hoặc không phải https) thì href = null: nút hiện "Sắp có".
+// Chưa có link hoặc không phải https thì href = null để nút hiện "Sắp có".
 export interface StoreLink {
   name: string;
   href: string | null;

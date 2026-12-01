@@ -9,8 +9,7 @@ import { ScopeTag } from './chapter';
 import { BlockBody } from '@/app/(dashboard)/analytics/product/_components/block-body';
 import { useGrowthBlock, type AreaDensityData, type AreaDensityRow } from '@/hooks/useGrowthHealth';
 import { durationText, percent } from '@/lib/growth-health-format';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 const COLUMNS = [
   'Khu',
@@ -22,8 +21,7 @@ const COLUMNS = [
   'Tới bình luận đầu',
 ];
 
-// Độ đặc từng khu (so sánh các khu đang bật, 30 ngày gần nhất): đủ người, đủ bài, bài có người đáp nhanh thì khu mới
-// "sống" — căn cứ quyết định mở thêm khu. Không theo bộ lọc khu / tuần / tháng ở trên.
+// Không theo bộ lọc khu/tuần/tháng ở trên.
 export function AreaDensityPanel() {
   const state = useGrowthBlock<AreaDensityData>('area-density');
   return (
@@ -76,9 +74,9 @@ function AreaRow({ area }: { area: AreaDensityRow }) {
           bán kính {area.radiusKm.toLocaleString('vi-VN')} km
         </span>
       </th>
-      <td className="py-2 text-right">{num(area.residents)}</td>
+      <td className="py-2 text-right">{formatCount(area.residents)}</td>
       <td className="py-2 text-right">
-        {num(area.activeResidents)}{' '}
+        {formatCount(area.activeResidents)}{' '}
         <span className="text-xs text-stone-500">({percent(area.activeShare)})</span>
         <MiniBar rate={area.activeShare} />
       </td>
@@ -86,7 +84,9 @@ function AreaRow({ area }: { area: AreaDensityRow }) {
         {area.estimatedResidents ? (
           <>
             {percent(area.penetration)}{' '}
-            <span className="text-xs text-stone-500">/ {num(area.estimatedResidents)} dân</span>
+            <span className="text-xs text-stone-500">
+              / {formatCount(area.estimatedResidents)} dân
+            </span>
           </>
         ) : (
           <Link
@@ -107,13 +107,12 @@ function AreaRow({ area }: { area: AreaDensityRow }) {
   );
 }
 
-/** Thanh nhỏ dưới số tỉ lệ — so nhanh giữa các khu khi đọc dọc cột. */
 function MiniBar({ rate }: { rate: number | null }) {
   if (rate === null) return null;
   return (
     <span aria-hidden="true" className="ml-auto mt-1 block h-1 w-20 rounded-full bg-stone-100">
       <span
-        className="block h-full rounded-full bg-[#b5305a]"
+        className="bg-admin-wine-raspberry block h-full rounded-full"
         style={{ width: `${Math.min(100, rate * 100)}%` }}
       />
     </span>

@@ -1,7 +1,6 @@
 import { cn } from '@pho-minh/ui';
 
-// Hàng nút lọc 1-chọn-1 (trạng thái, loại...) dùng cho các trang danh sách. `aria-pressed` cho trình đọc màn hình biết
-// nút nào đang chọn — trước đây chỉ phân biệt bằng màu nền.
+// `aria-pressed` để trình đọc màn hình biết nút nào đang chọn, không chỉ dựa vào màu nền.
 export function FilterChips<T>({
   label,
   value,
@@ -9,7 +8,6 @@ export function FilterChips<T>({
   onChange,
   getKey = String,
 }: {
-  /** Tên nhóm lọc, đọc cho trình đọc màn hình (VD "Lọc theo trạng thái"). */
   label: string;
   value: T;
   options: readonly { value: T; label: string }[];

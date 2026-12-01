@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-/** Chiều rộng thật (px) của 1 phần tử, cập nhật khi đổi cỡ — để vẽ SVG đúng pixel (cột không bị kéo giãn). */
+/** Chiều rộng thật (px) để vẽ SVG đúng pixel, cột không bị kéo giãn. */
 export function useElementWidth<T extends HTMLElement>() {
   const ref = React.useRef<T>(null);
   const [width, setWidth] = React.useState(0);

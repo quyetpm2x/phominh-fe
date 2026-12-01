@@ -16,8 +16,8 @@ import {
 import { FEED_RANKING_FIELDS, FEED_RANKING_GROUPS } from '@/lib/feed-ranking-groups';
 import { FIELD_SM } from '@/lib/field-styles';
 
-// Hệ số xếp hạng Dòng tin v2 (khoá `feedRanking`). Có hiệu lực từ lần tải Dòng tin kế tiếp của mỗi người (phiên đang lướt giữ
-// thứ tự cũ). Lưu cả bảng 1 lần; "Về mặc định" gửi object rỗng — server tự lấy giá trị mặc định cho mọi hệ số.
+// Có hiệu lực từ lần tải Dòng tin kế tiếp, phiên đang lướt giữ thứ tự cũ.
+// "Về mặc định" gửi object rỗng để server tự lấy giá trị mặc định.
 export function FeedRankingCard(props: {
   value: FeedRankingConfig;
   saving: boolean;

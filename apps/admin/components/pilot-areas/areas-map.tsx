@@ -8,31 +8,29 @@ import { addAreaLayers } from './areas-map-layers';
 
 import { createAdminMap } from '@/components/map/create-admin-map';
 import { circlesBounds, type GeoCircle } from '@/lib/geo';
+import { formatCount } from '@/lib/number-format';
 import { areaFeatures, draftFeatures, type MapAreaItem } from '@/lib/pilot-area-map';
-
-const fmt = (n: number) => n.toLocaleString('vi-VN');
 
 export interface AreasMapProps {
   areas: MapAreaItem[];
-  /** Khu đang chọn ở bảng — viền dày, bản đồ bay tới. */
   focusId: string | null;
-  /** Khu đang sửa — ẩn vòng cũ, vòng xem trước (`draft`) thay chỗ. */
+  /** Khu đang sửa: ẩn vòng cũ, vòng xem trước (`draft`) thay chỗ. */
   editingId: string | null;
   draft: GeoCircle | null;
-  /** Có thì bấm lên bản đồ để đặt tâm (con trỏ hình chữ thập). */
+  /** Có thì bấm lên bản đồ để đặt tâm. */
   onPick?: (lat: number, lng: number) => void;
   /** Đổi giá trị này thì bản đồ khớp lại khung theo `fitTo`. */
   fitKey: string;
   fitTo: GeoCircle[];
 }
 
-/** Bong bóng 1 khu — dựng bằng DOM (tên khu do admin nhập, không chèn HTML). */
+/** Dựng bằng DOM vì tên khu do admin nhập, không chèn HTML. */
 function popupContent(props: { name: string; active: boolean; users: number; posts: number }) {
   const root = document.createElement('div');
   root.className = 'text-xs leading-relaxed text-stone-800';
   const lines: [string, string][] = [
     [props.name, 'font-semibold text-stone-900'],
-    [`${fmt(props.users)} người dùng · ${fmt(props.posts)} bài 30 ngày`, ''],
+    [`${formatCount(props.users)} người dùng · ${formatCount(props.posts)} bài 30 ngày`, ''],
     [props.active ? 'Đang mở' : 'Đã tắt', props.active ? 'text-admin-green' : 'text-stone-600'],
   ];
   for (const [text, className] of lines) {
@@ -44,7 +42,7 @@ function popupContent(props: { name: string; active: boolean; users: number; pos
   return root;
 }
 
-// Bản đồ khu vực thí điểm (Goong qua MapLibre, chỉ chạy trên trình duyệt — nạp qua next/dynamic ssr:false).
+// Chỉ chạy trên trình duyệt, nạp qua next/dynamic ssr:false.
 export default function AreasMap(props: AreasMapProps) {
   const container = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
@@ -71,7 +69,7 @@ export default function AreasMap(props: AreasMapProps) {
     });
     map.on('mouseleave', 'areas-fill', () => popup.remove());
     map.on('click', (event) => onPick.current?.(event.lngLat.lat, event.lngLat.lng));
-    // Khung đổi cỡ khi mở / đóng form → vẽ lại bản đồ cho khớp (MapLibre chỉ tự theo cỡ cửa sổ).
+    // Khung đổi cỡ khi mở / đóng form nên phải resize; MapLibre chỉ tự theo cỡ cửa sổ.
     const resize = new ResizeObserver(() => map.resize());
     resize.observe(container.current);
     return () => {
@@ -97,7 +95,7 @@ export default function AreasMap(props: AreasMapProps) {
     mapRef.current?.getSource<GeoJSONSource>('draft')?.setData(draftFeatures(draft));
   }, [draft, loaded]);
 
-  // Khớp khung theo `fitKey` (mở trang, chọn khu, mở form) — không khớp lại theo từng phím gõ.
+  // Chỉ khớp khung theo `fitKey`, không khớp lại theo từng phím gõ.
   const fitTo = React.useRef(props.fitTo);
   fitTo.current = props.fitTo;
   React.useEffect(() => {

@@ -6,14 +6,10 @@ import { FilteredLeaderboard } from './filtered-leaderboard';
 import { AdminError } from '@/components/admin-error';
 import { AdminSkeleton } from '@/components/admin-loading';
 import { useFinalizedLeaderboard, type LeaderboardPeriod } from '@/hooks/useAdminLeaderboard';
-import {
-  formatMoney,
-  leaderboardQuery,
-  vnDate,
-  type LeaderboardFilter,
-} from '@/lib/leaderboard-format';
+import { leaderboardQuery, vnDate, type LeaderboardFilter } from '@/lib/leaderboard-format';
+import { formatVnd } from '@/lib/number-format';
 
-// Kết quả CHÍNH THỨC của 1 tháng đã chốt (LeaderboardSnapshot) — giống tab "Tháng trước" trong app.
+// Kết quả chính thức của tháng đã chốt (LeaderboardSnapshot), như tab "Tháng trước" trong app.
 export function FinalizedBoard({
   meta,
   filter,
@@ -34,7 +30,7 @@ export function FinalizedBoard({
           { label: 'Người được xếp hạng', value: meta.users.toLocaleString('vi-VN') },
           {
             label: 'Tổng thưởng đã phát',
-            value: formatMoney(meta.totalReward),
+            value: formatVnd(meta.totalReward),
             hint:
               meta.totalReward === 0 ? 'Tháng này chưa đạt mốc kích hoạt trả thưởng' : undefined,
           },

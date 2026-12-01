@@ -1,10 +1,6 @@
-// Phân trang số kiểu "1 2 3 … 8 9 10". Thuần, không import gì — test chạy thẳng bằng node --test.
-
 export type PageItem = number | 'gap';
 
-/**
- * Các ô số cần hiện: luôn có trang đầu, trang cuối, trang hiện tại ± 1; gần 2 đầu thì hiện liền 5 trang.
- */
+/** Luôn có trang đầu, trang cuối, trang hiện tại ± 1; gần 2 đầu thì hiện liền 5 trang. */
 export function pageItems(page: number, totalPages: number): PageItem[] {
   const last = Math.max(1, totalPages);
   const current = clampPage(page, last);
@@ -15,7 +11,7 @@ export function pageItems(page: number, totalPages: number): PageItem[] {
   const items: PageItem[] = [];
   pages.forEach((p, index) => {
     const prev = pages[index - 1];
-    // Trống đúng 1 trang thì hiện luôn số đó — "…" không tiết kiệm được gì.
+    // Khoảng trống chỉ 1 trang thì hiện luôn số đó, dấu "…" không tiết kiệm được gì.
     if (prev !== undefined && p - prev === 2) items.push(p - 1);
     else if (prev !== undefined && p - prev > 2) items.push('gap');
     items.push(p);
@@ -27,7 +23,6 @@ export function clampPage(page: number, totalPages: number): number {
   return Math.min(Math.max(1, Math.trunc(page) || 1), Math.max(1, totalPages));
 }
 
-/** ?page= trên URL → số trang ≥ 1 (sai / thiếu / âm → 1). */
 export function pageFromParam(raw: string | null | undefined): number {
   const value = Number(raw);
   return Number.isInteger(value) && value >= 1 ? value : 1;

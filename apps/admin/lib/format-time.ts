@@ -7,7 +7,6 @@ const FORMAT = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
-/** "15:55 24/11/2026" — giờ phút trước, không kèm giây (đủ cho kiểm duyệt, dễ đọc hơn). */
 export function formatDateTime(iso: string): string {
   return FORMAT.format(new Date(iso));
 }

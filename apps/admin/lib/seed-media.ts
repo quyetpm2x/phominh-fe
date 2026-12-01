@@ -1,5 +1,4 @@
-// Ảnh + video bài khởi động (E1): cùng giới hạn bài trên app — tối đa 6 mục trộn ảnh và video; ảnh JPEG/PNG/WebP ≤ 10 MB;
-// video MP4/MOV ≤ 3 phút, ≤ 150 MB (admin tải bản gốc, trình duyệt không nén được).
+// Cùng giới hạn bài trên app. Trình duyệt không nén được video nên admin tải bản gốc.
 // Không import runtime file lib khác để node --test nạp trực tiếp được.
 
 export const SEED_MAX_MEDIA = 6;
@@ -24,7 +23,7 @@ export function mediaKindOf(type: string): SeedMediaKind | null {
   return null;
 }
 
-/** Lọc file được nhận (kèm loại); file bị loại thì gom 1 câu báo (ưu tiên lý do đầu tiên gặp). */
+/** File bị loại gom thành 1 câu báo, ưu tiên lý do gặp đầu tiên. */
 export function pickMediaFiles<F extends FileLike>(
   files: readonly F[],
   existing: number,
@@ -43,7 +42,6 @@ export function pickMediaFiles<F extends FileLike>(
   return { accepted, error };
 }
 
-/** "1:05" — nhãn thời lượng video. */
 export function durationLabel(ms: number): string {
   const total = Math.round(ms / 1000);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;

@@ -118,7 +118,7 @@ function UserPostLoadStatus({ feed }: { feed: ReturnType<typeof useAdminUserPost
           Tải thêm bài viết
         </LoadingButton>
       ) : null}
-      {/* Ít bài thì nhìn là thấy hết — chỉ báo "đã hết" khi danh sách đủ dài để phải cuộn. */}
+      {/* Chỉ báo "đã hết" khi danh sách đủ dài để phải cuộn. */}
       {feed.loaded && !feed.hasMore && feed.items.length > 5 ? (
         <p>Đã xem hết {feed.items.length.toLocaleString('vi-VN')} bài viết</p>
       ) : null}
@@ -131,8 +131,7 @@ function UserPostLoadStatus({ feed }: { feed: ReturnType<typeof useAdminUserPost
   );
 }
 
-// 1 bài = 1 dòng: ảnh đầu (hoặc ô chữ khi bài không ảnh) · 2 dòng nội dung · dòng phụ (giờ, tương tác, ảnh, biệt danh).
-// "Đang hiện" là mặc định nên không gắn nhãn; chỉ bài đã gỡ / hết hạn mới có nhãn màu.
+// Bài đang hiện là mặc định nên không gắn nhãn; chỉ bài đã gỡ hoặc hết hạn mới có nhãn màu.
 function UserPostRow({
   post,
   last,
@@ -205,7 +204,7 @@ function PostThumb({ url }: { url: string | null }) {
   );
 }
 
-/** "16:51 3/11/2026" — bỏ giây (vô nghĩa khi quét danh sách), giờ đặt trước cho dễ so trong cùng ngày. */
+/** "16:51 3/11/2026": bỏ giây, giờ đặt trước cho dễ so trong cùng ngày. */
 function formatPostTime(iso: string): string {
   const date = new Date(iso);
   const time = date.toLocaleTimeString('vi-VN', {

@@ -2,9 +2,8 @@
 
 import * as React from 'react';
 
-// Gạch chân (hoặc nền "viên thuốc") TRƯỢT từ tab cũ sang tab mới thay vì nhảy cóc. Đặt làm con của thanh tab (thanh tab
-// cần `relative`); tự tìm tab đang chọn qua aria-current / aria-selected / aria-pressed ở con hoặc cháu trực tiếp — nên
-// đổi tab không cần báo gì thêm. Chưa đo xong (lần vẽ đầu, tắt JS) thì viền tĩnh của tab vẫn hiện như cũ.
+// Tự tìm tab đang chọn qua aria-current / aria-selected / aria-pressed nên đổi tab không cần báo gì thêm.
+// Thanh tab cần `relative`; chưa đo xong thì viền tĩnh của tab vẫn hiện.
 
 const ACTIVE = ['aria-current="page"', 'aria-selected="true"', 'aria-pressed="true"']
   .flatMap((attr) => [`:scope > [${attr}]`, `:scope > * > [${attr}]`])
@@ -17,7 +16,7 @@ interface Box {
   h: number;
 }
 
-/** Đo vị trí tab đang chọn trong thanh tab chứa `ref`; đo lại khi đổi tab (thuộc tính aria) hoặc đổi kích thước. */
+/** Đo lại khi đổi tab (thuộc tính aria) hoặc đổi kích thước. */
 function useActiveTabBox(
   ref: React.RefObject<HTMLElement | null>,
   variant: 'underline' | 'pill',
@@ -65,7 +64,7 @@ function useActiveTabBox(
 export function TabIndicator({ variant = 'underline' }: { variant?: 'underline' | 'pill' }) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const box = useActiveTabBox(ref, variant);
-  // Lần đặt vị trí đầu tiên không trượt (tránh gạch bay từ góc trái vào); từ lần đổi tab sau mới trượt.
+  // Lần đặt đầu không trượt để gạch không bay từ góc trái vào.
   const [animate, setAnimate] = React.useState(false);
 
   React.useEffect(() => {

@@ -13,8 +13,6 @@ import { useTotp } from '@/hooks/useTotp';
 
 const ROW = 'flex flex-wrap items-center justify-between gap-3 px-5 py-4';
 
-// A7 — bảo mật tài khoản admin đang đăng nhập. Trang chỉ có 2 khối tóm tắt căn giữa; việc nhiều bước (bật / tắt 2FA, đổi
-// mật khẩu) mở trong modal để tập trung và không đẩy bố cục trang.
 export default function AdminSecurityPage() {
   const totp = useTotp();
   if (totp.error) return <AdminError message={totp.error} />;

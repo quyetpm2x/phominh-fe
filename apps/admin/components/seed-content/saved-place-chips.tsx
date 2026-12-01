@@ -8,8 +8,6 @@ export interface QuickPlace extends LatLng {
   name: string;
 }
 
-// Hàng nút chọn nhanh vị trí: vị trí đã lưu (có nút xoá) rồi tới tâm các khu thí điểm. Nút trùng toạ độ đang nhập
-// được tô đậm.
 export function SavedPlaceChips({
   saved,
   areas,

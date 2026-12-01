@@ -24,8 +24,6 @@ const SOURCE_OPTIONS = [
   ...Object.entries(PAYOUT_SOURCE_LABEL).map(([value, label]) => ({ value, label })),
 ];
 
-// Đầu bảng "Yêu cầu rút tiền": hàng trên là tab trạng thái (lọc hay dùng nhất) + tổng số khớp; hàng dưới tìm theo tên /
-// SĐT / chủ tài khoản / mã giao dịch và lọc nguồn tiền. Mọi bộ lọc chạy ở server nên tổng và phân trang luôn đúng.
 export function PayoutsToolbar({
   value,
   total,
@@ -33,9 +31,7 @@ export function PayoutsToolbar({
   onChange,
 }: {
   value: PayoutFilters;
-  /** Số yêu cầu khớp bộ lọc; null khi chưa có (đang tải / lỗi). */
   total: number | null;
-  /** Đang tải trang yêu cầu → khung xương chỗ tổng số khớp. */
   loading: boolean;
   onChange: (patch: PayoutFilters) => void;
 }) {

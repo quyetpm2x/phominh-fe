@@ -10,13 +10,11 @@ import { useClampPage } from '@/hooks/useUrlPage';
 import { GRACE_DAYS } from '@/lib/data-deletion-format';
 import { SEARCH_TOO_SHORT_TEXT, searchTooShort } from '@/lib/search-hint';
 
-// Xử lý yêu cầu xóa dữ liệu (tai-lieu-chuc-nang.md #104, NĐ 13/2023) — luồng tự động (cron hard-delete sau 30 ngày)
-// đã có sẵn; trang này để admin chủ động xem hàng đợi (gần hạn nhất trước) và đẩy nhanh khi có yêu cầu chính thức.
-// Lọc + phân trang 30 dòng ở server.
+// Cron đã tự hard-delete sau 30 ngày; trang này để admin chủ động đẩy nhanh khi có yêu cầu chính thức.
 export default function LegalF2Page() {
   const state = useDataDeletions();
   const totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
-  useClampPage(state.page, totalPages, state.loaded, state.setPage);
+  useClampPage({ page: state.page, totalPages, ready: state.loaded, setPage: state.setPage });
   return (
     <div className="flex flex-col gap-4">
       <AdminError message={state.error} />
@@ -38,7 +36,7 @@ export default function LegalF2Page() {
           onChange={state.setPage}
         />
       ) : !state.loaded && !state.error && state.page > 1 ? (
-        // Đang sang trang khác (chưa có tổng): giữ chỗ thanh phân trang — đang ở trang > 1 thì chắc chắn có nó.
+        // Đang chuyển trang thì giữ chỗ thanh phân trang: ở trang > 1 chắc chắn có nó.
         <SkeletonBlock label="" className="mt-3.5 block h-8 w-full" />
       ) : null}
     </div>

@@ -4,11 +4,10 @@ import { AppPostCard } from '@/components/app-post-card';
 import type { StripMedia } from '@/components/post-media-strip';
 import type { SeedExtrasForm } from '@/lib/seed-post-input';
 
-/** Tên tác giả hệ thống mà backend gán cho mọi bài khởi động (SEED_AUTHOR_NAME trong seed-content.service). */
+/** Khớp SEED_AUTHOR_NAME trong seed-content.service của backend. */
 export const SEED_AUTHOR_NAME = 'Đội ngũ Phố Mình';
 
-// Bản xem trước đúng như thẻ bài trên app. Chỉ dựng khi đã có nội dung / ảnh — vừa tránh thẻ rỗng, vừa không lệch giờ
-// "Vừa xong" giữa lúc render trên server và trên trình duyệt.
+// Chỉ dựng khi đã có nội dung / ảnh: tránh thẻ rỗng và lệch giờ "Vừa xong" giữa server và trình duyệt.
 export function SeedPostPreview({
   content,
   topic,
@@ -17,7 +16,6 @@ export function SeedPostPreview({
 }: {
   content: string;
   topic: string;
-  /** Ảnh / video tại máy, theo đúng thứ tự sẽ đăng. */
   media: StripMedia[];
   extras: SeedExtrasForm;
 }) {

@@ -3,8 +3,6 @@
 import { cn } from '@pho-minh/ui';
 import type * as React from 'react';
 
-// Khối trắng của trang cài đặt (A5, A7…): đầu khối có tiêu đề + 1 câu mô tả + tóm tắt bên phải, thân là các dòng ngăn
-// bằng đường kẻ. Có id để mục lục (SectionNav) nhảy tới.
 export function Section({
   id,
   title,
@@ -16,9 +14,8 @@ export function Section({
   id: string;
   title: string;
   description: string;
-  /** Góc phải đầu khối: trạng thái tóm tắt của cả nhóm. */
   aside?: React.ReactNode;
-  /** Viền đỏ cả khối — có thứ đang ở trạng thái bất thường (VD tính năng đang bị tạm dừng). */
+  /** Viền đỏ cả khối khi có thứ bất thường, vd tính năng đang tạm dừng. */
   alert?: boolean;
   children: React.ReactNode;
 }) {

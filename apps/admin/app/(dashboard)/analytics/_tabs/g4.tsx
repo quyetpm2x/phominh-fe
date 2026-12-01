@@ -27,9 +27,7 @@ const SERIES = [
   { key: 'retentionD7', title: 'Quay lại sau 7 ngày (D7)' },
 ] as const;
 
-// Giữ chân người dùng — G4 (tai-lieu-chuc-nang.md #107). Retention kiểu cổ điển (không luỹ kế): trong nhóm đăng ký
-// đúng N ngày trước, bao nhiêu % có mở app đúng vào ngày đang xét. Ngày trống = nhóm đăng ký ngày đó rỗng. D1 và D7 đặt
-// cạnh nhau (2 biểu đồ, cùng trục 0–100%) thay vì chồng 2 đường lên 1 trục.
+// Retention cổ điển (không luỹ kế): trong nhóm đăng ký đúng N ngày trước, bao nhiêu % mở app đúng ngày đang xét.
 export function AnalyticsG4() {
   const { query, days } = useAnalyticsFilters();
   const { data, error } = useAdminResource<SnapshotDay[]>(

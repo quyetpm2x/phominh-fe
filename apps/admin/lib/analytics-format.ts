@@ -1,8 +1,6 @@
-// Định dạng dùng chung cho các tab thống kê (thuần — test chạy thẳng bằng node --test).
-
 const pct = (value: number) => `${value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 
-/** Phễu → dòng cho BarList: số người + % so với bước đầu; dòng phụ = % chuyển sang bước sau. */
+/** Số người + % so với bước đầu; dòng phụ là % chuyển sang bước sau. */
 export function funnelItems(
   steps: readonly { label: string; count: number; percentOfFirst: number | null }[],
 ) {
@@ -19,12 +17,6 @@ export function funnelItems(
   });
 }
 
-/** "12.500đ". */
-export function formatVnd(value: number): string {
-  return `${value.toLocaleString('vi-VN')}đ`;
-}
-
-/** Tỉ trọng 0–1 của từng phần so với tổng (tổng 0 → 0). */
 export function shareOf(part: number, total: number): number {
   return total > 0 ? part / total : 0;
 }

@@ -3,8 +3,7 @@ import { LIKE_ICON_LABELS } from '@/lib/like-icons';
 
 const ICON = { width: 20, height: 20, viewBox: '0 0 24 24', 'aria-hidden': true } as const;
 
-// Hàng số liệu dưới bài như trên app: nút thích (đúng icon / GIF tác giả đã chọn) + số lượt, bình luận, chia sẻ, bên phải
-// là lượt xem. Ở admin chỉ để nhìn — không bấm được.
+// Ở admin chỉ để nhìn, không bấm được.
 export function AppPostStats({
   likeIcon,
   likeGifId,
@@ -18,7 +17,7 @@ export function AppPostStats({
   comments: number;
   views?: number;
 }) {
-  // Nhãn dạng "❤️ Trái tim" → lấy riêng ký tự icon.
+  // Nhãn dạng "<icon> Trái tim": lấy riêng ký tự icon.
   const likeChar = (LIKE_ICON_LABELS[likeIcon ?? 'heart'] ?? '❤️').split(' ')[0];
   return (
     <div className="flex items-center gap-5 text-[15px]">

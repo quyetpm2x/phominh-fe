@@ -11,8 +11,7 @@ import { FRAUD_GROUP_LABEL, fraudRule } from '@/lib/fraud-signal-rules';
 
 const MAX_USERS = 12;
 
-// 1 tín hiệu: loại + nhóm, tóm tắt, mô tả, các tài khoản liên quan theo TÊN (bấm tên mở hồ sơ). Bấm vào thẻ mở chi tiết
-// đầy đủ (quy tắc + bảng mọi tài khoản). Tiêu đề là nút trải kín thẻ; nút tên nằm lớp trên nên vẫn bấm riêng được.
+// Tiêu đề là nút trải kín thẻ; nút tên nằm lớp trên nên vẫn bấm riêng được.
 export function SignalCard({ signal: s }: { signal: FraudSignal }) {
   const rule = fraudRule(s.type);
   const [open, setOpen] = React.useState(false);

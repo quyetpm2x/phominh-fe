@@ -9,8 +9,8 @@ export const DOC_TYPE_LABEL: Record<LegalDocType, string> = {
 
 type Confirm = ReturnType<typeof useConfirm>[0];
 
-// Thao tác ảnh hưởng người dùng thật (phát hành, hẹn giờ, xoá) — luôn hỏi lại, nói rõ hệ quả. Điều khoản sử dụng thì nhắc
-// thêm: người dùng sẽ phải đồng ý lại.
+// Thao tác ảnh hưởng người dùng thật nên luôn hỏi lại. Điều khoản sử dụng thì nhắc thêm:
+// người dùng sẽ phải đồng ý lại.
 export function useLegalActions(
   docType: LegalDocType,
   legal: ReturnType<typeof useLegalDocuments>,

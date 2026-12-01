@@ -1,4 +1,3 @@
-// Hàm thuần cho biểu đồ cột SỐ LƯỢNG theo ngày (G10): điền đủ ngày, vạch chia trục "đẹp", rút gọn số trên trục.
 import { lastVnDays } from './daily-series.ts';
 
 export interface DailyCount {
@@ -7,7 +6,7 @@ export interface DailyCount {
   value: number;
 }
 
-/** Đủ `count` ngày gần nhất; ngày không có dòng nào = 0 (đếm thì không có = không ai làm, khác chỉ số % là "chưa có số"). */
+/** Ngày thiếu dòng là 0: với số đếm, không có dòng nghĩa là không ai làm (khác chỉ số %). */
 export function fillDailyCounts(
   points: readonly DailyCount[],
   count: number,
@@ -17,7 +16,7 @@ export function fillDailyCounts(
   return lastVnDays(count, now).map((day) => ({ day, value: byDay.get(day) ?? 0 }));
 }
 
-/** 4–5 vạch chia tròn số từ 0 tới ≥ max (bước 1 / 2 / 2,5 / 5 × 10ⁿ). max = 0 → [0, 1]. */
+/** 4–5 vạch tròn số (bước 1, 2, 2,5 hoặc 5 × 10ⁿ); max = 0 thì [0, 1]. */
 export function niceTicks(max: number, target = 4): number[] {
   if (!(max > 0)) return [0, 1];
   const raw = max / target;
@@ -30,7 +29,6 @@ export function niceTicks(max: number, target = 4): number[] {
   );
 }
 
-/** Số gọn cho trục: 950 · 1,2 N · 3,5 Tr · 2 Tỷ. */
 export function compactNumber(value: number): string {
   const units: [number, string][] = [
     [1e9, ' Tỷ'],

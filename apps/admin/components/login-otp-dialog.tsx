@@ -7,8 +7,6 @@ import { DialogSubmitFooter } from '@/components/dialog-submit-footer';
 import { OtpBoxes } from '@/components/otp-boxes';
 import { isCompleteOtp } from '@/lib/totp-format';
 
-// Bước 2 của đăng nhập khi tài khoản đã bật xác thực 2 lớp: modal 6 ô mã, đủ 6 số tự gửi. Sai mã thì báo ngay trong
-// modal, xoá các ô và đưa con trỏ về ô đầu để nhập lại (mã đổi mỗi 30 giây).
 export function LoginOtpDialog(props: {
   email: string;
   loading: boolean;
@@ -18,7 +16,7 @@ export function LoginOtpDialog(props: {
 }) {
   const [code, setCode] = React.useState('');
   const { error } = props;
-  // Server báo sai mã → xoá các ô và dựng lại OtpBoxes (key mới) để autoFocus đưa con trỏ về ô đầu.
+  // Sai mã: dựng lại OtpBoxes bằng key mới để autoFocus đưa con trỏ về ô đầu.
   const [attempt, setAttempt] = React.useState(0);
   React.useEffect(() => {
     if (!error) return;

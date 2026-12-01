@@ -12,9 +12,6 @@ import type { ModerationOp } from '@/hooks/usePostModeration';
 import { displayName } from '@/lib/post-detail-labels';
 import { isAnonymous, publicName } from '@/lib/public-name';
 
-// Thân modal chi tiết, dựng như màn chi tiết bài trên app: nền "bảng tin" kem, thẻ bài trắng, bên dưới là bình luận dạng
-// bong bóng (phân trang, PostCommentsSection). Giữa 2 phần là khối khảo sát / sự kiện (nếu có) và dải thông tin CHỈ admin thấy (người đăng thật, giờ đăng…); mã bài / người đăng ở đầu modal.
-// Trạng thái bài nằm ở chân modal, không lặp lại ở đây.
 export function PostDetailBody({
   detail,
   comments,

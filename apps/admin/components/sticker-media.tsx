@@ -5,8 +5,7 @@ import * as React from 'react';
 import { stickerLabel } from '@/lib/sticker-label';
 import { stickerMediaView } from '@/lib/sticker-media';
 
-// Hiện sticker / GIF thật như trong app (ảnh GIPHY, emoji Noto động đóng gói sẵn, hoặc ký tự emoji cỡ lớn). Ảnh không
-// tải được (GIPHY gỡ, emoji động chưa có bản webp) → về ký tự emoji / nhãn chữ để admin vẫn biết đó là gì.
+// Ảnh lỗi (GIPHY gỡ, emoji động chưa có webp) thì về ký tự emoji hoặc nhãn chữ để admin vẫn biết đó là gì.
 export function StickerMedia({ id, size = 96 }: { id: string | null | undefined; size?: number }) {
   const view = stickerMediaView(id);
   const [failed, setFailed] = React.useState(false);
@@ -17,7 +16,7 @@ export function StickerMedia({ id, size = 96 }: { id: string | null | undefined;
   const src = view.kind === 'giphy' ? view.src : view.animatedSrc;
   if (src && !failed)
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- ảnh GIPHY / emoji động, domain ngoài
+      // eslint-disable-next-line @next/next/no-img-element -- domain ngoài (GIPHY)
       <img
         src={src}
         alt={view.alt}

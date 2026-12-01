@@ -32,16 +32,15 @@ const SORTS: { value: UserSort; label: string }[] = [
   { value: 'posts', label: 'Nhiều bài đăng' },
 ];
 
-// Thanh công cụ C1: hàng trên tìm chữ + sắp xếp; hàng dưới lọc trạng thái, thời gian tham gia, cộng tác viên + số kết
-// quả + "Xoá bộ lọc". Mọi lọc / sắp xếp chạy ở server.
+// Mọi lọc / sắp xếp chạy ở server.
 export function UserListToolbar(props: {
   filter: UserListFilter;
   onChange: (patch: Partial<UserListFilter>) => void;
   onReset: () => void;
   loading: boolean;
-  /** Tổng đã định dạng ("1.234", "hơn 10.000"…); null = chưa có (đang tải lần đầu hoặc tải lỗi). */
+  /** Đã định dạng ("1.234", "hơn 10.000"); null = chưa có (đang tải lần đầu hoặc lỗi). */
   totalText: string | null;
-  /** Lần tải đầu bị lỗi — không còn gì để chờ, bỏ khung xương của tổng. */
+  /** Lần tải đầu bị lỗi: bỏ khung xương của tổng. */
   failed: boolean;
 }) {
   const { filter, onChange } = props;

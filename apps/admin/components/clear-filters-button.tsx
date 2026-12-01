@@ -1,4 +1,3 @@
-// Nút "Xoá bộ lọc" trên thanh lọc danh sách — chỉ hiện khi đang thu hẹp kết quả (tìm / lọc phụ).
 export function ClearFiltersButton({ onClear }: { onClear: () => void }) {
   return (
     <button

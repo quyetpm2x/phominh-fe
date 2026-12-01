@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { UserActionDialog } from '@/components/users/user-action-dialog';
 import { MenuButton, MenuList, type Item } from '@/components/users/user-actions-menu-parts';
 import { useAdminPermissions } from '@/hooks/useAdminPermissions';
+import { COPIED_FEEDBACK_MS } from '@/hooks/useCopyFeedback';
 import { lockActions, type AccountStatus } from '@/lib/accountLockActions';
 import { requiredPermission, type UserAction } from '@/lib/user-action-request';
 
@@ -66,11 +67,11 @@ export interface MenuUser {
   name: string;
   phoneNumber: string;
   accountStatus: AccountStatus;
-  /** Chỉ modal hồ sơ biết; bảng C1 không có thì ẩn mục cộng tác viên. */
+  /** Chỉ modal hồ sơ truyền; bảng không có thì ẩn mục cộng tác viên. */
   isCollaborator?: boolean;
 }
 
-/** Vị trí menu theo nút mở (position: fixed) — không bị khung cuộn ngang của bảng cắt mất. */
+/** position: fixed để không bị khung cuộn ngang của bảng cắt mất. */
 function menuPosition(button: HTMLElement, height: number) {
   const rect = button.getBoundingClientRect();
   const below = window.innerHeight - rect.bottom > height + 8;
@@ -80,8 +81,7 @@ function menuPosition(button: HTMLElement, height: number) {
   };
 }
 
-// Nút "Thao tác" (modal) hoặc "⋯" (dòng bảng) mở menu: khoá / hạn chế / mở lại, đăng xuất mọi thiết bị, cộng tác viên,
-// sao chép. Thao tác thay đổi dữ liệu luôn qua hộp thoại xác nhận (kèm lý do khi cần).
+// Thao tác thay đổi dữ liệu luôn qua hộp thoại xác nhận.
 export function UserActionsMenu({ user, compact }: { user: MenuUser; compact?: boolean }) {
   const { can } = useAdminPermissions();
   const button = React.useRef<HTMLButtonElement>(null);
@@ -98,7 +98,7 @@ export function UserActionsMenu({ user, compact }: { user: MenuUser; compact?: b
   const choose = (item: Item) => {
     if (item.type === 'copy') {
       void navigator.clipboard?.writeText(item.value).then(() => setCopied(item.label));
-      window.setTimeout(() => setCopied(null), 1500);
+      window.setTimeout(() => setCopied(null), COPIED_FEEDBACK_MS);
     } else setPending(item.action);
     close();
     button.current?.focus();
@@ -116,8 +116,8 @@ export function UserActionsMenu({ user, compact }: { user: MenuUser; compact?: b
           setPosition((old) => (old || !button.current ? null : menuPosition(button.current, 340)))
         }
       />
-      {/* Portal ra ngoài dòng bảng: tổ tiên có transform / stacking context làm menu fixed lệch chỗ và bị dòng dưới
-          vẽ đè. Trong modal <dialog> thì gắn vào chính dialog (top layer), gắn vào body sẽ nằm dưới modal. */}
+      {/* Portal ra ngoài dòng bảng vì tổ tiên có transform làm menu fixed lệch chỗ.
+          Trong <dialog> thì gắn vào chính dialog (top layer); gắn vào body sẽ nằm dưới modal. */}
       {position && button.current
         ? createPortal(
             <MenuList
@@ -141,7 +141,6 @@ export function UserActionsMenu({ user, compact }: { user: MenuUser; compact?: b
   );
 }
 
-/** Bấm ra ngoài / Esc / cuộn trang → đóng menu. */
 function useDismiss(
   open: boolean,
   refs: React.RefObject<HTMLElement | null>[],

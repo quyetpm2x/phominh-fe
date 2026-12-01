@@ -1,5 +1,4 @@
-// Danh mục tín hiệu gian lận C4: tên, mức độ, nhóm và quy tắc phát hiện (khớp backend
-// src/modules/moderation/fraud-signals/*). Đổi ngưỡng ở backend thì sửa câu quy tắc ở đây.
+// Khớp backend src/modules/moderation/fraud-signals/*: đổi ngưỡng ở backend thì sửa câu quy tắc ở đây.
 import type { Tone } from './types';
 
 export type FraudSignalType =
@@ -120,7 +119,7 @@ export const FRAUD_RULES: Record<FraudSignalType, FraudRule> = {
   },
 };
 
-/** Loại lạ (backend thêm bộ dò mới mà admin chưa cập nhật) vẫn hiện được. */
+/** Loại lạ (backend thêm bộ dò mới) vẫn hiện được. */
 export function fraudRule(type: string): FraudRule {
   return (
     FRAUD_RULES[type as FraudSignalType] ?? {

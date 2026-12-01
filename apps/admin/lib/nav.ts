@@ -15,12 +15,12 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Các nhóm thống kê G1–G8 là tab của 1 trang duy nhất, chọn bằng ?tab= (G9/G10 là trang riêng). */
+/** Các tab thống kê nằm chung 1 trang, chọn bằng ?tab=. */
 export const ANALYTICS_PATH = '/analytics';
 export const ANALYTICS_TABS = ['G1', 'G2', 'G3', 'G4', 'G5', 'G7', 'G8'] as const;
 export type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 
-/** ?tab= sai/thiếu → tab đầu (G1). Không phân biệt hoa thường. */
+/** ?tab= sai hoặc thiếu thì về tab đầu. Không phân biệt hoa thường. */
 export function analyticsTab(raw: string | null | undefined): AnalyticsTab {
   const id = raw?.toUpperCase();
   return (ANALYTICS_TABS as readonly string[]).includes(id ?? '') ? (id as AnalyticsTab) : 'G1';
@@ -30,10 +30,7 @@ export function analyticsHref(tab: AnalyticsTab): string {
   return `${ANALYTICS_PATH}?tab=${tab.toLowerCase()}`;
 }
 
-/**
- * Đường dẫn (có thể kèm ?query) → khoá so với HREF. Riêng /analytics: mỗi tab là 1 mục menu, quyền riêng (G8 chỉ
- * Owner), nên khoá gồm cả tab. Trang khác bỏ query.
- */
+/** Riêng /analytics: mỗi tab là 1 mục menu có quyền riêng nên khoá gồm cả tab. Trang khác bỏ query. */
 function canonicalPath(href: string): string {
   const [rawPath = '', query = ''] = href.split('?');
   const path = rawPath.replace(/\/+$/, '') || '/';
@@ -97,7 +94,6 @@ export function screenIdForPath(href: string): ScreenId | undefined {
   return PATH_TO_SCREEN[canonicalPath(href)];
 }
 
-// Ported từ NAV trong Admin.dc.html.
 export const NAV: NavGroup[] = [
   {
     label: 'A · Truy cập & Tổng quan',
@@ -205,7 +201,7 @@ export const NAV: NavGroup[] = [
 
 type Access = { can: (key: string) => boolean; isOwner: boolean } | null;
 
-/** Admin có được mở mục này không. `access` null = chưa biết quyền → chỉ mục không cần quyền. */
+/** `access` null = chưa biết quyền, chỉ cho mục không cần quyền. */
 export function itemAllowed(item: NavItem, access: Access): boolean {
   if (item.ownerOnly) return access?.isOwner ?? false;
   if (!item.permission) return true;
@@ -214,10 +210,7 @@ export function itemAllowed(item: NavItem, access: Access): boolean {
   return keys.some((key) => access.can(key));
 }
 
-/**
- * Mục menu sở hữu 1 đường dẫn (có thể kèm ?query): khớp tiền tố dài nhất ("/admin-accounts/action-log" → A4, không
- * phải A3).
- */
+/** Khớp tiền tố dài nhất để "/admin-accounts/action-log" không rơi vào "/admin-accounts". */
 export function navItemForPath(href: string): NavItem | undefined {
   const path = canonicalPath(href);
   let best: NavItem | undefined;

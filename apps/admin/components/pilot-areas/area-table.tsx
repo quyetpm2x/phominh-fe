@@ -7,9 +7,6 @@ import { AdminSwitch } from '@/components/admin-switch';
 import type { PilotAreaItem } from '@/hooks/usePilotAreas';
 import { formatCenter, formatDecimal } from '@/lib/pilot-area-form';
 
-// Bảng so sánh các khu vực thí điểm: mỗi khu 1 dòng, số căn phải để dò theo cột. Bấm tên khu → bản đồ phía trên bay
-// tới khu đó; dòng đang chọn / đang sửa được tô nhạt màu chính.
-
 const COLUMNS = ['Khu vực', 'Bán kính', 'Người dùng', 'Bài đăng 30 ngày', 'Mở từ', 'Trạng thái'];
 const NUMERIC = new Set(['Bán kính', 'Người dùng', 'Bài đăng 30 ngày']);
 const CELL = 'px-5 py-3 align-middle';

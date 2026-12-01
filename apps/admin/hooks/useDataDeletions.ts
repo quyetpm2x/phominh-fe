@@ -22,9 +22,7 @@ interface DeletionPage {
 
 const EMPTY_COUNTS: Record<Urgency, number> = { overdue: 0, soon: 0, grace: 0 };
 
-// Hàng đợi yêu cầu xoá dữ liệu đang chờ (tai-lieu-chuc-nang.md #104) — luồng tự động (cron hard-delete sau 30 ngày) đã
-// có sẵn, đây là bổ sung cho admin chủ động xem/đẩy nhanh khi cần gấp. Mức gấp + ô tìm + phân trang số 30 dòng ở server
-// (?page= trên URL), số đếm từng tab do server trả. Đổi lọc → trang 1.
+// Cron vẫn tự hard-delete sau 30 ngày; hàng đợi này để admin chủ động đẩy nhanh khi cần gấp.
 export function useDataDeletions() {
   const errorText = useAdminErrorText();
   const [page, setPage] = useUrlPage();
@@ -49,7 +47,7 @@ export function useDataDeletions() {
     } catch (err) {
       setActionError(errorText(err));
     } finally {
-      // Lỗi 409 (người dùng vừa khôi phục) cũng cần tải lại để dòng đó biến mất.
+      // 409 (người dùng vừa khôi phục) cũng tải lại để dòng đó biến mất.
       await reload();
       setPendingId(null);
     }

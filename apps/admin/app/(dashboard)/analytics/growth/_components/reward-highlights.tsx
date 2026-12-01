@@ -6,7 +6,6 @@ import { percent, periodTitle } from '@/lib/growth-health-format';
 
 const TILE = 'flex flex-col gap-1 rounded-lg border border-stone-200/70 bg-stone-50/70 px-4 py-3';
 
-/** 3 số chốt của tháng trọn gần nhất — mỗi ô: tên, số lớn, 1 dòng giải thích số đó từ đâu ra. */
 export function RewardHighlights({ month }: { month: RewardMonth | undefined }) {
   if (!month) return null;
   return (
@@ -45,7 +44,6 @@ function costNote(month: RewardMonth): string {
   return `Tổng chi ${money(month.totalCost)} (thưởng + vận hành)`;
 }
 
-/** So 2 nhóm cạnh nhau thay vì "x% / y%" — nhóm nào chưa có ai thì ghi rõ thay cho dấu gạch. */
 function RetentionTile({ month }: { month: RewardMonth }) {
   const rows = [
     {

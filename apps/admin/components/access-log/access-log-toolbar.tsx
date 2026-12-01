@@ -13,7 +13,6 @@ const TABS: { value: string | undefined; label: string }[] = [
   ...Object.entries(DATA_TYPES).map(([value, meta]) => ({ value, label: meta.label })),
 ];
 
-// Thanh lọc F3 cùng khuôn với A4: hàng trên tìm chữ + admin, hàng dưới là tab loại dữ liệu (lọc ở server).
 export function AccessLogToolbar({ log }: { log: AuditLogState }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-white shadow-sm">

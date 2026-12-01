@@ -2,12 +2,11 @@ import * as React from 'react';
 
 import { pickActiveSection } from '@/lib/scroll-spy';
 
-/** Vạch chọn nhóm: 96px dưới mép trên vùng cuộn (≈ chỗ mắt đọc khi vừa cuộn tới). */
+/** 96px dưới mép trên vùng cuộn, khoảng chỗ mắt đọc khi vừa cuộn tới. */
 const THRESHOLD_PX = 96;
 const BOTTOM_SLACK_PX = 4;
 
-// Theo dõi nhóm đang xem trong vùng cuộn chính của admin (#admin-main, không phải window). Đo lại mỗi khung hình khi cuộn
-// hoặc đổi cỡ (gộp bằng requestAnimationFrame). `scrollTo` trượt mượt tới nhóm — bật giảm chuyển động thì nhảy thẳng.
+// Vùng cuộn là #admin-main, không phải window.
 export function useScrollSpy(ids: readonly string[], containerId = 'admin-main') {
   const [active, setActive] = React.useState<string | null>(ids[0] ?? null);
   const key = ids.join('|');

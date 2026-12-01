@@ -13,9 +13,7 @@ export interface LineSync {
   onActive: (index: number | null) => void;
 }
 
-// Biểu đồ đường 1 dãy số theo thời gian (đường 2px + vùng tô nhạt cùng màu), trục y tròn số đẹp. Rê chuột / chạm ở bất
-// kỳ đâu trong vùng vẽ: vạch dọc + chấm tại điểm gần nhất + bong bóng chi tiết. Đường vẽ bằng SVG co giãn theo khung
-// (nét giữ 2px nhờ non-scaling-stroke); chữ, chấm, vạch là HTML nên không bị méo.
+// Nét giữ 2px nhờ non-scaling-stroke; chữ, chấm, vạch là HTML nên không bị méo.
 export function LineChart({
   data,
   label,
@@ -29,9 +27,9 @@ export function LineChart({
   height?: string;
   /** 'fit' = trục y bắt đầu gần giá trị nhỏ nhất (cho số cộng dồn lớn, đổi ít). */
   baseline?: 'zero' | 'fit';
-  /** Số đếm (người, phiên): đỉnh trục chẵn để mốc giữa là số nguyên (5 → 6), không hiện "2,5". */
+  /** Số đếm: đỉnh trục chẵn để mốc giữa là số nguyên, không hiện "2,5". */
   integer?: boolean;
-  /** Hover do khung ngoài giữ (nhiều biểu đồ chung 1 vạch dọc + 1 bong bóng): ở đây chỉ vẽ chấm. */
+  /** Hover do khung ngoài giữ (nhiều biểu đồ chung 1 vạch dọc): ở đây chỉ vẽ chấm. */
   sync?: LineSync;
 }) {
   const [own, setOwn] = React.useState<number | null>(null);
@@ -79,10 +77,7 @@ export function LineChart({
   );
 }
 
-/**
- * Khoảng trục y. 'zero': từ 0 tới số đẹp; số đếm thì đỉnh chẵn để mốc giữa nguyên. 'fit': ôm sát dải số (cộng dồn hàng
- * nghìn, mỗi ngày đổi vài chục) để thấy được độ dốc.
- */
+/** 'zero': từ 0 tới số đẹp. 'fit': ôm sát dải số để thấy độ dốc khi số lớn mà đổi ít. */
 function axisRange(values: number[], baseline: 'zero' | 'fit', integer: boolean) {
   const max = Math.max(0, ...values);
   if (baseline === 'fit')
@@ -94,7 +89,7 @@ function axisRange(values: number[], baseline: 'zero' | 'fit', integer: boolean)
   return { top: integer && nice % 2 !== 0 ? Math.ceil(nice) + 1 : nice, bottom: 0 };
 }
 
-/** Đường 2px + vùng tô nhạt dần xuống đáy, trong hệ toạ độ 0–100 co giãn theo khung. */
+/** Hệ toạ độ 0-100 co giãn theo khung. */
 function LinePath(props: { points: string; first: number; last: number; area: boolean }) {
   const fillId = React.useId();
   return (
@@ -128,7 +123,7 @@ function LinePath(props: { points: string; first: number; last: number; area: bo
   );
 }
 
-/** Vạch dọc (bỏ khi khung ngoài vẽ vạch chung) + chấm tại điểm đang rê (toạ độ %). */
+/** Vạch dọc bỏ khi khung ngoài đã vẽ vạch chung. */
 function Crosshair({ x, y, line }: { x: number; y: number; line: boolean }) {
   return (
     <>
@@ -141,7 +136,7 @@ function Crosshair({ x, y, line }: { x: number; y: number; line: boolean }) {
       ) : null}
       <span
         aria-hidden="true"
-        className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#881144] shadow"
+        className="bg-admin-wine absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
         style={{ left: `${x}%`, top: `${y}%` }}
       />
     </>

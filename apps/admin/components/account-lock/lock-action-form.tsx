@@ -19,7 +19,6 @@ function effect(action: LockAction): string {
   return `Tới ${until.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}, rồi tự mở.`;
 }
 
-// Chọn 1 mức (thẻ chọn kèm hệ quả) → lý do → 1 nút xác nhận mang đúng tên việc sẽ làm. Thay hàng nút bấm-là-chạy cũ.
 export function LockActionForm(props: { userId: string; status: AccountStatus }) {
   const actions = lockActions(props.status);
   const [picked, setPicked] = React.useState(0);
@@ -36,7 +35,7 @@ export function LockActionForm(props: { userId: string; status: AccountStatus })
         if (missingReason) return;
         void run({ kind: 'status', ...action }, reason).then((ok) => {
           if (!ok) return;
-          // Thẻ phía trên tự tải lại qua sự kiện "người dùng đổi" (useUserAction) — không gọi thêm ở đây.
+          // Thẻ phía trên tự tải lại qua sự kiện "người dùng đổi" (useUserAction), không gọi thêm ở đây.
           setReason('');
           setPicked(0);
         });

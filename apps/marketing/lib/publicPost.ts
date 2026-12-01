@@ -1,10 +1,7 @@
 import { cache } from 'react';
 
-// Xem trước bài cho link chia sẻ /p/:id — gọi GET /api/public/posts/:id phía server (cùng
-// BACKEND_API_URL như backendApi.ts, không lộ ra client bundle).
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? 'http://localhost:3000';
+import { getPublicResource } from './backendApi';
 
-// Deep link mở bài trong app — scheme "phominh" khai báo ở app.json của app Expo.
 export const APP_POST_DEEP_LINK = (id: string) => `phominh://post/${id}`;
 
 export interface PublicPostImage {
@@ -25,22 +22,13 @@ export interface PublicPost {
   commentCount: number;
 }
 
-// null = bài không tồn tại/đã hết hạn/bị gỡ (backend trả 404) hoặc không gọi được backend.
-// cache() để generateMetadata và trang dùng chung 1 lần gọi trong cùng request.
-export const getPublicPost = cache(async (id: string): Promise<PublicPost | null> => {
-  try {
-    const res = await fetch(`${BACKEND_API_URL}/api/public/posts/${encodeURIComponent(id)}`, {
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { data?: PublicPost };
-    return body.data ?? null;
-  } catch {
-    return null;
-  }
-});
+// null khi bài không tồn tại, hết hạn, bị gỡ (404) hoặc không gọi được backend.
+// cache() để generateMetadata và trang dùng chung 1 lần gọi.
+export const getPublicPost = cache((id: string): Promise<PublicPost | null> =>
+  getPublicResource<PublicPost>(`posts/${encodeURIComponent(id)}`),
+);
 
-// "26/10/2026 08:30" theo giờ Việt Nam — trang render phía server nên phải chốt múi giờ.
+// Render phía server nên phải chốt múi giờ Việt Nam.
 export function formatPostTime(iso: string): string {
   return new Intl.DateTimeFormat('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh',

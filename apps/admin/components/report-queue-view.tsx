@@ -17,9 +17,7 @@ import { STATUS_LABEL, STATUS_TONE } from '@/lib/reportLabels';
 
 type RenderContent = (report: ReportItem) => { node: ReactNode; canAct: boolean };
 
-// Khung dùng chung cho các hàng đợi report (B1/B2/B6) — phần nội dung
-// (ảnh bài đăng vs nội dung bình luận) do renderContent quyết định, phần hành động (duyệt/cảnh
-// cáo/gỡ-ẩn) giống hệt nhau. Lọc, tìm và phân trang chạy ở server (useReportQueue).
+// Lọc, tìm và phân trang chạy ở server (useReportQueue).
 export function ReportQueueView({
   endpoint,
   severeActionLabel,
@@ -107,7 +105,7 @@ function QueueUndoBar({ decisions }: { decisions: ReturnType<typeof useReportDec
 const EMPTY_BOX =
   'border-border rounded-2xl border bg-white p-10 text-center text-sm text-stone-600';
 
-// Phân biệt "hàng đợi trống" với "có report nhưng không cái nào khớp bộ lọc" (kèm nút xoá lọc ngay tại chỗ).
+// Phân biệt hàng đợi trống với có report nhưng không cái nào khớp bộ lọc.
 function QueueList({
   page,
   filtered,
@@ -152,8 +150,6 @@ function ReportRow({
 }) {
   const { node, canAct } = renderContent(report);
 
-  // Đầu thẻ: trạng thái · lý do · lúc báo cáo, nút xử lý ngay bên phải (không phải nhìn qua cột khác). Dưới: lời người
-  // báo cáo (nếu có) và nội dung bị báo cáo dạng gọn.
   return (
     <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
       <header className="bg-stone-25 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-stone-200 px-4 py-2.5">

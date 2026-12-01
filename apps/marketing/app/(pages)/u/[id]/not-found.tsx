@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import { BRAND } from '../../../../lib/constants';
 
-// Hồ sơ không tồn tại hoặc tài khoản không còn hoạt động — backend trả 404 cho cả 2 trường hợp.
 export default function SharedProfileNotFound() {
   return (
     <main className="mx-auto max-w-[620px] px-4 pb-[90px] pt-16 text-center sm:px-6">
@@ -15,7 +14,7 @@ export default function SharedProfileNotFound() {
       </p>
       <Link
         href="/"
-        className="from-primary mt-7 inline-block rounded-2xl bg-gradient-to-br to-[#1A4794] px-6 py-3.5 text-base font-bold text-white no-underline"
+        className="from-primary to-primary-dark mt-7 inline-block rounded-2xl bg-gradient-to-br px-6 py-3.5 text-base font-bold text-white no-underline"
       >
         Về trang chủ {BRAND}
       </Link>

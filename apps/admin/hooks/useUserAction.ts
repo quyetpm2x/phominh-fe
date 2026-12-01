@@ -4,10 +4,10 @@ import { useAdminErrorText } from '@/hooks/useAdminResource';
 import { adminFetch } from '@/lib/adminApi';
 import { userActionRequest, type UserAction } from '@/lib/user-action-request';
 
-/** Phát khi 1 người dùng vừa bị đổi (khoá, CTV…) để bảng C1 và modal hồ sơ đang mở cùng tải lại. */
+/** Phát khi 1 người dùng vừa bị đổi để bảng danh sách và modal hồ sơ đang mở cùng tải lại. */
 export const USER_CHANGED_EVENT = 'admin-user-changed';
 
-/** Nghe sự kiện người dùng đổi; `userId` null = nghe mọi người (bảng danh sách). */
+/** `userId` null = nghe mọi người. */
 export function useOnUserChanged(userId: string | null, onChange: () => void) {
   const latest = React.useRef(onChange);
   latest.current = onChange;
@@ -21,7 +21,6 @@ export function useOnUserChanged(userId: string | null, onChange: () => void) {
   }, [userId]);
 }
 
-// Chạy 1 thao tác lên người dùng; xong thì báo cho các màn đang hiện người đó tải lại.
 export function useUserAction(userId: string) {
   const errorText = useAdminErrorText();
   const [running, setRunning] = React.useState(false);

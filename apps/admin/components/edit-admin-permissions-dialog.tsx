@@ -6,7 +6,7 @@ import { LoadingButton } from '@/components/admin-loading';
 import { PermissionGroups, usePermissionSelection } from '@/components/permission-groups';
 import type { AdminAccountItem, PermissionOption } from '@/hooks/useAdminAccounts';
 
-// Sửa/thu hồi quyền admin đã cấp (tai-lieu-chuc-nang.md #112) — tick lại rồi lưu THẲNG (thay toàn bộ, không cộng dồn).
+// Lưu thay toàn bộ tập quyền, không cộng dồn.
 export function EditAdminPermissionsDialog({
   admin,
   permissions,
@@ -19,7 +19,7 @@ export function EditAdminPermissionsDialog({
   permissions: PermissionOption[];
   saving: boolean;
   error: string | null;
-  /** Trả về true khi lưu xong — hộp thoại tự đóng (có hiệu ứng). */
+  /** Trả true khi lưu xong để hộp thoại tự đóng. */
   onSave: (permissionKeys: string[]) => Promise<boolean>;
   onClose: () => void;
 }) {

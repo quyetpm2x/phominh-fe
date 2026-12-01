@@ -1,6 +1,7 @@
 import { BarList } from '@/app/(dashboard)/analytics/_components/bar-list';
 import { ReportPanel } from '@/app/(dashboard)/analytics/_components/report-panel';
 import type { UserActivityOverview } from '@/hooks/useUserActivityOverview';
+import { formatCount } from '@/lib/number-format';
 import {
   ACTIVE_DAYS_LABEL,
   PLATFORM_LABEL,
@@ -9,20 +10,16 @@ import {
   percentOf,
 } from '@/lib/user-activity-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-
-/** Nhóm → dòng BarList: số + tỉ lệ trên tổng, thanh so với nhóm lớn nhất. */
 function rows(items: { key: string; count: number }[], labels: Record<string, string>) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
   const max = Math.max(1, ...items.map((item) => item.count));
   return items.map((item) => ({
     label: labels[item.key] ?? item.key,
-    value: `${num(item.count)} · ${percentOf(item.count, total)}`,
+    value: `${formatCount(item.count)} · ${percentOf(item.count, total)}`,
     ratio: item.count / max,
   }));
 }
 
-// Các phân bố phụ của G9: độ thường xuyên, thời lượng mỗi lượt, tham gia nội dung, thiết bị.
 export function ActivityBreakdowns({ data, days }: { data: UserActivityOverview; days: number }) {
   const closed = data.sessionLengths.reduce((sum, item) => sum + item.count, 0);
   const returning = data.activeDays
@@ -48,7 +45,7 @@ export function ActivityBreakdowns({ data, days }: { data: UserActivityOverview;
       </ReportPanel>
       <ReportPanel
         title="Thời lượng mỗi lượt"
-        description={`Tính trên ${num(closed)} lượt đã đóng; ${num(data.unclosedSessions)} lượt app bị tắt ngang không biết thời lượng nên không tính.`}
+        description={`Tính trên ${formatCount(closed)} lượt đã đóng; ${formatCount(data.unclosedSessions)} lượt app bị tắt ngang không biết thời lượng nên không tính.`}
         aside={
           <Headline
             value={
@@ -101,7 +98,7 @@ function ContributorsPanel({ data }: { data: UserActivityOverview }) {
         empty="Chưa có ai hoạt động."
         items={items.map((item) => ({
           label: item.label,
-          value: `${num(item.count)} · ${percentOf(item.count, active)}`,
+          value: `${formatCount(item.count)} · ${percentOf(item.count, active)}`,
           ratio: active > 0 ? item.count / active : 0,
         }))}
       />
@@ -109,7 +106,6 @@ function ContributorsPanel({ data }: { data: UserActivityOverview }) {
   );
 }
 
-/** Con số chốt ở góc phải mỗi thẻ — đọc nhanh không cần nhìn từng thanh. */
 function Headline({ value, caption }: { value: string; caption: string }) {
   return (
     <div className="text-right">

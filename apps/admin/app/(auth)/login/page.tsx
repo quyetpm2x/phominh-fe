@@ -7,9 +7,6 @@ import { LoginOtpDialog } from '@/components/login-otp-dialog';
 import { useAdminLogin } from '@/hooks/useAdminLogin';
 import { FIELD, FIELD_LABEL } from '@/lib/field-styles';
 
-// Đăng nhập admin — A1 (tài liệu nghiệp vụ). Nối backend thật (POST /api/admin/auth/sessions, AdminService.login — bcrypt +
-// JWT ký riêng). Tài khoản đã bật xác thực 2 lớp: bước 2 là modal 6 ô mã (LoginOtpDialog), mã kiểm tra thật ở
-// AdminTotpService.assertLoginCode. Luồng + trạng thái ở useAdminLogin.
 export default function LoginPage() {
   const login = useAdminLogin();
   if (login.checkingSession)
@@ -50,7 +47,6 @@ export default function LoginPage() {
 
 function LoginBrandPanel() {
   return (
-    // Màn hẹp chỉ giữ form; khối giới thiệu chỉ hiện từ lg để không chiếm chỗ của ô nhập.
     <div className="admin-login-brand hidden w-5/12 flex-col px-12 py-11 text-white lg:flex">
       <div className="flex items-center gap-3">
         <div
@@ -147,8 +143,8 @@ function PasswordField({ value, onChange }: { value: string; onChange: (v: strin
       <label htmlFor="admin-password" className={FIELD_LABEL}>
         Mật khẩu
       </label>
-      {/* Khung bao mang viền + trạng thái focus giống mọi ô nhập (FIELD); ô bên trong tắt vòng focus chung (focus-visible:
-          outline-none — `outline-none` thường thua quy tắc focus trong globals.css) để không vẽ khung thứ 2. */}
+      {/* Ô bên trong tắt vòng focus bằng focus-visible: vì `outline-none` thường thua quy tắc focus
+          trong globals.css. */}
       <div className="border-input focus-within:border-primary focus-within:ring-primary-soft-200 flex items-center gap-2 rounded-lg border bg-white pl-3 pr-1.5 focus-within:ring-2 hover:border-stone-700">
         <input
           id="admin-password"

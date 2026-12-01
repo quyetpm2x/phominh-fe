@@ -1,7 +1,7 @@
 import { circleRing, distanceKm } from './geo.ts';
 
 export interface DensityCell {
-  /** Tâm ô lưới — không phải vị trí của ai. */
+  /** Tâm ô lưới, không phải vị trí của ai. */
   lat: number;
   lng: number;
   users: number;
@@ -26,20 +26,18 @@ export interface MapArea {
 const MIN_RADIUS_PX = 6;
 const MAX_RADIUS_PX = 28;
 
-/** Bán kính chấm (px) theo căn bậc hai số người — diện tích chấm tỉ lệ với số người, ô đông nhất to nhất. */
+/** Theo căn bậc hai số người để diện tích chấm tỉ lệ với số người. */
 export function dotRadius(users: number, maxUsers: number): number {
   if (maxUsers <= 0) return MIN_RADIUS_PX;
   const ratio = Math.sqrt(Math.min(users, maxUsers) / maxUsers);
   return Math.round(MIN_RADIUS_PX + (MAX_RADIUS_PX - MIN_RADIUS_PX) * ratio);
 }
 
-/** Độ đậm màu chấm theo tỉ lệ số người so với ô đông nhất (0,35 → 0,85). */
 export function dotOpacity(users: number, maxUsers: number): number {
   if (maxUsers <= 0) return 0.35;
   return Math.round((0.35 + 0.5 * Math.min(users / maxUsers, 1)) * 100) / 100;
 }
 
-/** Khu thí điểm gần nhất có chứa tâm ô, không nằm trong khu nào thì null. */
 export function areaOfCell(cell: DensityCell, areas: readonly MapArea[]): MapArea | null {
   let best: { area: MapArea; km: number } | null = null;
   for (const area of areas) {
@@ -49,7 +47,7 @@ export function areaOfCell(cell: DensityCell, areas: readonly MapArea[]): MapAre
   return best?.area ?? null;
 }
 
-/** Khung bản đồ ôm mọi ô có người, dạng MapLibre [[tây, nam], [đông, bắc]]; chưa có ô nào thì null. */
+/** Dạng MapLibre [[tây, nam], [đông, bắc]]; chưa có ô nào thì null. */
 export function densityBounds(
   cells: readonly DensityCell[],
 ): [[number, number], [number, number]] | null {
@@ -62,7 +60,6 @@ export function densityBounds(
   ];
 }
 
-/** Chấm mật độ dạng GeoJSON cho MapLibre: bán kính, độ đậm và khu thí điểm tính sẵn trong properties. */
 export function densityFeatures(cells: readonly DensityCell[], areas: readonly MapArea[]) {
   const maxUsers = Math.max(0, ...cells.map((c) => c.users));
   return {
@@ -81,7 +78,7 @@ export function densityFeatures(cells: readonly DensityCell[], areas: readonly M
   };
 }
 
-/** Vòng khu thí điểm thành đa giác GeoJSON để vẽ viền đúng bán kính thật trên mọi mức phóng. */
+/** Đa giác để viền đúng bán kính thật ở mọi mức phóng. */
 export function areaRings(areas: readonly MapArea[]) {
   return {
     type: 'FeatureCollection' as const,

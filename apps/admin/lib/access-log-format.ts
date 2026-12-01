@@ -1,5 +1,4 @@
-// Log truy cập dữ liệu nhạy cảm (F3): đổi dataType của backend thành câu tiếng Việt + mức độ nhạy cảm, gộp các lần xem lặp
-// lại liên tiếp, lọc chữ phía client. Không import runtime file lib khác để test node --test nạp trực tiếp được.
+// Không import runtime file lib khác để node --test nạp trực tiếp được.
 import type { Tone } from './types';
 
 export interface AuditLogItem {
@@ -13,13 +12,10 @@ export interface AuditLogItem {
 }
 
 export interface DataTypeMeta {
-  /** Tên loại dữ liệu cho tab lọc. */
   label: string;
-  /** Câu hành động hiện ở đầu dòng log. */
   action: string;
-  /** Nhãn ngắn của đối tượng (đứng trước mã). */
   target: string;
-  /** Mức nhạy cảm: tin nhắn riêng / lộ danh tính ẩn danh nặng hơn xem hồ sơ. */
+  /** Tin nhắn riêng và lộ danh tính ẩn danh nặng hơn xem hồ sơ. */
   tone: Tone;
 }
 
@@ -58,7 +54,7 @@ export function dataTypeMeta(dataType: string): DataTypeMeta {
   );
 }
 
-// Lý do do hệ thống tự ghi (mở modal hồ sơ) — hiện nhạt, không đặt trong ngoặc kép như lý do admin tự gõ.
+// Lý do hệ thống tự ghi khi mở modal hồ sơ: hiện nhạt, không đặt trong ngoặc kép như lý do admin gõ.
 const SYSTEM_REASONS = new Set(['Mở hồ sơ người dùng từ web admin']);
 
 export function isSystemReason(reason: string | null): boolean {
@@ -71,8 +67,8 @@ export interface AccessLogEntry extends AuditLogItem {
 }
 
 /**
- * Gộp các dòng liên tiếp cùng admin + loại + đối tượng + lý do thành 1 dòng kèm danh sách giờ. Danh sách đã sắp mới nhất
- * trước nên chỉ gộp các lần nằm sát nhau — không lần nào bị giấu, chỉ đọc gọn hơn.
+ * Gộp các dòng liền nhau cùng admin, loại, đối tượng và lý do. Chỉ gộp các lần nằm sát nhau
+ * nên không lần xem nào bị giấu.
  */
 export function collapseRepeats(logs: readonly AuditLogItem[]): AccessLogEntry[] {
   const out: AccessLogEntry[] = [];

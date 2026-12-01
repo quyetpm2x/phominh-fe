@@ -1,11 +1,11 @@
-// Định dạng cho G9 (Hoạt động người dùng). Thuần, không import gì — test chạy thẳng bằng node --test.
+// Không import gì để node --test nạp trực tiếp được.
 
 const num = (value: number, digits = 0) =>
   value.toLocaleString('vi-VN', { maximumFractionDigits: digits });
 
 export type DeltaTone = 'up' | 'down' | 'flat' | 'none';
 
-/** So với kỳ trước: "+160%" / "−12%" / "Không đổi"; kỳ trước 0 thì không so được (tone none). */
+/** Kỳ trước bằng 0 thì không so được (tone none). */
 export function delta(current: number, previous: number): { text: string; tone: DeltaTone } {
   if (previous <= 0) return { text: current > 0 ? 'Kỳ trước chưa có' : '—', tone: 'none' };
   const percent = Math.round(((current - previous) / previous) * 100);
@@ -15,13 +15,11 @@ export function delta(current: number, previous: number): { text: string; tone: 
     : { text: `−${num(Math.abs(percent))}%`, tone: 'down' };
 }
 
-/** Phút → "45 phút" / "29,9 giờ". */
 export function durationLabel(minutes: number): string {
   if (minutes < 60) return `${num(minutes, 1)} phút`;
   return `${num(minutes / 60, 1)} giờ`;
 }
 
-/** Tỉ lệ phần/tổng dạng "46%"; tổng 0 → "—". */
 export function percentOf(part: number, whole: number): string {
   return whole > 0 ? `${num(Math.round((part / whole) * 100))}%` : '—';
 }
@@ -48,23 +46,19 @@ export const PLATFORM_LABEL: Record<string, string> = {
   unknown: 'Không rõ (bản app cũ)',
 };
 
-/** Thứ ISO 1..7 → nhãn ngắn. */
 export const WEEKDAY_SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-/** Mức đậm 0..4 của 1 ô bản đồ nhiệt (0 = trống). Chia theo tỉ lệ so với ô cao nhất, ô có số luôn ≥ 1. */
+/** Mức 0..4 theo tỉ lệ so với ô cao nhất; ô có số luôn từ mức 1. */
 export function heatLevel(count: number, max: number): 0 | 1 | 2 | 3 | 4 {
   if (count <= 0 || max <= 0) return 0;
   return Math.min(4, Math.max(1, Math.ceil((count / max) * 4))) as 1 | 2 | 3 | 4;
 }
 
 /**
- * Khoảng số lượt của từng mức đậm (khớp heatLevel): mức 0 = "0", mức k = (k−1)/4·max < lượt ≤ k/4·max. Mức không có số
- * nguyên nào (max nhỏ) thì bỏ. VD max 13 → 0 · 1–3 · 4–6 · 7–9 · 10–13.
+ * Khoảng lượt của từng mức, khớp heatLevel: mức k gồm (k−1)/4·max < lượt ≤ k/4·max.
+ * Mức không chứa số nguyên nào (max nhỏ) thì bỏ.
  */
-/**
- * Số gọn tối đa ~5 ký tự để vừa 1 ô bản đồ nhiệt: 950 · 1,2N · 12N · 123N · 1,2Tr. Số đầy đủ vẫn có trong bong bóng / bản
- * đọc màn hình.
- */
+/** Tối đa khoảng 5 ký tự để vừa 1 ô; số đầy đủ có trong bong bóng và bản đọc màn hình. */
 export function cellNumber(value: number): string {
   const units: [number, string][] = [
     [1e6, 'Tr'],

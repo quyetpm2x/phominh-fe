@@ -16,8 +16,8 @@ import {
 
 export type { PayoutFilters, PayoutStatus };
 
-// Lệnh rút của tài khoản đã xoá hẳn vẫn giữ (chứng từ tiền) nhưng ẩn danh: userId / SĐT / ngân hàng = null,
-// userName = "Tài khoản đã xoá".
+// Lệnh rút của tài khoản đã xoá hẳn vẫn giữ làm chứng từ nhưng ẩn danh:
+// userId / SĐT / ngân hàng = null, userName = "Tài khoản đã xoá".
 export interface AdminPayoutItem {
   id: string;
   userId: string | null;
@@ -27,7 +27,7 @@ export interface AdminPayoutItem {
   source: 'leaderboard' | 'referral';
   status: PayoutStatus;
   bankCode: string | null;
-  /** "•••• 6789" — số đầy đủ phải bấm xem (usePayoutAccountReveal, có ghi nhật ký). */
+  /** Chỉ 4 số cuối; số đầy đủ phải bấm xem và có ghi nhật ký. */
   accountNumberMasked: string | null;
   accountHolderName: string | null;
   providerTransactionId: string | null;
@@ -43,10 +43,8 @@ interface PayoutPage {
   pageSize: number;
 }
 
-// Hàng đợi duyệt chi hộ (tai-lieu-chuc-nang.md #115), phân trang số 30 dòng (?page= trên URL); lọc theo trạng thái,
-// nguồn tiền, ô tìm — đổi bộ lọc → trang 1. Mỗi
-// bộ lọc + trang cache riêng: chuyển qua lại giữa các trang đã xem không gọi lại API. Duyệt & chi xong thì sửa dòng đó tại
-// chỗ bằng kết quả server và đánh dấu mọi danh sách rút tiền khác (bộ lọc / trang / lịch sử từng người) đã cũ.
+// Mỗi bộ lọc + trang cache riêng. Duyệt & chi xong thì sửa dòng tại chỗ bằng kết quả server
+// và đánh dấu mọi danh sách rút tiền khác (bộ lọc, trang, lịch sử từng người) đã cũ.
 export function useAdminPayouts() {
   const errorText = useAdminErrorText();
   const [page, setPage] = useUrlPage();
@@ -78,7 +76,7 @@ export function useAdminPayouts() {
         }));
       } catch (err) {
         setActionError(errorText(err));
-        // Lỗi có thể đến SAU khi server đã đổi trạng thái (cổng chi hộ báo lỗi) — tải lại cho chắc.
+        // Cổng chi hộ có thể báo lỗi sau khi server đã đổi trạng thái, nên tải lại cho chắc.
         void reload();
       } finally {
         invalidateQueries((other) => isStalePayoutList(other, path));

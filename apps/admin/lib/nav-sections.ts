@@ -1,12 +1,12 @@
 import { NAV, itemAllowed, type NavItem } from './nav.ts';
 import type { ScreenId } from './types';
 
-// Sidebar gọn: ~10 mục thay cho 30+ màn. Mỗi mục là 1 NHÓM tính năng liên quan; các màn trong nhóm hiện thành tab
-// ở đầu trang. URL, quyền từng màn (NAV) giữ nguyên — đây chỉ là lớp gom hiển thị.
+// Lớp gom hiển thị cho sidebar: mỗi mục là 1 nhóm màn, các màn trong nhóm hiện thành tab.
+// URL và quyền từng màn vẫn theo NAV.
 
 export interface SectionTabDef {
   label: string;
-  /** Màn thuộc tab; tab mở màn đầu tiên admin được xem. Tab "Báo cáo" gom G1–G8 (đã có tab con riêng). */
+  /** Tab mở màn đầu tiên admin được xem. */
   screens: ScreenId[];
 }
 
@@ -135,7 +135,7 @@ export interface Section {
   href: string;
   tabs: SectionTab[];
   hideTabs: boolean;
-  /** Mọi màn admin được xem trong nhóm — dùng cộng số việc chờ và xác định mục đang mở. */
+  /** Dùng để cộng số việc chờ và xác định mục đang mở. */
   screens: ScreenId[];
 }
 
@@ -145,7 +145,7 @@ const ITEMS = new Map<ScreenId, NavItem>(
   NAV.flatMap((group) => group.items).map((item) => [item.id, item]),
 );
 
-/** Nhóm/tab theo quyền: tab không còn màn nào được xem thì bỏ, nhóm không còn tab thì bỏ. */
+/** Bỏ tab không còn màn nào được xem, bỏ nhóm không còn tab. */
 export function visibleSections(access: Access): { label: string; sections: Section[] }[] {
   return SECTION_GROUPS.map((group) => ({
     label: group.label,
@@ -181,7 +181,6 @@ export function sectionOf(
   return groups.flatMap((g) => g.sections).find((s) => s.screens.includes(screen));
 }
 
-/** Hàng tab đầu trang chỉ hiện khi nhóm có từ 2 tab trở lên và không tắt tab. */
 export function showsSectionTabs(section: Section | undefined): section is Section {
   return !!section && !section.hideTabs && section.tabs.length > 1;
 }

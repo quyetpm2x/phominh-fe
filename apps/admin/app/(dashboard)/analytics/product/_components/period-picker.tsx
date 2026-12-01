@@ -4,7 +4,6 @@ import { cn } from '@pho-minh/ui';
 
 import { TabIndicator } from '@/components/tab-indicator';
 
-// Chọn kỳ cho 1 khối (góc phải tiêu đề), nền trắng trượt theo lựa chọn. Tiền thưởng thêm lựa chọn "Tất cả".
 export function PeriodPicker<T extends string | number | null>({
   value,
   options,

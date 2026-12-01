@@ -8,8 +8,6 @@ import { QueueList } from '@/components/dashboard/queue-list';
 import { TodayStrip } from '@/components/dashboard/today-strip';
 import { useAppHealth } from '@/hooks/useAppHealth';
 
-// Dashboard tổng quan — A2 (tài liệu nghiệp vụ, mục 85). Dữ liệu thật; không có thì hiện "—". Thứ tự đọc: hôm nay ra
-// sao → hoạt động mỗi ngày → việc cần làm → sức khoẻ app → nội dung (G1, G2). Bản đồ mật độ là mục riêng (A8).
 export default function DashboardPage() {
   const health = useAppHealth();
   return (

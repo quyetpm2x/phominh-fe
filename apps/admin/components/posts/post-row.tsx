@@ -6,17 +6,16 @@ import { AppAvatar } from '@/components/app-avatar';
 import { Pill } from '@/components/pill';
 import type { AdminPostListItem } from '@/hooks/useAdminPosts';
 import { formatDateTime } from '@/lib/format-time';
+import { formatCount } from '@/lib/number-format';
 import { postTypeLabel } from '@/lib/post-extras-format';
 import { postedAt } from '@/lib/post-list';
 import { POST_TOPIC_LABELS } from '@/lib/post-topics';
 
-// Cột: bài đăng · tác giả · tương tác · đăng lúc. Cố định độ rộng cột phụ để nội dung chiếm phần còn lại.
+// Cố định độ rộng cột phụ để cột nội dung chiếm phần còn lại.
 export const POST_GRID =
   'grid grid-cols-[minmax(0,1fr)_minmax(0,13rem)_7.5rem_5.5rem] items-center gap-4';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-
-// Cả dòng là 1 nút mở modal chi tiết (PostDetailModal) — link tác giả, mã người đăng, nút chép đã có trong modal.
+// Cả dòng là 1 nút mở modal; link tác giả và nút chép đã có trong modal nên không lồng ở đây.
 export function PostRow({ post: p, onSelect }: { post: AdminPostListItem; onSelect: () => void }) {
   const { date, time } = postedAt(p.createdAt);
   return (
@@ -67,7 +66,7 @@ const HEART =
 const BUBBLE =
   'M3 4.5A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5v5a1.5 1.5 0 0 1-1.5 1.5H7l-3 2.5V11h.5A1.5 1.5 0 0 1 3 9.5v-5Z';
 
-// Tym + bình luận dạng icon gọn; số 0 nhạt hẳn để mắt chỉ dừng ở bài có tương tác.
+// Số 0 nhạt hẳn để mắt chỉ dừng ở bài có tương tác.
 function Engagement({ post: p }: { post: AdminPostListItem }) {
   const items = [
     { label: 'lượt thích', value: p.voteCount, path: HEART },
@@ -78,7 +77,7 @@ function Engagement({ post: p }: { post: AdminPostListItem }) {
       {items.map((item) => (
         <span
           key={item.label}
-          title={`${num(item.value)} ${item.label}`}
+          title={`${formatCount(item.value)} ${item.label}`}
           className={cn(
             'inline-flex items-center gap-1',
             item.value ? 'text-stone-800' : 'text-stone-300',
@@ -95,7 +94,7 @@ function Engagement({ post: p }: { post: AdminPostListItem }) {
           >
             <path d={item.path} />
           </svg>
-          <span className={item.value ? 'font-semibold' : ''}>{num(item.value)}</span>
+          <span className={item.value ? 'font-semibold' : ''}>{formatCount(item.value)}</span>
           <span className="sr-only">{item.label}</span>
         </span>
       ))}
@@ -103,7 +102,6 @@ function Engagement({ post: p }: { post: AdminPostListItem }) {
   );
 }
 
-// Dòng phụ: trạng thái (chỉ khi không còn hiện), loại bài, chủ đề, ẩn danh, GIF, giờ sự kiện, bài khởi động.
 function PostMeta({ post: p }: { post: AdminPostListItem }) {
   const typeLabel = postTypeLabel(p.postType);
   const parts = [

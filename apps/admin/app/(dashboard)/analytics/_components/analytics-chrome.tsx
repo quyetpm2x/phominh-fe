@@ -21,8 +21,7 @@ const TABS: readonly { id: AnalyticsTab; label: string }[] = [
   { id: 'G8', label: 'Chi phí' },
 ];
 
-// Thanh tab (gạch chân) + bộ lọc thật cùng 1 hàng. Chỉ hiện bộ lọc mà tab đó thật sự dùng, để không ai tưởng đang xem
-// số đã lọc.
+// Chỉ hiện bộ lọc mà tab đó thật sự dùng, để không ai tưởng đang xem số đã lọc.
 export function AnalyticsChrome({
   current,
   range = false,

@@ -9,11 +9,8 @@ import {
   LOW_SAMPLE_SESSIONS,
   percentDelta,
 } from '@/lib/fresh-feed';
+import { formatCount } from '@/lib/number-format';
 
-const fmt = (n: number) => n.toLocaleString('vi-VN');
-
-// Cột tóm tắt bên trái biểu đồ: con số chính, đạt / chưa đạt mục tiêu (biểu tượng + chữ, không chỉ màu), so với kỳ
-// trước, số lượt mở app làm mẫu và cảnh báo khi mẫu còn ít.
 export function FreshFeedSummary({ data }: { data: FreshFeedRate }) {
   const delta = percentDelta(data.percentage, data.previous?.percentage ?? null);
   return (
@@ -27,8 +24,10 @@ export function FreshFeedSummary({ data }: { data: FreshFeedRate }) {
         <div>
           <dt className="sr-only">Số lượt</dt>
           <dd className="tabular-nums text-stone-700">
-            <span className="font-semibold text-stone-900">{fmt(data.sessionsWithNewPost)}</span> /{' '}
-            {fmt(data.totalSessions)} lượt mở app trong {data.days} ngày gần nhất
+            <span className="font-semibold text-stone-900">
+              {formatCount(data.sessionsWithNewPost)}
+            </span>{' '}
+            / {formatCount(data.totalSessions)} lượt mở app trong {data.days} ngày gần nhất
           </dd>
         </div>
         <div>
@@ -47,15 +46,14 @@ export function FreshFeedSummary({ data }: { data: FreshFeedRate }) {
       </dl>
       {data.totalSessions > 0 && data.totalSessions < LOW_SAMPLE_SESSIONS ? (
         <p className="border-admin-amber-soft-border bg-admin-amber-soft text-admin-amber-text rounded-lg border px-3 py-2 text-xs">
-          Mới có {fmt(data.totalSessions)} lượt mở app — tỉ lệ còn dao động mạnh, đọc như xu hướng
-          sơ bộ.
+          Mới có {formatCount(data.totalSessions)} lượt mở app — tỉ lệ còn dao động mạnh, đọc như xu
+          hướng sơ bộ.
         </p>
       ) : null}
     </div>
   );
 }
 
-/** Đạt / dưới mục tiêu — biểu tượng + chữ, không chỉ màu (dùng cả ở thẻ G1 trên Dashboard). */
 export function FreshFeedStatusPill({ percent }: { percent: number | null }) {
   const status = freshFeedStatus(percent);
   if (status === 'none') {

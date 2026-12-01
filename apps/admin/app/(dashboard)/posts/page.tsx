@@ -13,9 +13,7 @@ import { usePostsList } from '@/hooks/usePostsList';
 import { fetchedAtLabel } from '@/lib/payout-list';
 import { totalLabel } from '@/lib/post-list';
 
-// Quản lý bài đăng J1 (tai-lieu-chuc-nang.md mục 120). Phân trang con trỏ: mỗi lần "Xem thêm" chỉ đọc 30 bài kế theo index,
-// không đếm lại tổng (bảng triệu bài vẫn nhanh như bảng trăm bài). Mỗi bộ lọc cache riêng, chỉ tải lại khi bấm Tải lại;
-// ẩn / bỏ ẩn trong modal xong thì chỉ tải lại đúng bài đó.
+// Phân trang con trỏ, không đếm lại tổng để bảng lớn vẫn nhanh.
 export default function PostsPage() {
   const list = usePostsList();
   const [openPostId, setOpenPostId] = useState<string | null>(null);
@@ -66,7 +64,7 @@ export default function PostsPage() {
           postId={openPostId}
           onClose={(changed) => {
             setOpenPostId(null);
-            // Chỉ xem rồi đóng thì không gọi gì; có thao tác thì tải lại đúng bài đó.
+            // Chỉ xem rồi đóng thì không tải lại.
             if (changed) void list.refreshPost(openPostId);
           }}
         />

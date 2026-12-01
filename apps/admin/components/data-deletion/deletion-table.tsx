@@ -28,7 +28,6 @@ const date = (value: string | Date) =>
     year: 'numeric',
   });
 
-// Bảng yêu cầu xoá (F2), đã xếp gần hạn nhất trước. Tên bấm mở hồ sơ; "Xoá ngay" hỏi xác nhận rồi mới gọi API.
 export function DeletionTable(props: {
   rows: PendingDeletionItem[];
   pendingId: string | null;

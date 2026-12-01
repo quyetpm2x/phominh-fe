@@ -8,12 +8,11 @@ import {
   latencyTone,
   serverErrorTone,
 } from '@/lib/app-health-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
-const ms = (value: number | null) => (value === null ? '—' : `${num(value)} ms`);
+const ms = (value: number | null) => (value === null ? '—' : `${formatCount(value)} ms`);
 
-// Ghi nhận mới của A2: thông báo đẩy đã gửi / được bấm, tốc độ + lỗi API phía server, sai số GPS lúc đăng bài. Số chỉ
-// có từ lúc bản backend / app mới bắt đầu ghi.
+// Số chỉ có từ lúc bản backend / app mới bắt đầu ghi.
 export function TelemetrySection({
   telemetry,
   period,
@@ -42,12 +41,12 @@ const pushRows = (push: Telemetry['push']): HealthRow[] => [
     label: 'Gửi thành công',
     value: formatRate(push.deliveryRate),
     tone: deliveryTone(push.deliveryRate),
-    hint: `${num(push.failed)} lượt lỗi`,
+    hint: `${formatCount(push.failed)} lượt lỗi`,
   },
   {
     label: 'Được bấm mở',
     value: formatRate(push.openRate),
-    hint: `${num(push.opened)} lượt bấm (app bản mới báo)`,
+    hint: `${formatCount(push.opened)} lượt bấm (app bản mới báo)`,
   },
 ];
 
@@ -73,7 +72,7 @@ const gpsRows = (gps: Telemetry['gps']): HealthRow[] => [
     tone: gpsTone(gps.poorRate),
     hint: 'Dễ lệch khu ở nơi nhà cao tầng',
   },
-  { label: 'Sai số trung vị', value: gps.medianM === null ? '—' : `${num(gps.medianM)} m` },
+  { label: 'Sai số trung vị', value: gps.medianM === null ? '—' : `${formatCount(gps.medianM)} m` },
 ];
 
 function TelemetryCards({ telemetry, period }: { telemetry: Telemetry; period: string }) {
@@ -82,17 +81,17 @@ function TelemetryCards({ telemetry, period }: { telemetry: Telemetry; period: s
     <div className="grid gap-4 md:grid-cols-3">
       <HealthCard
         title="Thông báo đã gửi"
-        note={`${num(push.sent + push.failed)} lượt gửi trong ${period}`}
+        note={`${formatCount(push.sent + push.failed)} lượt gửi trong ${period}`}
         rows={pushRows(push)}
       />
       <HealthCard
         title="Tốc độ API (server)"
-        note={`${num(api.requests)} request trong ${period}`}
+        note={`${formatCount(api.requests)} request trong ${period}`}
         rows={apiRows(api)}
       />
       <HealthCard
         title="Định vị lúc đăng bài"
-        note={`${num(gps.reported)} bài đăng từ vị trí hiện tại có báo sai số`}
+        note={`${formatCount(gps.reported)} bài đăng từ vị trí hiện tại có báo sai số`}
         rows={gpsRows(gps)}
       />
     </div>
@@ -122,7 +121,7 @@ function RouteTable({ title, routes }: { title: string; routes: ApiRoute[] }) {
                 <td className="max-w-[16rem] truncate py-1.5 font-mono text-[11px]" title={r.route}>
                   {r.route}
                 </td>
-                <td className="py-1.5 text-right">{num(r.requests)}</td>
+                <td className="py-1.5 text-right">{formatCount(r.requests)}</td>
                 <td className="py-1.5 text-right">{ms(r.avgMs)}</td>
                 <td className="py-1.5 text-right">{r.p95 ?? '—'}</td>
                 <td className="py-1.5 text-right">{formatRate(r.errorRate)}</td>

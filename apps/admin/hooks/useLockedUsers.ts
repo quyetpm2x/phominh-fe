@@ -33,8 +33,7 @@ interface LockedPage {
 
 const EMPTY_COUNTS: Record<LockedFilter, number> = { all: 0, restricted: 0, banned: 0 };
 
-// Tài khoản đang bị hạn chế / khoá (C5): tab + ô tìm + thời hạn, lọc và phân trang số 30 dòng ở server (?page= trên URL),
-// số đếm từng tab do server trả. Đổi lọc → trang 1. Xử lý ai đó (ở C5, C1 hay modal hồ sơ) thì tải lại trang đang xem.
+// Xử lý ai đó ở bất kỳ màn nào (kể cả modal hồ sơ) thì tải lại trang đang xem.
 export function useLockedUsers() {
   const [page, setPage] = useUrlPage();
   const [filters, setFiltersState] = React.useState<LockedFilters>(EMPTY_LOCKED_FILTERS);

@@ -7,13 +7,12 @@ import { ReportPanel } from '../report-panel';
 import { ActualCostDialog } from './actual-cost-dialog';
 
 import type { ActualCostRow } from '@/hooks/useCostEstimate';
-import { formatVnd } from '@/lib/analytics-format';
 import { currentVnMonth, monthLabel, sortMonthsDesc } from '@/lib/cost-format';
+import { formatVnd } from '@/lib/number-format';
 
 const COLUMNS = ['SMS', 'Lưu trữ', 'Bản đồ', 'Tổng', 'Người hoạt động', 'Mỗi người'];
 const CELL = 'px-5 py-3';
 
-// Chi phí thật admin nhập từ hoá đơn hằng tháng (khác phần ước tính phía trên). Nhập / sửa qua hộp thoại.
 export function ActualCosts({ rows, onSaved }: { rows: ActualCostRow[]; onSaved: () => void }) {
   const [editing, setEditing] = React.useState<string | null>(null);
   const open = (month = currentVnMonth()) => setEditing(month);

@@ -25,12 +25,11 @@ export const CHAPTERS = [
 
 export type ChapterId = (typeof CHAPTERS)[number]['id'];
 
-/** 1 chương của trang: số thứ tự + tên + câu hỏi chương trả lời; các khối biểu đồ bên dưới. */
 export function Chapter({ id, children }: { id: ChapterId; children: React.ReactNode }) {
   const index = CHAPTERS.findIndex((c) => c.id === id);
-  const chapter = CHAPTERS[index]!;
+  const chapter = CHAPTERS[index] ?? CHAPTERS[0];
   return (
-    // scroll-mt-36: bấm mục lục thì tiêu đề chương nằm dưới thanh lọc dính (cao tới ~120px khi xuống 2 hàng).
+    // scroll-mt-36 để tiêu đề nằm dưới thanh lọc dính (cao tới ~120px khi xuống 2 hàng).
     <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-36 flex-col gap-4">
       <header className="flex items-baseline gap-3 border-b border-stone-200 pb-2 pt-2">
         <span className="text-primary font-mono text-xs font-semibold">0{index + 1}</span>
@@ -46,7 +45,7 @@ export function Chapter({ id, children }: { id: ChapterId; children: React.React
   );
 }
 
-/** Nhãn phạm vi cho khối KHÔNG theo bộ lọc tuần / tháng / khu ở thanh trên — tránh đọc nhầm số. */
+/** Cho khối không theo bộ lọc ở thanh trên, tránh đọc nhầm số. */
 export function ScopeTag({ children }: { children: React.ReactNode }) {
   return (
     <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 ring-1 ring-inset ring-stone-200">

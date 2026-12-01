@@ -1,7 +1,17 @@
 export const USER_POST_ROW_HEIGHT = 92;
 const OVERSCAN = 3;
-/** Mỗi bài 1 dòng cao cố định 92px (đã gồm đường kẻ), DOM chỉ giữ những dòng gần viewport. */
-export function userPostWindow(count: number, columns: number, offset: number, viewport: number) {
+/** Mỗi dòng cao cố định 92px, đã gồm đường kẻ. */
+export function userPostWindow({
+  count,
+  columns,
+  offset,
+  viewport,
+}: {
+  count: number;
+  columns: number;
+  offset: number;
+  viewport: number;
+}) {
   const rows = Math.ceil(count / columns);
   const start = Math.min(rows, Math.max(0, Math.floor(offset / USER_POST_ROW_HEIGHT) - OVERSCAN));
   const end = Math.min(

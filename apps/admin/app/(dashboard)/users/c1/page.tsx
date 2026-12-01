@@ -10,24 +10,18 @@ import { USER_ROW_GRID, UserListRow } from '@/components/users/user-list-row';
 import { UserListToolbar } from '@/components/users/user-list-toolbar';
 import { useAdminUserModal } from '@/hooks/useAdminUserModal';
 import { useAdminUsersList, type AdminUserListItem } from '@/hooks/useAdminUsers';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useClampPage, useUrlPage } from '@/hooks/useUrlPage';
 import { useOnUserChanged } from '@/hooks/useUserAction';
 import { SEARCH_TOO_SHORT_TEXT, searchTooShort } from '@/lib/search-hint';
 import { countLabel } from '@/lib/total-count';
 import { DEFAULT_USER_FILTER, isFiltering, type UserListFilter } from '@/lib/user-list-query';
 
-/** Chữ tìm kiếm đợi ngừng gõ 300ms mới gọi server; lọc / sắp xếp áp ngay. */
 function useDebouncedFilter(filter: UserListFilter): UserListFilter {
-  const [query, setQuery] = React.useState(filter.query);
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(filter.query), 300);
-    return () => window.clearTimeout(timer);
-  }, [filter.query]);
+  const query = useDebouncedValue(filter.query);
   return React.useMemo(() => ({ ...filter, query }), [filter, query]);
 }
 
-// Danh sách người dùng (tai-lieu-chuc-nang.md #91): tìm, lọc theo trạng thái / thời gian tham gia / cộng tác viên, sắp
-// xếp — đều ở server. Bấm 1 dòng mở modal hồ sơ; nút ⋯ cuối dòng để hạn chế / khoá.
 export default function UsersC1Page() {
   const [filter, setFilter] = React.useState<UserListFilter>(DEFAULT_USER_FILTER);
   const [page, setPage] = useUrlPage();
@@ -35,8 +29,7 @@ export default function UsersC1Page() {
   const openUser = useAdminUserModal();
   const totalPages = Math.max(1, Math.ceil(list.total / list.pageSize));
   useOnUserChanged(null, () => void list.reload());
-  useClampPage(page, totalPages, list.users !== null && !list.loading, setPage);
-  // Đổi bộ lọc / sắp xếp → về trang 1.
+  useClampPage({ page, totalPages, ready: list.users !== null && !list.loading, setPage });
   const changeFilter = (next: (old: UserListFilter) => UserListFilter) => {
     setFilter(next);
     if (page !== 1) setPage(1);

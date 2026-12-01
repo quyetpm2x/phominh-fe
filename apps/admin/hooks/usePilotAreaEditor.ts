@@ -9,7 +9,7 @@ import { isLocationChange, type PilotAreaValue } from '@/lib/pilot-area-form';
 /** 'new' = đang mở form thêm khu; id = đang sửa khu đó; null = không mở form nào (mỗi lúc chỉ 1 form). */
 export type EditingTarget = 'new' | string | null;
 
-// Điều phối màn E2: mở/đóng form, hỏi xác nhận trước thay đổi lớn (đổi vùng, tắt khu) rồi mới gọi API.
+// Hỏi xác nhận trước thay đổi lớn (đổi vùng, tắt khu) rồi mới gọi API.
 export function usePilotAreaEditor() {
   const pilot = usePilotAreas();
   const [confirm, confirmDialog] = useConfirm();

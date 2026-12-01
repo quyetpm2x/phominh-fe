@@ -1,10 +1,9 @@
-// Hàm thuần cho hàng đợi report B1/B2/B6 (server lọc + phân trang con trỏ, 30 report/trang): đường dẫn theo bộ lọc, nối
-// trang, áp quyết định của admin tại chỗ (không tải lại cả hàng đợi), lựa chọn "Lý do". Test chạy thẳng bằng node --test.
+// Server lọc và phân trang con trỏ 30 report/trang; quyết định của admin được áp tại chỗ, không tải lại hàng đợi.
 
 import type { ReportItem, ReportStatus } from '../hooks/useReportQueue';
 
 export interface ReportFilter {
-  /** Tìm không dấu trong lời người báo cáo; dán UUID = đúng mã report / nội dung / người bị báo cáo. */
+  /** Tìm không dấu trong lời người báo cáo; dán UUID thì khớp đúng mã report, nội dung hoặc người bị báo cáo. */
   search: string;
   /** Lý do report chính xác; '' = mọi lý do. */
   reason: string;
@@ -23,7 +22,7 @@ export interface ReportPage {
   reasons: { reason: string; count: number | null }[] | null;
 }
 
-/** Bộ lọc → đường dẫn API (khoá cache). Tab "Tất cả" gửi status=all; server mặc định "Chờ xử lý". */
+/** Tab "Tất cả" gửi status=all vì server mặc định "Chờ xử lý". */
 export function reportQueuePath(
   endpoint: string,
   status: ReportStatus | undefined,
@@ -38,7 +37,7 @@ export function reportQueuePath(
   return `${endpoint}?${params.toString()}`;
 }
 
-/** Nối trang kế: giữ tổng + lý do của trang đầu (trang sau không tính lại), bỏ dòng trùng. */
+/** Giữ tổng và lý do của trang đầu, bỏ dòng trùng. */
 export function appendReportPage(current: ReportPage, next: ReportPage): ReportPage {
   const seen = new Set(current.items.map((item) => item.id));
   return {
@@ -50,15 +49,14 @@ export function appendReportPage(current: ReportPage, next: ReportPage): ReportP
 
 const targetOf = (report: ReportItem) => report.postId ?? report.commentId ?? report.messageId;
 
-/** Kết quả PATCH trạng thái; groupedCount = số report khác được áp cùng quyết định ("Xử lý cả nhóm"). */
+/** groupedCount: số report khác được áp cùng quyết định ("Xử lý cả nhóm"). */
 export interface ReportUpdateResult {
   id: string;
   status: ReportStatus;
   groupedCount?: number;
 }
 
-// Thẻ nào trong trang cũng bị "Xử lý cả nhóm" đổi theo: cùng nội dung, đang chờ — hoặc cả "Đã xử lý" khi hoàn tác gỡ
-// (khớp groupStatuses ở backend).
+// "Xử lý cả nhóm" đổi mọi thẻ cùng nội dung đang chờ, hoặc cả "Đã xử lý" khi hoàn tác gỡ (khớp groupStatuses ở backend).
 function inGroup(item: ReportItem, before: ReportItem, updated: ReportUpdateResult): boolean {
   if (!updated.groupedCount || item.id === before.id) return false;
   const target = targetOf(before);
@@ -68,9 +66,8 @@ function inGroup(item: ReportItem, before: ReportItem, updated: ReportUpdateResu
 }
 
 /**
- * Áp kết quả 1 quyết định vào trang đang xem: report không còn khớp tab trạng thái thì rời danh sách (tổng chính xác trừ
- * theo), còn khớp thì đổi trạng thái tại chỗ. Report vừa rời "Chờ xử lý" → các thẻ cùng nội dung bớt 1 report đang chờ.
- * "Xử lý cả nhóm": các thẻ trong nhóm đổi theo (rời tab như report chính), các thẻ cùng nội dung còn lại hết số đang chờ.
+ * Report không còn khớp tab thì rời danh sách, còn khớp thì đổi trạng thái tại chỗ.
+ * Report vừa rời "Chờ xử lý" làm các thẻ cùng nội dung bớt 1 report đang chờ.
  */
 export function applyReportUpdate(
   page: ReportPage,
@@ -95,7 +92,7 @@ export function applyReportUpdate(
     }
     return [item];
   });
-  // Tab "Chờ xử lý": cả nhóm (kể cả phần chưa tải) đều nằm trong tổng của tab nên trừ đủ.
+  // Tab "Chờ xử lý": cả nhóm, kể cả phần chưa tải, đều nằm trong tổng nên trừ đủ.
   const dropped = leaves && statusFilter === 'pending' ? 1 + (updated.groupedCount ?? 0) : removed;
   const total =
     page.total !== null && page.totalKind === 'exact'
@@ -104,15 +101,13 @@ export function applyReportUpdate(
   return { ...page, items, total };
 }
 
-/** "12 báo cáo" · "hơn 10.000 báo cáo"; '' khi chưa có tổng. */
 export function reportTotalLabel(page: ReportPage | null): string {
   if (!page || page.total === null) return '';
   const count = page.total.toLocaleString('vi-VN');
   return page.totalKind === 'atLeast' ? `hơn ${count} báo cáo` : `${count} báo cáo`;
 }
 
-/** Lựa chọn "Lý do" do server đếm cho tab đang xem (nhiều nhất trước). Lý do đang chọn mà không còn trong danh sách (vd
- * vừa đổi tab) vẫn được giữ để ô chọn không bị trống. */
+/** Lý do đang chọn mà không còn trong danh sách (vd vừa đổi tab) vẫn được giữ để ô chọn không trống. */
 export function reportReasonOptions(
   reasons: ReportPage['reasons'],
   selected: string,

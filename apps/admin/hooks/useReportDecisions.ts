@@ -17,13 +17,17 @@ const groupLine = (groupCount: number) =>
       ]
     : [];
 
-/** Hộp xác nhận cho từng quyết định — liệt kê hậu quả và có hoàn tác được không. */
-function confirmCopy(
-  decision: ReportDecision,
-  severeLabel: string,
-  restorable: boolean,
-  groupCount: number,
-) {
+function confirmCopy({
+  decision,
+  severeLabel,
+  restorable,
+  groupCount,
+}: {
+  decision: ReportDecision;
+  severeLabel: string;
+  restorable: boolean;
+  groupCount: number;
+}) {
   const list = (items: string[]) =>
     React.createElement(ConsequenceList, { items: [...items, ...groupLine(groupCount)] });
   if (decision === 'warn')
@@ -73,9 +77,8 @@ function confirmCopy(
   };
 }
 
-// Quyết định trên 1 report: xác nhận (trừ bác báo cáo — không làm mất gì) → gửi → với gỡ / ẩn thì hiện dải "Hoàn tác"
-// 10 giây. Hoàn tác = chuyển report sang "Đã bác", backend tự khôi phục đúng phần report đó đã gỡ. `groupCount` > 0 =
-// admin chọn "Xử lý cả nhóm" trên thẻ: gửi applyToGroup, hoàn tác cũng áp cho cả nhóm (để nội dung thật sự hiện lại).
+// Hoàn tác = chuyển report sang "Đã bác", backend tự khôi phục đúng phần report đó đã gỡ.
+// Xử lý cả nhóm thì hoàn tác cũng áp cho cả nhóm để nội dung thật sự hiện lại.
 export function useReportDecisions(props: {
   updateStatus: (reportId: string, input: UpdateStatusInput) => Promise<boolean>;
   severeLabel?: string;
@@ -99,7 +102,7 @@ export function useReportDecisions(props: {
 
   const decide = React.useCallback(
     async (reportId: string, decision: ReportDecision, groupCount = 0) => {
-      const copy = confirmCopy(decision, severeLabel, restorable, groupCount);
+      const copy = confirmCopy({ decision, severeLabel, restorable, groupCount });
       if (decision !== 'dismiss' && !(await confirm(copy))) return;
       const group = groupCount > 0 ? { applyToGroup: true } : {};
       if (decision === 'dismiss' || decision === 'undo') {

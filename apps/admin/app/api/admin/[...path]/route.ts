@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server';
 
 import { ADMIN_COOKIE, backendUrl, sameOrigin } from '@/lib/admin-session-server';
 
+const MAX_PROXY_BODY_CHARS = 1024 * 1024;
+const PROXY_TIMEOUT_MS = 30_000;
+
 async function proxy(request: Request, context: { params: Promise<{ path: string[] }> }) {
   if (!['GET', 'HEAD'].includes(request.method) && !sameOrigin(request))
     return NextResponse.json({ message: 'Origin không hợp lệ' }, { status: 403 });
@@ -14,7 +17,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   // Không nhận URL upstream từ client, không chuyển cookie hoặc Authorization do client tự gửi.
   const target = `${backendUrl()}/api/admin/${path.join('/')}?${new URL(request.url).searchParams}`;
   const body = ['GET', 'HEAD'].includes(request.method) ? undefined : await request.text();
-  if (body && body.length > 1024 * 1024)
+  if (body && body.length > MAX_PROXY_BODY_CHARS)
     return NextResponse.json({ message: 'Request quá lớn' }, { status: 413 });
   const response = await fetch(target, {
     method: request.method,
@@ -22,7 +25,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     cache: 'no-store',
     redirect: 'error',
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
   }).catch(() => null);
   if (!response)
     return NextResponse.json({ message: 'Không kết nối được máy chủ' }, { status: 502 });

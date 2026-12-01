@@ -4,7 +4,7 @@
 
 @import '@pho-minh/ui/src/styles/theme.css';
 
-/* Header dính phía trên (từ md): chừa chỗ để mục neo (#dk, #qrt…) và phần tử được focus không bị che. */
+/* Header dính từ md: chừa chỗ để mục neo và phần tử được focus không bị che. */
 html {
   scroll-padding-top: 1rem;
 }
@@ -15,8 +15,7 @@ html {
   }
 }
 
-/* Người dùng bật "giảm chuyển động": tắt hiệu ứng lặp vô hạn (trôi, nhấp nháy, vòng lan, vệt sáng)
-   và thay hiệu ứng trượt lên khi vào trang bằng mờ dần tại chỗ. */
+/* Giảm chuyển động: tắt hiệu ứng lặp vô hạn, thay trượt lên khi vào trang bằng mờ dần. */
 @media (prefers-reduced-motion: reduce) {
   .animate-pmfloat,
   .animate-pmpulse,

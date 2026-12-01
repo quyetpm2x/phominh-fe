@@ -11,8 +11,7 @@ import { LineChart } from '@/components/charts/line-chart';
 import type { UserActivityTrends } from '@/hooks/useUserActivityTrends';
 import { averageOf } from '@/lib/activity-trends-format';
 import { longDay, shortDay, tickIndexes } from '@/lib/fresh-feed';
-
-const num = (value: number) => value.toLocaleString('vi-VN');
+import { formatCount } from '@/lib/number-format';
 
 const METRICS = [
   { id: 'dau', label: 'Theo ngày', long: 'trong ngày' },
@@ -21,17 +20,16 @@ const METRICS = [
 ] as const;
 type Metric = (typeof METRICS)[number]['id'];
 
-/** Nhãn trục ngang thưa (tối đa 8) cho dãy ngày. */
+/** Tối đa 8 nhãn trục ngang. */
 export const ticksFor = (days: readonly string[]) => {
   const keep = new Set(tickIndexes(days.length, 8));
   return (i: number) => (keep.has(i) ? shortDay(days[i] ?? '') : '');
 };
 
-// Biểu đồ hoạt động: người hoạt động trong ngày / 7 ngày / 30 ngày cuốn chiếu tới từng ngày (xem 1 thước đo mỗi lần,
-// không chồng 3 đường khác thang).
+// Xem 1 thước đo mỗi lần, không chồng 3 đường khác thang.
 export function ActivityPanel({ activity }: { activity: UserActivityTrends['activity'] }) {
   const [metric, setMetric] = React.useState<Metric>('dau');
-  const info = METRICS.find((m) => m.id === metric)!;
+  const info = METRICS.find((m) => m.id === metric) ?? METRICS[0];
   const tick = ticksFor(activity.map((a) => a.day));
   const data: ColumnDatum[] = activity.map((a, i) => ({
     key: a.day,
@@ -39,9 +37,9 @@ export function ActivityPanel({ activity }: { activity: UserActivityTrends['acti
     value: a[metric],
     title: longDay(a.day),
     lines: [
-      `${num(a.dau)} người trong ngày`,
-      `${num(a.wau)} người trong 7 ngày`,
-      `${num(a.mau)} người trong 30 ngày`,
+      `${formatCount(a.dau)} người trong ngày`,
+      `${formatCount(a.wau)} người trong 7 ngày`,
+      `${formatCount(a.mau)} người trong 30 ngày`,
     ],
   }));
   const last = activity[activity.length - 1];
@@ -49,7 +47,7 @@ export function ActivityPanel({ activity }: { activity: UserActivityTrends['acti
   return (
     <ReportPanel
       title="Biểu đồ hoạt động"
-      description={`Số người có mở app ${info.long}, tính tới từng ngày. Trung bình ${num(averageOf(activity, (a) => a[metric]))} người.`}
+      description={`Số người có mở app ${info.long}, tính tới từng ngày. Trung bình ${formatCount(averageOf(activity, (a) => a[metric]))} người.`}
       aside={
         <div className="flex flex-wrap items-center justify-end gap-3">
           <MetricSwitch value={metric} onChange={setMetric} />

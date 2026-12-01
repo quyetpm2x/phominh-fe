@@ -8,7 +8,6 @@ import { durationLabel, SEED_MAX_MEDIA, SEED_MEDIA_ACCEPT } from '@/lib/seed-med
 
 type Media = ReturnType<typeof useSeedMedia>;
 
-/** Ô chọn file ẩn bên trong 1 <label>: bấm label là mở hộp chọn ảnh / video. */
 export function MediaFileInput({ media }: { media: Media }) {
   return (
     <input
@@ -25,8 +24,7 @@ export function MediaFileInput({ media }: { media: Media }) {
   );
 }
 
-// Ảnh / video đã chọn của bài khởi động (như app: ≤ 6 mục trộn) — chỉ hiện khi đã có; nút thêm nằm ở thanh công cụ.
-// Kéo-thả file vào cả khung soạn bài cũng được (xem SeedPostComposer).
+// Tối đa 6 ảnh / video trộn như app. Kéo-thả vào cả khung soạn bài cũng được (SeedPostComposer).
 export function MediaThumbs({ media }: { media: Media }) {
   if (media.items.length === 0 && !media.error) return null;
   return (
@@ -58,7 +56,7 @@ function MediaThumb({ item, onRemove }: { item: SeedMediaItem; onRemove: () => v
       {item.kind === 'video' ? (
         <video src={item.preview} muted preload="metadata" className="h-full w-full object-cover" />
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- ảnh xem trước tại máy (object URL)
+        // eslint-disable-next-line @next/next/no-img-element -- object URL tại máy
         <img src={item.preview} alt="" className="h-full w-full object-cover" />
       )}
       {item.kind === 'video' && item.status !== 'uploading' ? <VideoBadge item={item} /> : null}
@@ -93,7 +91,6 @@ function VideoBadge({ item }: { item: SeedMediaItem }) {
   );
 }
 
-/** Kéo-thả ảnh / video vào 1 vùng: trả cờ đang kéo + các handler gắn vào vùng đó. */
 export function useMediaDrop(media: Media) {
   const [dragging, setDragging] = React.useState(false);
   const handlers = {

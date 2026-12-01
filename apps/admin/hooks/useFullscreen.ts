@@ -3,9 +3,8 @@
 import * as React from 'react';
 
 /**
- * Phóng 1 khối lên toàn màn hình. Ưu tiên Fullscreen API (che cả thanh trình duyệt); trình duyệt không hỗ trợ hoặc từ
- * chối (vd iPhone Safari) thì phủ kín cửa sổ bằng CSS (`fallback`). Thoát bằng Esc ở cả 2 cách — `active` bám theo sự
- * kiện của trình duyệt nên luôn đúng.
+ * Ưu tiên Fullscreen API; trình duyệt không hỗ trợ hoặc từ chối (vd iPhone Safari) thì phủ kín cửa sổ bằng CSS.
+ * `active` bám theo sự kiện của trình duyệt nên Esc thoát đúng ở cả 2 cách.
  */
 export function useFullscreen<T extends HTMLElement>() {
   const ref = React.useRef<T>(null);

@@ -9,7 +9,6 @@ const BUTTON =
   'inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const IDLE = 'border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-stone-900';
 
-// Phân trang dưới các bảng danh sách có tổng số (người dùng C1, bài đăng J1): ‹ 1 2 3 … 8 9 10 › + ô nhảy tới trang.
 export function PaginationControls({
   page,
   totalPages,
@@ -22,9 +21,8 @@ export function PaginationControls({
   page: number;
   totalPages: number;
   total: number;
-  /** Chữ thay cho số tổng khi backend không đếm đủ, VD "hơn 10.000" (lib/total-count). */
+  /** Thay số tổng khi backend không đếm đủ, vd "hơn 10.000" (lib/total-count). */
   totalText?: string;
-  /** Danh từ đếm, VD "người dùng", "bài đăng". */
   unit: string;
   loading: boolean;
   onChange: (page: number) => void;
@@ -103,7 +101,7 @@ function PageNumbers(props: {
   );
 }
 
-// Nhảy thẳng tới 1 trang: gõ số rồi Enter / bấm "Đi"; số ngoài khoảng được kẹp về trang đầu / cuối.
+// Số ngoài khoảng được kẹp về trang đầu / cuối.
 function JumpToPage({ totalPages, onGo }: { totalPages: number; onGo: (page: number) => void }) {
   const [value, setValue] = React.useState('');
   return (

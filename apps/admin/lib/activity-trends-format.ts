@@ -1,11 +1,10 @@
-// Định dạng cho "Xu hướng & tăng trưởng" G9. Thuần, không import gì — test chạy thẳng bằng node --test.
+// Không import gì để node --test nạp trực tiếp được.
 
 const VN_OFFSET_MS = 7 * 3_600_000;
 
-/** Ngày giờ VN hiện tại dạng "YYYY-MM-DD…" để lấy tháng / năm. */
 const vnIso = (now: Date) => new Date(now.getTime() + VN_OFFSET_MS).toISOString();
 
-/** `count` tháng gần nhất theo giờ VN, mới → cũ: { value: '2026-11', label: 'Tháng 11/2026' }. */
+/** `count` tháng gần nhất theo giờ VN, mới trước. */
 export function recentMonths(count: number, now: Date = new Date()) {
   const iso = vnIso(now);
   let year = Number(iso.slice(0, 4));
@@ -25,13 +24,13 @@ export function recentMonths(count: number, now: Date = new Date()) {
   return result;
 }
 
-/** Năm hiện tại (VN) và `count - 1` năm trước, mới → cũ. */
+/** Năm hiện tại (giờ VN) và `count - 1` năm trước, mới trước. */
 export function recentYears(count: number, now: Date = new Date()): number[] {
   const year = Number(vnIso(now).slice(0, 4));
   return Array.from({ length: count }, (_, i) => year - i);
 }
 
-/** Mốc trên cùng của trục: làm tròn lên số "đẹp" (1, 2, 2.5, 5 × 10^n) để vạch lưới dễ đọc. */
+/** Làm tròn lên số đẹp (1, 2, 2.5, 5 × 10^n) để vạch lưới dễ đọc. */
 export function niceMax(value: number): number {
   if (value <= 0) return 1;
   const power = 10 ** Math.floor(Math.log10(value));
@@ -39,7 +38,7 @@ export function niceMax(value: number): number {
   return step * power;
 }
 
-/** Phần tử có giá trị lớn nhất (đầu tiên nếu hoà); mảng rỗng hoặc toàn 0 → undefined. */
+/** Phần tử lớn nhất (đầu tiên nếu hoà); mảng rỗng hoặc toàn 0 thì undefined. */
 export function peakOf<T>(items: readonly T[], value: (item: T) => number): T | undefined {
   let best: T | undefined;
   for (const item of items)
@@ -47,7 +46,7 @@ export function peakOf<T>(items: readonly T[], value: (item: T) => number): T | 
   return best;
 }
 
-/** Trung bình, 1 chữ số thập phân; mảng rỗng → 0. */
+/** 1 chữ số thập phân; mảng rỗng thì 0. */
 export function averageOf<T>(items: readonly T[], value: (item: T) => number): number {
   if (!items.length) return 0;
   return Math.round((items.reduce((sum, item) => sum + value(item), 0) / items.length) * 10) / 10;
@@ -77,13 +76,12 @@ export const GROWTH_RANGES = [
   { value: '12m', label: '12 tháng (theo tháng)' },
 ];
 
-/** '2026-01' → nhãn trục 'T1/26' (kèm năm ở mốc đầu hoặc tháng 1), còn lại 'T5'. */
+/** Nhãn trục 'T5'; mốc đầu hoặc tháng 1 kèm năm: 'T1/26'. */
 export function monthTick(key: string, first = false) {
   const [year, month] = key.split('-').map(Number);
   return first || month === 1 ? `T${month}/${String(year).slice(2)}` : `T${month}`;
 }
 
-/** '2026-11' → 'Tháng 11/2026'. */
 export function monthTitle(key: string) {
   const [year, month] = key.split('-').map(Number);
   return `Tháng ${month}/${year}`;

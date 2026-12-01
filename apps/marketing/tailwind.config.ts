@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  // Preset chung là CommonJS (module.exports) — Tailwind nạp config qua jiti nên require là cách chuẩn ở đây.
+  // Preset chung là CommonJS, Tailwind nạp config qua jiti nên dùng require.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   presets: [require('@pho-minh/ui/tailwind-preset')],
   content: [
@@ -9,12 +9,11 @@ const config: Config = {
     './components/**/*.{ts,tsx}',
     '../../packages/ui/src/**/*.{ts,tsx}',
   ],
-  // Hover chỉ áp dụng trên thiết bị có chuột — tránh trạng thái hover "dính" sau khi chạm trên điện thoại.
+  // Hover chỉ áp dụng trên thiết bị có chuột, tránh hover bị "dính" sau khi chạm.
   future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
-      // Các bước lẻ (18px, 22px, 26px, 34px, 52px) mà trang đang dùng nhưng thang Tailwind 3 mặc
-      // định không có — thiếu khai báo thì class như mt-4.5/gap-13 không sinh CSS, layout bị dính.
+      // Thang Tailwind 3 không có sẵn các bước này; thiếu khai báo thì class như mt-4.5 không sinh CSS.
       spacing: {
         4.5: '1.125rem',
         5.5: '1.375rem',
@@ -22,14 +21,11 @@ const config: Config = {
         8.5: '2.125rem',
         13: '3.25rem',
       },
-      // next/font/google nạp font qua CSS variable — ghi đè font-sans/font-mono tĩnh
-      // của packages/ui/tailwind-preset.js (Admin chưa dùng next/font nên giữ nguyên bên đó).
+      // next/font nạp font qua CSS variable nên ghi đè font tĩnh của preset chung.
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
-      // Chuyển thẳng từ Homepage.dc.html — animation trang trí riêng của Marketing,
-      // không thuộc bộ design-tokens dùng chung (không phải màu/spacing thương hiệu).
       keyframes: {
         pmpulse: { '0%,100%': { opacity: '.35' }, '50%': { opacity: '1' } },
         pmup: {

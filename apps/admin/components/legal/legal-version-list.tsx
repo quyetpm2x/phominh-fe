@@ -6,7 +6,6 @@ import { Pill } from '@/components/pill';
 import type { LegalDocumentItem } from '@/hooks/useLegalDocuments';
 import { formatDateTime, LEGAL_STATUS } from '@/lib/legal-doc-format';
 
-/** Mốc thời gian quan trọng nhất của từng trạng thái — dòng phụ trong danh sách. */
 function keyTime(doc: LegalDocumentItem): string {
   if (doc.status === 'scheduled' && doc.scheduledPublishAt)
     return `Sẽ phát hành ${formatDateTime(doc.scheduledPublishAt)}`;
@@ -18,8 +17,7 @@ function keyTime(doc: LegalDocumentItem): string {
   return doc.publishedAt ? `Phát hành ${formatDateTime(doc.publishedAt)}` : '';
 }
 
-// Cột trái F1: mọi phiên bản của 1 loại văn bản như 1 dòng thời gian — việc đang dở (nháp, hẹn giờ) trên cùng, rồi bản
-// đang áp dụng, rồi lịch sử. Bấm 1 dòng để xem / sửa ở cột phải.
+// Việc đang dở (nháp, hẹn giờ) trên cùng, rồi bản đang áp dụng, rồi lịch sử.
 export function LegalVersionList({
   docs,
   selectedId,

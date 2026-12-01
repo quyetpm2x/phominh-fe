@@ -11,7 +11,6 @@ const STATUS_DOT = {
   expired: 'bg-stone-400',
 } as const;
 
-/** Câu giải thích trạng thái: người dùng app đang thấy gì. */
 function statusNote(status: keyof typeof STATUS_LABEL, expiresAt: string | null): string {
   const date = expiresAt
     ? new Date(expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -32,9 +31,7 @@ const EXTRA_LABEL: Record<PostExtraOp, string> = {
 const PLAIN_BUTTON =
   'shrink-0 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 transition-colors hover:border-stone-400';
 
-// Chân modal: chấm màu + trạng thái + câu giải thích bên trái; bên phải "Ẩn bài đăng" (đang hiện) hoặc "Bỏ ẩn" (đã gỡ —
-// backend tự từ chối kèm lý do nếu bài do tác giả xoá / gỡ theo report). Bài hết hạn không có nút. `extraOp`: nút "Đóng
-// khảo sát" / "Huỷ sự kiện" khi bài còn làm được việc đó.
+// "Bỏ ẩn" có thể bị backend từ chối kèm lý do nếu bài do tác giả xoá hoặc gỡ theo report. Bài hết hạn không có nút.
 export function ModalFooter({
   status,
   expiresAt,

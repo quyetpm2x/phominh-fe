@@ -10,11 +10,7 @@ const COHORTS: CohortFilter[] = ['', 'new', 'returning'];
 
 type Key = 'platform' | 'cohort' | 'user' | 'userName' | 'month' | 'year' | 'view' | 'growth';
 
-/**
- * Bộ lọc thêm của G9 trên URL (cùng chỗ với ?days=&area= của useAnalyticsFilters): thiết bị, người mới / cũ, 1 người
- * cụ thể (kèm tên để hiện chip không cần gọi thêm API), tháng / năm cho biểu đồ xu hướng, khoảng riêng của tăng
- * trưởng, và màn đang xem.
- */
+/** Bộ lọc phụ trên URL. Người được chọn kèm tên để hiện chip không cần gọi thêm API. */
 export function useActivityFilters() {
   const params = useSearchParams();
   const router = useRouter();
@@ -47,7 +43,7 @@ export function useActivityFilters() {
   };
 }
 
-/** Tham số gửi API (chỉ phần khác mặc định). */
+/** Chỉ gửi các tham số khác mặc định. */
 export function activityQuery(f: { platform: string; cohort: string; userId: string }) {
   return {
     ...(f.platform ? { platform: f.platform } : {}),

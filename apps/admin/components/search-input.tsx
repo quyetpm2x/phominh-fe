@@ -5,9 +5,8 @@ import * as React from 'react';
 
 import { FIELD } from '@/lib/field-styles';
 
-// Ô tìm dùng chung cho thanh lọc danh sách: icon kính lúp + nút xoá của trình duyệt. `debounce` > 0 → chỉ báo giá trị
-// mới sau khi ngừng gõ (gọi API), Enter báo ngay; = 0 → báo theo từng phím (lọc tại chỗ). Giá trị ngoài đổi (Xoá bộ
-// lọc, bấm Back) thì ô theo.
+// `debounce` > 0: báo giá trị sau khi ngừng gõ (gọi API), Enter báo ngay; = 0: báo theo từng phím.
+// Giá trị ngoài đổi (Xoá bộ lọc, Back) thì ô theo.
 export function SearchInput({
   value,
   onSearch,

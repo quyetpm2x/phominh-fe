@@ -5,8 +5,6 @@ import * as React from 'react';
 
 import { collapseUnchanged, diffLines, diffStats, type DiffLine } from '@/lib/text-diff';
 
-// So sánh 2 phiên bản theo dòng: dòng thêm nền xanh "+", dòng bỏ nền đỏ "−" gạch ngang, đoạn dài không đổi thu gọn (bấm để
-// mở). Đầu khối tóm tắt số dòng thêm / bỏ để biết ngay mức độ thay đổi.
 export function LegalDiffView({
   before,
   after,

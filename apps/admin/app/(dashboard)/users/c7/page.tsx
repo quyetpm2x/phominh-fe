@@ -31,8 +31,7 @@ const TABS: { value: Tab; label: string; hint: string; permission: string }[] = 
   },
 ];
 
-// Tra cứu (C7): người viết thật của bài / bình luận theo mã (bắt buộc lý do, lưu log F3), hoặc tìm người dùng để mở hồ
-// sơ. Tab chỉ hiện khi admin có quyền tương ứng.
+// Tra người viết thật bắt buộc nhập lý do và được lưu log.
 export default function LookupPage() {
   const { can } = useAdminPermissions();
   const tabs = TABS.filter((tab) => can(tab.permission));

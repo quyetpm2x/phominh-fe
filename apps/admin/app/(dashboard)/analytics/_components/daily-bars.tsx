@@ -3,14 +3,14 @@
 import * as React from 'react';
 
 import { useElementWidth } from '@/hooks/useElementWidth';
+import { WINE_HEX } from '@/lib/chart-palette';
 import { barLayout, formatPercent, longDay, shortDay, tickIndexes } from '@/lib/fresh-feed';
 
 export interface DailyBar {
   /** Ngày giờ VN, YYYY-MM-DD. */
   day: string;
-  /** null = ngày không có dữ liệu (không phải 0%). */
+  /** null là ngày không có dữ liệu, khác 0%. */
   percent: number | null;
-  /** Dòng phụ trong bong bóng, vd "3 / 9 lượt mở app". */
   detail?: string;
 }
 
@@ -19,12 +19,9 @@ const LEFT = 40;
 const BOTTOM = 26;
 const TOP = 8;
 const Y_TICKS = [0, 25, 50, 75, 100];
-/** Sắc rượu vang dành cho biểu đồ (#B5305A) — qua kiểm tra độ sáng + tương phản; cột đang rê đậm hơn (#881144). */
-const BAR = '#B5305A';
-const BAR_ACTIVE = '#881144';
+const BAR = WINE_HEX.raspberry;
+const BAR_ACTIVE = WINE_HEX.wine;
 
-// Cột % theo ngày dùng chung cho các tab thống kê: trục tung cố định 0–100%, vạch mục tiêu (nếu có). Ngày không có dữ
-// liệu chỉ có vệt xám ở đáy (không phải 0%). Rê chuột / Tab tới cột để xem bong bóng số liệu.
 export function DailyBars({
   days,
   label,
@@ -148,15 +145,15 @@ function Bar(props: {
       onPointerEnter={props.onActivate}
       onFocus={props.onActivate}
       onBlur={props.onDeactivate}
-      className="focus:outline-none [&:focus-visible>rect:first-child]:fill-[#FCE8ED]"
+      className="[&:focus-visible>rect:first-child]:fill-admin-wine-soft focus:outline-none"
     >
-      {/* Vùng bắt chuột = cả dải của ngày, lớn hơn cột. */}
+      {/* Vùng bắt chuột là cả dải của ngày, lớn hơn cột. */}
       <rect x={x} y={TOP} width={band} height={base - TOP} fill="transparent" />
       {day.percent === null ? (
         <rect x={left} y={base - 2} width={bar} height={2} fill="#D6CDD0" />
       ) : (
         <path
-          d={columnPath(left, base, bar, base - y(day.percent))}
+          d={columnPath({ x: left, base, width: bar, height: base - y(day.percent) })}
           fill={props.active ? BAR_ACTIVE : BAR}
         />
       )}
@@ -174,8 +171,17 @@ function Bar(props: {
   );
 }
 
-/** Cột bo 4px ở đầu (phía giá trị), vuông ở đáy. */
-export function columnPath(x: number, base: number, width: number, height: number): string {
+export function columnPath({
+  x,
+  base,
+  width,
+  height,
+}: {
+  x: number;
+  base: number;
+  width: number;
+  height: number;
+}): string {
   if (height <= 0) return '';
   const r = Math.min(4, width / 2, height);
   const top = base - height;

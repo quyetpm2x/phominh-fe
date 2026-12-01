@@ -1,11 +1,10 @@
-// Thao tác của admin lên 1 người dùng (modal hồ sơ + bảng C1) → request gửi backend. Không import runtime file lib khác
-// để node --test nạp trực tiếp được.
+// Không import runtime file lib khác để node --test nạp trực tiếp được.
 
 export type UserAction =
   | {
       kind: 'status';
       status: 'active' | 'restricted' | 'banned';
-      /** Hạn chế bao nhiêu ngày kể từ lúc xác nhận. */
+      /** Số ngày tính từ lúc xác nhận. */
       restrictDays?: number;
       label: string;
       danger?: boolean;
@@ -14,7 +13,7 @@ export type UserAction =
   | { kind: 'sessions'; label: string; danger: true; needsReason: true }
   | { kind: 'collaborator'; on: boolean; label: string; needsReason: false };
 
-/** Lý do tối thiểu: đăng xuất mọi thiết bị theo ReasonDto (≥5 ký tự); khoá / hạn chế chỉ cần có chữ. */
+/** Đăng xuất mọi thiết bị theo ReasonDto (từ 5 ký tự); khoá và hạn chế chỉ cần có chữ. */
 export function minReasonLength(action: UserAction): number {
   if (!action.needsReason) return 0;
   return action.kind === 'sessions' ? 5 : 1;
@@ -55,7 +54,7 @@ export function userActionRequest(
   };
 }
 
-/** Quyền backend đòi cho từng thao tác — khớp @RequirePermission ở route tương ứng. */
+/** Khớp @RequirePermission ở route tương ứng. */
 export function requiredPermission(action: UserAction): string {
   if (action.kind === 'sessions') return 'manage_user_sessions';
   if (action.kind === 'collaborator') return 'manage_collaborators';

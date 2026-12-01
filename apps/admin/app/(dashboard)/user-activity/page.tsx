@@ -28,7 +28,7 @@ import { useUserActivityTrends } from '@/hooks/useUserActivityTrends';
 const DAY_MS = 86_400_000;
 const VN_OFFSET_MS = 7 * 3_600_000;
 
-/** `days` ngày lịch VN tính cả hôm nay: từ 0h (giờ VN) của ngày đầu tới hiện tại. */
+/** `days` ngày lịch VN tính cả hôm nay, từ 0h giờ VN của ngày đầu. */
 function rangeOf(days: number): { dateFrom: string; dateTo: string } {
   const now = Date.now();
   const local = now + VN_OFFSET_MS;
@@ -41,8 +41,7 @@ function rangeOf(days: number): { dateFrom: string; dateTo: string } {
 
 const DEFAULT_DAYS = 7;
 
-// Thống kê hoạt động người dùng — G9 (bổ sung ngoài 117 mục gốc, thảo luận 2026-08-17). Lọc theo khu = người dùng có Nhà
-// trong bán kính khu; không tính cộng tác viên. Bọc Suspense vì bộ lọc đọc từ URL.
+// Lọc theo khu là người dùng có Nhà trong bán kính khu, không tính cộng tác viên.
 export default function UserActivityPage() {
   return (
     <React.Suspense fallback={<AdminSkeleton />}>

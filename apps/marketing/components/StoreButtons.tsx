@@ -10,7 +10,6 @@ const BOX = 'flex flex-col rounded-[11px] border px-4 py-2.5 text-[#E8EBEE]';
 const CAPTION = 'text-[9.5px] tracking-[0.06em] opacity-70';
 const NAME = 'text-sm font-semibold';
 
-// Chưa có link store thì hiện "Sắp có", không bấm được.
 export function StoreButtons() {
   return (
     <div id="tai-app" className="mt-5 flex flex-wrap gap-2.5">

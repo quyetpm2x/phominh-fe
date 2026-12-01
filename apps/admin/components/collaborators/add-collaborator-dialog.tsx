@@ -18,16 +18,14 @@ import {
 } from '@/hooks/useCollaboratorActions';
 import { displayName } from '@/lib/post-detail-labels';
 
-/** CTV mới mặc định chỉ được Đăng bài khởi động (E1); tick thêm nếu cần. */
+/** CTV mới mặc định chỉ được đăng bài khởi động; tick thêm nếu cần. */
 const DEFAULT_PERMISSIONS = ['seed_content'];
 
-// Thêm cộng tác viên (E4) — 3 bước trong 1 hộp thoại: (1) tài khoản app theo SĐT (tính KPI), (2) đăng nhập trang
-// admin (email + mật khẩu tạm), (3) quyền theo chức năng = những trang CTV vào được. Nút Tạo chỉ bật khi đủ cả 3.
+// Nút Tạo chỉ bật khi đủ cả 3 bước: tài khoản app theo SĐT, đăng nhập admin, quyền.
 export function AddCollaboratorDialog({
   onDone,
   onClose,
 }: {
-  /** Tạo xong → tải lại danh sách. */
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -79,7 +77,6 @@ export function AddCollaboratorDialog({
   );
 }
 
-/** 1 bước của hộp thoại: số thứ tự giúp đọc đúng trình tự (tìm người → tạo đăng nhập → cấp quyền). */
 function Step({
   number,
   title,
@@ -105,7 +102,6 @@ function Step({
   );
 }
 
-/** Trạng thái hộp thoại: người đã chọn, thông tin đăng nhập, quyền đã tick, gửi + lỗi từ server. */
 function useAddCollaboratorForm(onDone: () => void) {
   const [user, setUser] = React.useState<UserLookupResult | null>(null);
   const [login, setLogin] = React.useState<LoginValue>({ name: '', email: '', password: '' });
@@ -129,7 +125,7 @@ function useAddCollaboratorForm(onDone: () => void) {
     ready,
     pickUser(found: UserLookupResult) {
       setUser(found);
-      // Tên hiển thị gợi ý theo tên trong app — vẫn sửa được.
+      // Tên hiển thị gợi ý theo tên trong app, vẫn sửa được.
       if (!login.name.trim())
         setLogin({ ...login, name: displayName(found.realName, found.nickname) });
     },

@@ -7,8 +7,7 @@ import { AdminError } from '@/components/admin-error';
 import { SkeletonBlock } from '@/components/admin-loading';
 import { useDashboardSummary } from '@/hooks/useDashboardSummary';
 
-// Dải "Hôm nay" đầu trang: 4 số cốt lõi trong 1 khung, ngăn bằng vạch mảnh. Report chờ > 0 thì tô đỏ + bấm tới B1.
-// Số nào chưa tải xong thì hiện khung xương đúng chỗ số (không hiện "—" như thể không có dữ liệu).
+// Số chưa tải xong thì hiện khung xương, không hiện gạch ngang như thể không có dữ liệu.
 export function TodayStrip({
   activeToday,
   activeLoading,

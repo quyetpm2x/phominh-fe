@@ -1,5 +1,4 @@
-// So sánh 2 văn bản theo từng dòng (LCS) cho màn F1: dòng giữ nguyên / thêm / bỏ. Văn bản pháp lý vài trăm dòng nên
-// bảng LCS O(n·m) vẫn nhẹ; quá MAX_LINES thì không so (trả null) để không treo trình duyệt.
+// LCS O(n·m) đủ nhẹ cho văn bản pháp lý vài trăm dòng; quá MAX_LINES thì trả null để không treo trình duyệt.
 
 export type DiffLine = { type: 'same' | 'add' | 'del'; text: string };
 

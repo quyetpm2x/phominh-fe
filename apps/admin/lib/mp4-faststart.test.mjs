@@ -12,7 +12,7 @@ const stco = (offsets) => box('stco', full([...u32(offsets.length), ...offsets.f
 const co64 = (offsets) => box('co64', full([...u32(offsets.length), ...offsets.flatMap(u64)]));
 const moovWith = (table) => box('moov', box('trak', box('mdia', box('minf', box('stbl', table)))));
 
-// ftyp | mdat(payload 'ABCDEFGH') | moov — offset trỏ vào 'C' và 'F' trong mdat.
+// ftyp | mdat(payload 'ABCDEFGH') | moov; offset trỏ vào 'C' và 'F' trong mdat.
 function sample(tableOf) {
   const ftyp = box('ftyp', ascii('isom0000'));
   const mdatPayload = ascii('ABCDEFGH');

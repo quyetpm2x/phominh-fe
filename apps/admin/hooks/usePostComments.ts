@@ -16,7 +16,7 @@ type Page<T> = { items: T[]; nextCursor: string | null };
 
 const threadPath = (commentId: string) => `/api/admin/comments/${commentId}/thread`;
 
-/** Chạy 1 lần tải (theo khoá để nút đúng chỗ hiện vòng xoay), gom lỗi thành câu báo. */
+/** Chạy theo khoá để nút đúng chỗ hiện vòng xoay. */
 function useTask() {
   const errorText = useAdminErrorText();
   const [loadingKey, setLoadingKey] = React.useState<string | null>(null);
@@ -38,9 +38,8 @@ function useTask() {
   return { run, loadingKey, error };
 }
 
-// Bình luận trong modal chi tiết bài: trang đầu đi kèm chi tiết bài, "Xem thêm" tải tiếp 20 bình luận gốc / 20 trả lời của
-// 1 luồng. Danh sách chỉ lấy từ chi tiết ở LẦN ĐẦU mở bài (chi tiết tải lại sau thao tác thì giữ phần đã tải); ẩn / bỏ ẩn 1
-// bình luận thì làm mới đúng luồng đó. Bình luận cần chú ý (B2) chưa có trong trang đầu → tải luồng của nó chèn lên đầu.
+// Danh sách chỉ lấy từ chi tiết ở lần đầu mở bài; chi tiết tải lại sau thao tác thì giữ phần đã tải.
+// Bình luận cần chú ý chưa có trong trang đầu thì tải luồng của nó chèn lên đầu.
 export function usePostComments(detail: AdminPostDetail | null, highlightCommentId?: string) {
   const [list, setList] = React.useState<CommentList | null>(null);
   const { run, loadingKey, error } = useTask();
@@ -85,7 +84,7 @@ export function usePostComments(detail: AdminPostDetail | null, highlightComment
     [run],
   );
 
-  /** Sau khi ẩn / bỏ ẩn 1 bình luận: tải lại luồng chứa nó (backend ẩn cả nhánh). */
+  /** Backend ẩn cả nhánh nên tải lại cả luồng chứa bình luận. */
   const refreshThread = React.useCallback(
     (commentId: string) =>
       run('thread', async () => {

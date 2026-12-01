@@ -14,16 +14,15 @@ export interface ModerationCopy {
   title: string;
   description: readonly string[];
   confirmLabel: string;
-  /** Mặc định true (ẩn); bỏ ẩn thì nút thường. */
+  /** Mặc định true; bỏ ẩn thì nút thường. */
   danger?: boolean;
 }
 
-// Hộp xác nhận ẩn / bỏ ẩn bài, bình luận (J1 và modal chi tiết bài): cùng kiểu AdminDialog với mọi hộp xác nhận khác, bắt buộc
-// lý do ≥ 5 ký tự (HidePostDto / HideCommentDto phía backend). Ẩn xong mới đóng; lỗi thì giữ hộp để thử lại.
+// Lý do ≥ 5 ký tự khớp HidePostDto / HideCommentDto phía backend. Lỗi thì giữ hộp để thử lại.
 export function HideReasonDialog(
   props: ModerationCopy & {
     loading: boolean;
-    /** true = ẩn xong, hộp tự đóng có hiệu ứng. */
+    /** true = ẩn xong, hộp tự đóng. */
     onConfirm: (reason: string) => Promise<boolean>;
     onClose: () => void;
   },

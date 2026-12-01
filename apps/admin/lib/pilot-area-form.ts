@@ -1,17 +1,15 @@
-// Logic thuần của form tạo/sửa khu vực thí điểm (E2). Không import gì để test chạy thẳng bằng node --test.
-// Giới hạn khớp CreatePilotAreaDto ở backend: tên ≥ 2 ký tự, vĩ độ ±90, kinh độ ±180, bán kính 0,5–20 km, số dân ước
-// tính (không bắt buộc) là số nguyên 1–10 triệu.
+// Giới hạn phải khớp CreatePilotAreaDto ở backend.
+// Không import gì để node --test nạp trực tiếp được.
 
 export interface PilotAreaValue {
   name: string;
   lat: number;
   lng: number;
   radiusKm: number;
-  /** Số dân ước tính trong khu — mẫu số tỉ lệ thâm nhập (G11); null = chưa nhập. */
+  /** Mẫu số của tỉ lệ thâm nhập; null = chưa nhập. */
   estimatedResidents: number | null;
 }
 
-/** Nội dung các ô đang gõ (chuỗi thô). */
 export type PilotAreaDraft = Record<keyof PilotAreaValue, string>;
 
 export type PilotAreaErrors = Partial<Record<keyof PilotAreaValue, string>>;
@@ -29,7 +27,7 @@ export const EMPTY_DRAFT: PilotAreaDraft = {
   estimatedResidents: '',
 };
 
-/** Số dân gõ tay: bỏ dấu chấm / phẩy / khoảng trắng phân nhóm ("25.000"). Trống → null; sai → NaN. */
+/** Bỏ dấu phân nhóm ("25.000"). Trống thì null, sai thì NaN. */
 export function parseResidents(text: string): number | null {
   const digits = text.replace(/[\s.,]/g, '');
   if (!digits) return null;
@@ -43,7 +41,7 @@ function residentsError(value: number | null): string | null {
   return null;
 }
 
-/** Số thập phân admin gõ: nhận cả dấu phẩy kiểu Việt ("10,7769"). Trống / chữ → null. */
+/** Nhận cả dấu phẩy thập phân kiểu Việt ("10,7769"). Trống hoặc chữ thì null. */
 export function parseDecimal(text: string): number | null {
   const value = text.trim().replace(',', '.');
   if (!/^-?\d+(\.\d+)?$/.test(value)) return null;
@@ -51,15 +49,15 @@ export function parseDecimal(text: string): number | null {
 }
 
 /**
- * Dán cả cặp "10.7769, 106.7009" (chép từ Google Maps) vào 1 ô → tách thành [vĩ độ, kinh độ]. Dấu phẩy phải có
- * khoảng trắng theo sau, để "10,7769" (1 số kiểu Việt) không bị hiểu nhầm là 1 cặp.
+ * Tách cặp "10.7769, 106.7009" dán từ Google Maps. Dấu phẩy phải có khoảng trắng theo sau,
+ * để "10,7769" (1 số kiểu Việt) không bị hiểu là 1 cặp.
  */
 export function splitCoordinatePair(text: string): [string, string] | null {
   const match = /^\s*(-?\d+(?:\.\d+)?)(?:\s*;\s*|\s*,\s+|\s+)(-?\d+(?:\.\d+)?)\s*$/.exec(text);
   return match?.[1] && match[2] ? [match[1], match[2]] : null;
 }
 
-/** Hiện số kiểu vi-VN (dấu phẩy thập phân) — parseDecimal đọc lại được. */
+/** Dấu phẩy thập phân kiểu vi-VN, parseDecimal đọc lại được. */
 export function formatDecimal(value: number, maxDigits = 6): string {
   return value.toLocaleString('vi-VN', { maximumFractionDigits: maxDigits, useGrouping: false });
 }
@@ -101,14 +99,14 @@ export function parseAreaDraft(
   ];
   const errors: PilotAreaErrors = {};
   for (const [field, message] of found) if (message) errors[field] = message;
-  if (Object.keys(errors).length > 0) return { value: null, errors };
-  return {
-    value: { name, lat: lat!, lng: lng!, radiusKm: radiusKm!, estimatedResidents },
-    errors: null,
-  };
+  // Lỗi đã báo ở trên, kiểm tra lại chỉ để TypeScript thu hẹp kiểu.
+  if (Object.keys(errors).length > 0 || lat === null || lng === null || radiusKm === null) {
+    return { value: null, errors };
+  }
+  return { value: { name, lat, lng, radiusKm, estimatedResidents }, errors: null };
 }
 
-/** Chỉ các trường khác bản gốc — gửi PATCH đúng những gì đã sửa. */
+/** Chỉ các trường khác bản gốc, để PATCH đúng những gì đã sửa. */
 export function changedFields(
   original: PilotAreaValue,
   next: PilotAreaValue,
@@ -123,7 +121,7 @@ export function changedFields(
   return patch;
 }
 
-/** Đổi tâm hoặc bán kính = đổi ai thuộc khu → cần xác nhận trước khi lưu. */
+/** Đổi tâm hoặc bán kính là đổi ai thuộc khu, nên cần xác nhận trước khi lưu. */
 export function isLocationChange(patch: Partial<PilotAreaValue>): boolean {
   return patch.lat !== undefined || patch.lng !== undefined || patch.radiusKm !== undefined;
 }
@@ -132,10 +130,7 @@ export function formatCenter(area: Pick<PilotAreaValue, 'lat' | 'lng'>): string 
   return `${area.lat.toFixed(4)}, ${area.lng.toFixed(4)}`;
 }
 
-/**
- * Vòng xem trước trên bản đồ khi đang gõ: cần tâm hợp lệ; bán kính chưa hợp lệ thì kẹp vào 0,5–20 km (đang gõ dở
- * "0," vẫn thấy vòng). Tâm chưa hợp lệ → null (chưa vẽ gì).
- */
+/** Bán kính chưa hợp lệ thì kẹp vào 0,5–20 km để gõ dở "0," vẫn thấy vòng; tâm sai thì null. */
 export function draftCircle(
   draft: PilotAreaDraft,
 ): { lat: number; lng: number; radiusKm: number } | null {
@@ -146,7 +141,7 @@ export function draftCircle(
   return { lat, lng, radiusKm: Math.min(RADIUS_MAX_KM, Math.max(RADIUS_MIN_KM, radius)) };
 }
 
-/** Toạ độ bấm trên bản đồ → chuỗi cho ô nhập (6 chữ số ≈ 0,1 m, dấu chấm như Google Maps). */
+/** 6 chữ số thập phân (khoảng 0,1 m), dấu chấm như Google Maps. */
 export function coordinateText(value: number): string {
   return String(Math.round(value * 1e6) / 1e6);
 }

@@ -21,7 +21,6 @@ export interface UserActivityTrends {
   growthUnit: 'day' | 'month';
 }
 
-// "Xu hướng & tăng trưởng" G9 — cùng bộ lọc (kỳ, khu, thiết bị, nhóm, 1 người) với màn tổng quan.
 export function useUserActivityTrends(params: Record<string, string>) {
   const { data, ...state } = useAdminResource<UserActivityTrends>(
     `/api/admin/user-activity/trends?${new URLSearchParams(params)}`,

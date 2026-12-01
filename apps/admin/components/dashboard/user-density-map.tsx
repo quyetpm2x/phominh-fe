@@ -5,6 +5,8 @@ import maplibregl, { type MapLayerMouseEvent } from 'maplibre-gl';
 import * as React from 'react';
 
 import { createAdminMap } from '@/components/map/create-admin-map';
+import { WINE_HEX } from '@/lib/chart-palette';
+import { formatCount } from '@/lib/number-format';
 import {
   areaRings,
   densityBounds,
@@ -13,17 +15,16 @@ import {
   type MapArea,
 } from '@/lib/user-density';
 
-const WINE = '#881144';
-const ROSE = '#C24366';
-const fmt = (n: number) => n.toLocaleString('vi-VN');
+const WINE = WINE_HEX.wine;
+const ROSE = WINE_HEX.rose;
 
-/** Nội dung bong bóng của 1 ô — dựng bằng DOM (tên khu do admin nhập, không chèn HTML). */
+/** Dựng bằng DOM vì tên khu do admin nhập, không chèn HTML. */
 function popupContent(props: { users: number; active7d: number; area: string | null }) {
   const root = document.createElement('div');
   root.className = 'text-xs leading-relaxed text-stone-800';
   const lines = [
-    `${fmt(props.users)} người dùng`,
-    `${fmt(props.active7d)} hoạt động 7 ngày qua`,
+    `${formatCount(props.users)} người dùng`,
+    `${formatCount(props.active7d)} hoạt động 7 ngày qua`,
     props.area ? `Trong khu ${props.area}` : 'Ngoài khu thí điểm',
   ];
   lines.forEach((text, index) => {
@@ -64,9 +65,7 @@ function addLayers(map: maplibregl.Map, cells: DensityCell[], areas: MapArea[]) 
   });
 }
 
-// Bản đồ mật độ (Goong qua MapLibre — chỉ chạy trên trình duyệt, nạp qua next/dynamic ssr:false). Mỗi chấm là TÂM 1 ô
-// lưới, to và đậm theo số người; viền nét đứt là khu thí điểm. Nút +/- và lăn chuột để phóng to / thu nhỏ; rê hoặc
-// chạm vào chấm để xem số liệu ô.
+// Chỉ chạy trên trình duyệt (nạp qua next/dynamic ssr:false). Mỗi chấm là tâm 1 ô lưới, to và đậm theo số người.
 export default function UserDensityMap({
   cells,
   areas,

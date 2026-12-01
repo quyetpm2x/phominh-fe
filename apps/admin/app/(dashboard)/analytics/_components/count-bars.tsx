@@ -5,18 +5,16 @@ import * as React from 'react';
 import { columnPath } from './daily-bars';
 
 import { useElementWidth } from '@/hooks/useElementWidth';
+import { WINE_HEX } from '@/lib/chart-palette';
 import { compactNumber, niceTicks, type DailyCount } from '@/lib/count-chart';
 import { barLayout, longDay, shortDay, tickIndexes } from '@/lib/fresh-feed';
 
 const LEFT = 48;
 const BOTTOM = 26;
 const TOP = 10;
-/** Cùng sắc cột với DailyBars (#B5305A); cột đang rê đậm hơn (#881144). */
-const BAR = '#B5305A';
-const BAR_ACTIVE = '#881144';
+const BAR = WINE_HEX.raspberry;
+const BAR_ACTIVE = WINE_HEX.wine;
 
-// Cột SỐ LƯỢNG theo ngày (G10): trục tung tự co theo số lớn nhất (vạch chia tròn), nhãn trục gọn (1,2 N · 3 Tr). Ngày 0
-// chỉ có vệt xám ở đáy. Rê chuột / Tab tới cột để xem bong bóng số đầy đủ.
 export function CountBars({
   days,
   label,
@@ -25,7 +23,6 @@ export function CountBars({
 }: {
   days: DailyCount[];
   label: string;
-  /** Số đầy đủ trong bong bóng, vd "1.234 bài" / "3.000.000₫". */
   format: (value: number) => string;
   height?: number;
 }) {
@@ -126,13 +123,18 @@ function CountBar(props: {
       onPointerEnter={props.onActivate}
       onFocus={props.onActivate}
       onBlur={props.onDeactivate}
-      className="focus:outline-none [&:focus-visible>rect:first-child]:fill-[#FCE8ED]"
+      className="[&:focus-visible>rect:first-child]:fill-admin-wine-soft focus:outline-none"
     >
-      {/* Vùng bắt chuột = cả dải của ngày, lớn hơn cột. */}
+      {/* Vùng bắt chuột là cả dải của ngày, lớn hơn cột. */}
       <rect x={x} y={TOP} width={band} height={base - TOP} fill="transparent" />
       {day.value > 0 ? (
         <path
-          d={columnPath(left, base, bar, Math.max(2, base - y(day.value)))}
+          d={columnPath({
+            x: left,
+            base,
+            width: bar,
+            height: Math.max(2, base - y(day.value)),
+          })}
           fill={props.active ? BAR_ACTIVE : BAR}
         />
       ) : (

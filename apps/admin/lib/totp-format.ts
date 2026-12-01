@@ -1,6 +1,4 @@
-// Hiển thị cho màn A7 (xác thực 2 lớp).
-
-/** Khoá bí mật chia nhóm 4 ký tự ("ABCD EFGH …") để đọc / gõ tay ít sai. Chỉ để hiển thị — sao chép dùng khoá gốc. */
+/** Chia nhóm 4 ký tự để đọc, gõ tay ít sai. Chỉ để hiển thị, sao chép dùng khoá gốc. */
 export function groupSecret(secret: string): string {
   return (secret.replace(/\s+/g, '').match(/.{1,4}/g) ?? []).join(' ');
 }
@@ -10,8 +8,8 @@ export const isCompleteOtp = (code: string) => /^\d{6}$/.test(code);
 export const OTP_LENGTH = 6;
 
 /**
- * Gõ / dán `text` vào ô thứ `index` của 6 ô mã. Giá trị luôn liền mạch (không có ô trống ở giữa): gõ vào ô sau chỗ trống
- * thì điền vào chỗ trống đầu tiên. Dán nhiều chữ số thì điền liên tiếp. Trả giá trị mới + ô cần focus tiếp.
+ * Giá trị luôn liền mạch: gõ vào ô sau chỗ trống thì điền vào chỗ trống đầu tiên.
+ * Trả giá trị mới và ô cần focus tiếp.
  */
 export function fillOtp(
   value: string,
@@ -28,7 +26,7 @@ export function fillOtp(
   return { value: next, focus: Math.min(start + digits.length, OTP_LENGTH - 1) };
 }
 
-/** Backspace ở ô `index`: ô có số thì xoá số đó; ô trống thì xoá số ở ô trước và lùi về đó. */
+/** Ô có số thì xoá số đó; ô trống thì xoá số ở ô trước và lùi về đó. */
 export function eraseOtp(value: string, index: number): { value: string; focus: number } {
   if (index < value.length)
     return { value: value.slice(0, index) + value.slice(index + 1), focus: index };

@@ -1,9 +1,9 @@
-// Mục lục trong trang (VD A5): nhóm đang xem = nhóm CUỐI CÙNG có mép trên đã đi qua vạch `threshold` (tính từ mép trên
-// vùng cuộn). Cuộn chạm đáy thì chọn nhóm cuối — nhóm cuối thường ngắn, không bao giờ chạm được vạch.
+// Nhóm đang xem là nhóm cuối có mép trên đã qua vạch `threshold`. Cuộn chạm đáy thì chọn nhóm cuối,
+// vì nhóm cuối thường ngắn, không bao giờ chạm được vạch.
 
 export interface SectionTop {
   id: string;
-  /** Khoảng cách từ mép trên vùng cuộn tới mép trên nhóm (px, âm = đã cuộn qua). */
+  /** Từ mép trên vùng cuộn tới mép trên nhóm (px, âm = đã cuộn qua). */
   top: number;
 }
 

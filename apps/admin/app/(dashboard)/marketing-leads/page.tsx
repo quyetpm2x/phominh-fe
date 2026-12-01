@@ -13,15 +13,19 @@ import { useContactLeads } from '@/hooks/useContactLeads';
 import { useClampPage } from '@/hooks/useUrlPage';
 import type { ContactLead, ContactStatus } from '@/lib/contact-leads';
 
-// H1 — Liên hệ từ web: hộp thư form Liên hệ trên web marketing. Danh sách bên trái, đọc + xử lý bên phải. Đánh dấu
-// đã xử lý khi đang lọc "Chưa xử lý" thì liên hệ rời danh sách và khung phải tự chuyển sang liên hệ kế tiếp.
+// Đánh dấu đã xử lý khi đang lọc "Chưa xử lý" thì liên hệ rời danh sách, khung phải tự sang liên hệ kế tiếp.
 export default function ContactLeadsPage() {
   const inbox = useContactLeads();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const visible = inbox.leads ?? [];
   const selected = visible.find((lead) => lead.id === selectedId) ?? visible[0] ?? null;
   const totalPages = Math.max(1, Math.ceil(inbox.total / inbox.pageSize));
-  useClampPage(inbox.page, totalPages, inbox.leads !== null, inbox.setPage);
+  useClampPage({
+    page: inbox.page,
+    totalPages,
+    ready: inbox.leads !== null,
+    setPage: inbox.setPage,
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,7 +74,7 @@ function Pager({
       />
     );
   }
-  // Đang sang trang khác (chưa có tổng): giữ chỗ thanh phân trang — đang ở trang > 1 thì chắc chắn có nó.
+  // Đang chuyển trang thì giữ chỗ thanh phân trang: ở trang > 1 chắc chắn có nó.
   if (inbox.leads === null && !inbox.error && inbox.page > 1)
     return <SkeletonBlock label="" className="mt-3.5 block h-8 w-full" />;
   return null;

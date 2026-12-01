@@ -49,7 +49,7 @@ export interface AppHealth {
     errors: { kind: string; message: string; count: number; users: number; lastAt: string }[];
     endpoints: { route: string; statusCode: number | null; count: number }[];
   };
-  /** Ghi nhận mới (2026-11-29): chỉ có số từ lúc bắt đầu ghi. */
+  /** Chỉ số mới, chỉ có số từ lúc bắt đầu ghi nhận. */
   telemetry: {
     push: {
       sent: number;
@@ -79,7 +79,6 @@ export interface ApiRoute {
   p95: string | null;
 }
 
-// Sức khoẻ app (A2): tổng hợp mọi người dùng trong 7 / 30 / 90 ngày.
 export function useAppHealth() {
   const [days, setDays] = React.useState<HealthDays>(7);
   const { data, error, loading } = useAdminResource<AppHealth>(

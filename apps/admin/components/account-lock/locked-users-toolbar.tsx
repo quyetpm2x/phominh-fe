@@ -19,15 +19,13 @@ const STATUS_LABEL: Record<LockedFilter, string> = {
   banned: 'Đã khoá',
 };
 
-// Đầu danh sách "Đang bị xử lý" (C5), cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab mức xử lý (kèm số) + tổng số
-// khớp; hàng dưới tìm theo tên / SĐT và lọc thời hạn hạn chế (ẩn ở tab "Đã khoá" — khoá không có hạn). Lọc ở server.
+// Lọc thời hạn ẩn ở tab "Đã khoá" vì khoá không có hạn. Lọc ở server.
 export function LockedUsersToolbar(props: {
   filters: LockedFilters;
-  /** Số cạnh từng tab; null khi chưa tải xong lần nào (chưa hiện số). */
+  /** null khi chưa tải xong lần nào. */
   counts: Record<LockedFilter, number> | null;
-  /** Số tài khoản khớp bộ lọc; null khi chưa có (đang tải / lỗi). */
+  /** null khi chưa có (đang tải hoặc lỗi). */
   total: number | null;
-  /** Đang tải trang / bộ lọc → khung xương chỗ tổng số khớp. */
   loading: boolean;
   onChange: (patch: Partial<LockedFilters>) => void;
 }) {
@@ -41,7 +39,7 @@ export function LockedUsersToolbar(props: {
           tabs={(Object.keys(STATUS_LABEL) as LockedFilter[]).map((value) => ({
             value,
             label: STATUS_LABEL[value],
-            // Chưa tải xong lần nào: đang tải → khung xương chỗ số; lỗi → không hiện số.
+            // Chưa tải xong lần nào: đang tải thì khung xương chỗ số, lỗi thì không hiện số.
             count: props.counts ? props.counts[value] : props.loading ? null : undefined,
           }))}
           value={filters.status}

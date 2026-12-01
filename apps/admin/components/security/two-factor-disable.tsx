@@ -10,8 +10,7 @@ import { OtpBoxes } from '@/components/otp-boxes';
 import { FIELD, FIELD_LABEL } from '@/lib/field-styles';
 import { isCompleteOtp } from '@/lib/totp-format';
 
-// Modal tắt xác thực 2 lớp: làm tài khoản kém an toàn nên cảnh báo đỏ, hỏi lại mật khẩu + mã hiện tại, nút đỏ. Tắt xong
-// backend thu hồi phiên → nơi gọi đưa admin về đăng nhập lại.
+// Tắt xong backend thu hồi phiên nên nơi gọi đưa admin về đăng nhập lại.
 export function TwoFactorDisableDialog(props: {
   saving: boolean;
   error: string | null;
@@ -34,7 +33,7 @@ export function TwoFactorDisableDialog(props: {
           if (ready) props.onDisable(password, code);
         }}
       >
-        {/* Phần nhập căn giữa; chân hộp thoại để ngoài vì cần trải hết bề ngang. */}
+        {/* Chân hộp thoại để ngoài vì cần trải hết bề ngang. */}
         <div className="mt-5 flex flex-col items-center gap-4">
           <label className={cn(FIELD_LABEL, 'w-full max-w-xs')}>
             Mật khẩu

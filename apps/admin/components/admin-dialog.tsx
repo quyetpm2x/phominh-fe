@@ -3,20 +3,17 @@
 import { cn } from '@pho-minh/ui';
 import * as React from 'react';
 
-/** Thời lượng hiệu ứng đóng — khớp `.admin-dialog[data-closing]` ở app/globals.css. */
+/** Khớp `.admin-dialog[data-closing]` ở app/globals.css. */
 const DIALOG_CLOSE_MS = 140;
 
-/** Đóng có hiệu ứng rồi gọi `then` (mặc định: onClose của hộp thoại) — vd xác nhận xong mới báo kết quả cho nơi gọi. */
+/** Đóng có hiệu ứng rồi gọi `then` (mặc định: onClose của hộp thoại). */
 export type AnimatedClose = (then?: () => void) => void;
 
 const CloseContext = React.createContext<AnimatedClose>(() => {});
-/** Đóng hộp thoại đang chứa component này, có hiệu ứng (dùng cho nút Huỷ / nút đóng bên trong). */
+/** Đóng có hiệu ứng hộp thoại đang chứa component này. */
 export const useAdminDialogClose = () => React.useContext(CloseContext);
 
-/**
- * Đóng có hiệu ứng: bật cờ `closing` (CSS chạy hiệu ứng), hết thời lượng mới gọi `then` / onClose. Giảm chuyển động →
- * gọi ngay. Dùng chung cho AdminDialog và các modal tự dựng (modal chi tiết bài).
- */
+/** Bật cờ `closing` cho CSS chạy hiệu ứng, hết thời lượng mới gọi `then`; giảm chuyển động thì gọi ngay. */
 export function useAnimatedClose(onClose: () => void) {
   const [closing, setClosing] = React.useState(false);
   const finish = React.useRef(onClose);
@@ -35,10 +32,8 @@ export function useAnimatedClose(onClose: () => void) {
 }
 
 /**
- * Hộp thoại dùng chung, dựa trên <dialog> gốc mở bằng showModal(): trình duyệt tự khoá nền,
- * giữ focus bên trong, Esc để đóng và trả focus về nút đã mở. Đóng bằng Esc hay bấm ra nền
- * đều gọi onClose; component cha quyết định có unmount hay không. Mở/đóng có hiệu ứng (tắt khi người dùng bật giảm
- * chuyển động): đóng thì chạy hiệu ứng xong mới gọi onClose.
+ * Dựa trên <dialog> + showModal(): trình duyệt tự khoá nền, giữ focus, Esc đóng và trả focus về nút đã mở.
+ * Esc hay bấm ra nền đều gọi onClose; cha quyết định có unmount hay không.
  */
 export function AdminDialog({
   title,
@@ -51,7 +46,7 @@ export function AdminDialog({
   description?: React.ReactNode;
   onClose: () => void;
   className?: string;
-  /** Nội dung; dạng hàm thì nhận `close` để tự đóng có hiệu ứng (vd sau khi lưu xong). */
+  /** Dạng hàm thì nhận `close` để tự đóng có hiệu ứng. */
   children: React.ReactNode | ((close: AnimatedClose) => React.ReactNode);
 }) {
   const ref = React.useRef<HTMLDialogElement>(null);
@@ -101,7 +96,7 @@ export function AdminDialog({
   );
 }
 
-/** Hàng nút ở chân hộp thoại, dính đáy khi nội dung dài phải cuộn (hộp thoại là khung cuộn). */
+/** Dính đáy khi nội dung dài phải cuộn (hộp thoại là khung cuộn). */
 export function AdminDialogFooter({ children }: { children: React.ReactNode }) {
   return (
     <div className="border-border sticky bottom-0 -mx-5 -mb-5 mt-5 flex justify-end gap-2 border-t bg-white px-5 py-3">
@@ -110,7 +105,6 @@ export function AdminDialogFooter({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Nút Huỷ ở chân hộp thoại: đóng có hiệu ứng. */
 export function DialogCancelButton({
   label = 'Huỷ',
   className = 'border-input rounded-lg border bg-white px-4 py-2 text-sm font-medium',

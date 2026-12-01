@@ -8,11 +8,10 @@ interface PageProps {
   params: Promise<{ code: string }>;
 }
 
-/** Mã giới thiệu: 8 ký tự hex (khớp app: referral.ts isReferralCodeFormat). */
+/** 8 ký tự hex, khớp isReferralCodeFormat bên app. */
 const CODE_FORMAT = /^[0-9A-F]{8}$/;
 
-// Link mời https://phominh.vn/r/:mã. Máy đã cài app thì hệ điều hành mở thẳng app (Universal Links / App Links, mã tự điền ở
-// bước đăng ký); trang này dành cho máy chưa cài app: hiện mã để gõ tay lúc đăng ký + nút mở app / tìm hiểu.
+// Máy đã cài app thì hệ điều hành mở thẳng app; trang này cho máy chưa cài: hiện mã để gõ tay lúc đăng ký.
 export const metadata: Metadata = {
   title: `Lời mời tham gia ${BRAND}`,
   description: `Hàng xóm mời bạn tham gia ${BRAND} — mạng tin tức khu phố của bạn.`,

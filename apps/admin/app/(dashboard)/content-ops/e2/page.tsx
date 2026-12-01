@@ -6,16 +6,12 @@ import { AreaList } from '@/components/pilot-areas/area-list';
 import { AreaWorkspaceView } from '@/components/pilot-areas/area-workspace';
 import { useAreaWorkspace, type AreaWorkspace } from '@/hooks/useAreaWorkspace';
 import { usePilotAreaEditor } from '@/hooks/usePilotAreaEditor';
+import { formatCount } from '@/lib/number-format';
 
-// Quản lý khu vực thí điểm — E2 (tai-lieu-chuc-nang.md #101). Dữ liệu THẬT từ bảng pilot_areas. isActive KHÔNG
-// chặn feed/đăng bài thật — thuần cờ theo dõi nội bộ. Số liệu so sánh: 2 chỉ số tính động qua PostGIS (người
-// dùng có Nhà / bài đăng 30 ngày trong bán kính) — KHÔNG có "Retention D7" như bản mock gốc, vì cần cơ chế theo
-// dõi cohort riêng chưa xây (mục 107), không bịa số liệu. Bố cục: bản đồ mọi khu (form thêm / sửa mở bên trái bản
-// đồ) → thanh lọc (tab trạng thái, tìm tên, sắp xếp) → bảng so sánh.
+// isActive không chặn feed hay đăng bài, chỉ là cờ theo dõi nội bộ.
 
 const BUTTON_PRIMARY =
   'bg-primary hover:bg-admin-wine-dark rounded-lg px-4 py-2 text-sm font-semibold text-white';
-const fmt = (n: number) => n.toLocaleString('vi-VN');
 
 type Editor = ReturnType<typeof usePilotAreaEditor>;
 
@@ -77,17 +73,21 @@ function SectionHeader({ editor, ws }: { editor: Editor; ws: AreaWorkspace }) {
         </h2>
         {areas.length > 0 ? (
           <dl className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums text-stone-600">
-            <Stat value={fmt(areas.length)} label="khu" />
+            <Stat value={formatCount(areas.length)} label="khu" />
             <Dot />
-            <Stat value={fmt(active.length)} label="đang mở" />
+            <Stat value={formatCount(active.length)} label="đang mở" />
             <Dot />
             <Stat
-              value={fmt(users)}
+              value={formatCount(users)}
               label="người dùng"
               title="Người có Nhà trong các khu đang mở"
             />
             <Dot />
-            <Stat value={fmt(posts)} label="bài 30 ngày" title="Bài đăng trong các khu đang mở" />
+            <Stat
+              value={formatCount(posts)}
+              label="bài 30 ngày"
+              title="Bài đăng trong các khu đang mở"
+            />
           </dl>
         ) : (
           <p className="mt-1 text-sm text-stone-600">
@@ -104,7 +104,6 @@ function SectionHeader({ editor, ws }: { editor: Editor; ws: AreaWorkspace }) {
   );
 }
 
-/** Đầu khung lúc đang tải: chỗ dòng số liệu + nút "Thêm khu vực" giữ sẵn, không hiện câu giới thiệu của lúc chưa có khu. */
 function HeaderSkeleton() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-200 px-5 py-4">

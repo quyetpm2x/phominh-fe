@@ -15,19 +15,14 @@ module.exports = {
       },
     },
     {
-      // max-lines-per-function (base config: 60) targets tangled imperative logic. Marketing
-      // page/presentational components are declarative JSX trees translated 1:1 from an approved
-      // design (Homepage.dc.html) — length there tracks content volume, not complexity. Raised,
-      // not disabled, so a component that's ALSO logic-heavy still gets flagged.
+      // Presentational JSX grows with content, not complexity. Raised, not disabled.
       files: ['components/**/*.tsx'],
       rules: {
         'max-lines-per-function': ['warn', { max: 150, skipBlankLines: true, skipComments: true }],
       },
     },
     {
-      // Next.js page.tsx is the designated composition root for a route — one page, one default
-      // export. The meaningful ceiling there is file length (max-lines: 300, unchanged), so match
-      // the function-level cap to it instead of fragmenting a page into arbitrary sub-pieces.
+      // page.tsx is the route composition root; match the max-lines cap instead of splitting pages.
       files: ['app/**/page.tsx'],
       rules: {
         'max-lines-per-function': ['warn', { max: 300, skipBlankLines: true, skipComments: true }],

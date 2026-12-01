@@ -17,10 +17,9 @@ import { useSeedPostList } from '@/hooks/useSeedPostList';
 
 const NOTICE_MS = 5000;
 
-// Đăng bài khởi động thủ công (tai-lieu-chuc-nang.md #100, ScreenId E1) — cho khu mới chưa đủ người dùng, feed sẽ trống nếu
-// không có nội dung ban đầu. Bố cục: soạn bài (trái) + xem trước như trên app (phải), lưới bài đã đăng bên dưới.
+// Cho khu mới chưa đủ người: feed sẽ trống nếu không có nội dung ban đầu.
 export default function ContentOpsE1Page() {
-  // Khu thí điểm chỉ là gợi ý chọn nhanh — lấy bản nhẹ (không kèm số liệu, mọi admin đọc được); lỗi thì vẫn nhập toạ độ.
+  // Khu thí điểm chỉ là gợi ý chọn nhanh; lỗi thì vẫn nhập toạ độ tay được.
   const pilotAreas = useAdminResource<PilotAreaOption[]>(PILOT_AREA_OPTIONS_PATH);
   const areas = pilotAreas.data ?? (pilotAreas.error ? [] : null);
   const list = useSeedPostList();

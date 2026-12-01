@@ -8,7 +8,7 @@ import type { LegalStatus } from '@/lib/legal-doc-format';
 
 export type LegalDocType = 'terms' | 'privacy';
 
-// Khớp LegalDocumentView ở backend (legal-document-view.ts).
+// Khớp LegalDocumentView ở backend.
 export interface LegalDocumentItem {
   id: string;
   docType: LegalDocType;
@@ -35,9 +35,7 @@ export interface LegalDraftInput {
 
 const BASE = '/api/admin/legal-documents';
 
-// Quản lý điều khoản/chính sách (tai-lieu-chuc-nang.md #103) — phát hành ở đây là nguồn THẬT cho
-// AccountLifecycleService.acceptTerms/getTermsStatus (mobile onboarding, mục 67). Mỗi thao tác xong thì tải lại danh
-// sách để trạng thái/mốc thời gian luôn đúng theo server. `pending` = khoá của thao tác đang chạy.
+// Bản phát hành ở đây là điều khoản app bắt người dùng đồng ý. `pending` = khoá của thao tác đang chạy.
 export function useLegalDocuments(docType: LegalDocType) {
   const errorText = useAdminErrorText();
   const [items, setItems] = React.useState<LegalDocumentItem[] | null>(null);
@@ -61,7 +59,7 @@ export function useLegalDocuments(docType: LegalDocType) {
     void load();
   }, [load]);
 
-  /** Chạy 1 thao tác ghi; trả kết quả server, hoặc null nếu lỗi (lỗi hiện ở `error`). */
+  /** Trả kết quả server, hoặc null nếu lỗi (lỗi hiện ở `error`). */
   async function mutate<T>(key: string, path: string, init: RequestInit): Promise<T | null> {
     setPending(key);
     setError(null);

@@ -1,11 +1,9 @@
-// Khoảng ngày/tháng theo giờ Việt Nam (UTC+7, không đổi giờ mùa hè) gửi lên backend dạng ISO UTC.
-// Trước đây lấy mốc 00:00 UTC nên "ngày 27" thực ra là 07:00 ngày 27 → 07:00 ngày 28 giờ VN.
-// Không import gì để test chạy thẳng bằng node --test.
+// Mốc ngày/tháng theo giờ VN (UTC+7) gửi lên backend dạng ISO UTC.
+// Không import gì để node --test nạp trực tiếp được.
 export type RangeMode = 'day' | 'month';
 
 const VN_OFFSET = '+07:00';
 
-/** Giá trị mặc định cho ô <input type="date|month">: hôm nay / tháng này theo giờ VN. */
 export function todayValue(mode: RangeMode, now: Date = new Date()): string {
   const vn = new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString();
   return mode === 'day' ? vn.slice(0, 10) : vn.slice(0, 7);
@@ -16,7 +14,7 @@ const VALUE_PATTERN: Record<RangeMode, RegExp> = {
   month: /^\d{4}-\d{2}$/,
 };
 
-/** Ô ngày bị xoá trắng (value rỗng) thì lấy hôm nay/tháng này, tránh Invalid Date làm vỡ trang. */
+/** Ô ngày bị xoá trắng thì lấy hôm nay/tháng này, tránh Invalid Date làm vỡ trang. */
 export function computeRange(mode: RangeMode, raw: string): { dateFrom: string; dateTo: string } {
   const value = VALUE_PATTERN[mode].test(raw) ? raw : todayValue(mode);
   if (mode === 'day') {

@@ -8,13 +8,13 @@ import { useConfirm } from '@/components/confirm-dialog';
 import { ConsequenceList } from '@/components/consequence-list';
 import type { AdminPayoutItem } from '@/hooks/useAdminPayouts';
 import { usePayoutAccountReveal } from '@/hooks/usePayoutAccountReveal';
-import { bankName, formatVnd } from '@/lib/payout-display';
+import { formatVnd } from '@/lib/number-format';
+import { bankName } from '@/lib/payout-display';
 
 const HEADERS = ['Gửi lúc', 'Người nhận', 'Số tiền', 'Tài khoản nhận', 'Trạng thái'];
 const TH = 'px-4 py-2.5 text-xs font-semibold text-stone-600';
 
-// Bảng yêu cầu rút tiền: mỗi dòng đủ thông tin để đối chiếu trước khi chi — ai nhận, bao nhiêu, vào ngân hàng / số tài
-// khoản / tên chủ nào, vì sao bắt buộc soát kỹ. Chi tiền thật nên luôn hỏi lại trước khi gọi cổng chi hộ.
+// Chi tiền thật nên luôn hỏi lại trước khi gọi cổng chi hộ.
 export function PayoutsTable({
   canProcess,
   payouts,

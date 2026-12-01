@@ -18,7 +18,6 @@ const DAYS: { value: string; label: string }[] = [
 
 const minutes = (value: number | null) => (value === null ? '—' : `${formatNumber(value)} phút`);
 
-/** Chọn khoảng ngày cho khối Sức khoẻ app + biểu đồ hoạt động. */
 export function HealthDaysSelect({
   days,
   onChange,
@@ -38,9 +37,8 @@ export function HealthDaysSelect({
   );
 }
 
-// "Sức khoẻ app" ở A2 — hoạt động / mức dùng / thông báo không tính cộng tác viên (cùng định nghĩa DAU với G9, G10),
-// ổn định + phiên bản tính mọi thiết bị: 4 thẻ cùng chiều cao (người dùng, mức dùng, thông báo, ổn định), bên
-// dưới là phiên bản + lỗi hàng đầu khi bản app mới đã gửi telemetry.
+// Hoạt động / mức dùng / thông báo không tính cộng tác viên (cùng định nghĩa DAU với trang thống kê);
+// ổn định và phiên bản tính mọi thiết bị.
 export function AppHealthPanel({ state }: { state: ReturnType<typeof useAppHealth> }) {
   const { health, error, loading, days, setDays } = state;
   return (

@@ -2,8 +2,7 @@ import { num, type TrustStats } from './types';
 
 import { formatPercent } from '@/lib/fresh-feed';
 
-// Phân bố cấp huy hiệu. Cấp đầu ("Người mới về phố") thường chiếm gần hết → tách thành 1 dòng tóm tắt; thanh của các cấp
-// cao hơn so với nhau (cấp đông nhất trong nhóm này = thanh đầy) để còn nhìn ra chênh lệch.
+// Cấp đầu thường chiếm gần hết nên tách thành dòng tóm tắt; thanh các cấp cao hơn so với nhau để còn thấy chênh lệch.
 export function BadgeLevels({ levels }: { levels: TrustStats['levels'] }) {
   const total = levels.reduce((sum, level) => sum + level.users, 0);
   const [first, ...rest] = levels;

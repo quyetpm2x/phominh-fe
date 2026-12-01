@@ -1,5 +1,4 @@
-// Lọc tại chỗ danh sách tín hiệu gian lận C4 (API trả cả danh sách 1 lần): tab nhóm, ô tìm theo tên / SĐT người liên
-// quan, loại tín hiệu, mức độ. Hàm thuần — test chạy thẳng bằng node --test.
+// API trả cả danh sách 1 lần nên lọc tại chỗ.
 
 import {
   FRAUD_RULES,
@@ -16,7 +15,7 @@ export type FraudSeverityFilter = 'all' | 'bad' | 'warn';
 
 export interface FraudSignalFilter {
   group: FraudGroupFilter;
-  /** Tên hoặc SĐT của 1 tài khoản liên quan (không cần gõ dấu, SĐT dạng nào cũng được). */
+  /** Tên hoặc SĐT tài khoản liên quan, không cần dấu, SĐT dạng nào cũng được. */
   search: string;
   /** '' = mọi loại. */
   type: FraudSignalType | '';
@@ -35,7 +34,7 @@ interface SignalLike {
   relatedUsers: readonly { name: string; phoneNumber: string | null }[];
 }
 
-/** "0901 234 567", "+84901234567" → "0901234567"; ô tìm không phải chuỗi số (≥ 3 chữ số) → null. */
+/** Ô tìm không phải chuỗi số (từ 3 chữ số) thì null. */
 function phoneDigits(text: string): string | null {
   const digits = text.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
   return /^\d{3,}$/.test(digits) ? digits : null;
@@ -54,7 +53,7 @@ function matchesSearch(signal: SignalLike, search: string): boolean {
   );
 }
 
-/** Lọc theo ô tìm + mức độ — dùng để đếm số trên từng tab nhóm (đếm không theo tab / loại đang chọn). */
+/** Dùng để đếm trên từng tab nhóm nên không lọc theo tab và loại đang chọn. */
 function narrowSignals<T extends SignalLike>(
   signals: readonly T[],
   filter: FraudSignalFilter,
@@ -74,7 +73,6 @@ export function filterFraudSignals<T extends SignalLike>(
   return filter.type ? inGroup.filter((signal) => signal.type === filter.type) : inGroup;
 }
 
-/** Số tín hiệu từng tab nhóm, theo ô tìm + mức độ đang chọn. */
 export function countFraudGroups(
   signals: readonly SignalLike[],
   filter: FraudSignalFilter,
@@ -82,12 +80,10 @@ export function countFraudGroups(
   return countByGroup(narrowSignals(signals, filter));
 }
 
-/** Đang thu hẹp ngoài tab nhóm (hiện "Xoá bộ lọc", đổi câu báo trống). */
 export function isFraudFilterNarrowed(filter: FraudSignalFilter): boolean {
   return filter.search !== '' || filter.type !== '' || filter.severity !== 'all';
 }
 
-/** Lựa chọn loại tín hiệu thuộc nhóm đang xem (tab "Tất cả" = cả 14 loại). */
 export function fraudTypeOptions(group: FraudGroupFilter): { value: string; label: string }[] {
   const types = (Object.keys(FRAUD_RULES) as FraudSignalType[]).filter(
     (type) => group === 'all' || FRAUD_RULES[type].group === group,
@@ -98,7 +94,7 @@ export function fraudTypeOptions(group: FraudGroupFilter): { value: string; labe
   ];
 }
 
-/** Đổi tab nhóm: loại đang chọn không thuộc nhóm mới thì bỏ chọn loại. */
+/** Loại đang chọn không thuộc nhóm mới thì bỏ chọn. */
 export function withFraudGroup(
   filter: FraudSignalFilter,
   group: FraudGroupFilter,

@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { DEFAULT_ASPECT, mediaSizes } from '@/lib/post-media-layout';
 
-/** Bề ngang hiện tại của khung (đo lại khi modal / cửa sổ đổi cỡ). */
+/** Đo lại khi modal / cửa sổ đổi cỡ. */
 function useWidth() {
   const ref = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(0);
@@ -22,13 +22,10 @@ export interface StripMedia {
   url: string;
   /** Không có = ảnh (dữ liệu cũ chỉ có url). */
   kind?: 'image' | 'video';
-  /** Video: ảnh bìa. */
   thumbUrl?: string | null;
 }
 
-// Ảnh / video bài đăng như Dòng tin trên app (kiểu Threads): 1 mục rộng hết cột giữ tỉ lệ; nhiều mục cùng chiều cao,
-// cuộn ngang, mục sau ló ra một phần. Tỉ lệ thật đọc khi ảnh / video tải xong (trước đó tạm 0.8 — hơi dọc). Bấm ảnh để
-// xem cỡ đầy đủ; video phát ngay tại chỗ (có thanh điều khiển, ảnh bìa trước khi phát).
+// Tỉ lệ thật đọc khi ảnh / video tải xong, trước đó tạm 0.8 (hơi dọc).
 export function PostMediaStrip({
   images,
   onZoom,
@@ -107,7 +104,7 @@ function MediaTile({
       style={style}
       className={`${TILE} cursor-zoom-in hover:opacity-95`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh từ storage, domain động theo dự án */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- domain storage động */}
       <img
         src={item.url}
         alt=""

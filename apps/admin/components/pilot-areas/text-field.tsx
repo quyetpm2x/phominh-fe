@@ -5,10 +5,9 @@ import * as React from 'react';
 
 import { FIELD, FIELD_LABEL } from '@/lib/field-styles';
 
-/** Ô nhập 1 dòng của form khu vực: nhãn trên, lỗi dưới (gắn aria-describedby). */
 export function TextField(props: {
   label: string;
-  /** Nhãn phụ nhỏ (ô con trong 1 nhóm đã có tiêu đề, vd Vĩ độ / Kinh độ dưới "Tâm khu vực"). */
+  /** Nhãn phụ nhỏ cho ô con trong 1 nhóm đã có tiêu đề, vd Vĩ độ / Kinh độ. */
   compactLabel?: boolean;
   value: string;
   error?: string;

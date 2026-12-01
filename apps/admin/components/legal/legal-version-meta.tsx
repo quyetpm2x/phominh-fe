@@ -3,7 +3,6 @@ import { formatDateTime } from '@/lib/legal-doc-format';
 
 const by = (name: string | null) => (name ? ` · ${name}` : '');
 
-// Lịch sử mốc thời gian của 1 phiên bản: tạo → sửa lần cuối → (hẹn) phát hành → bị thay thế. Trả lời "ai đổi, khi nào".
 export function LegalVersionMeta({ doc }: { doc: LegalDocumentItem }) {
   const rows: { label: string; value: string; emphasis?: boolean }[] = [
     { label: 'Tạo', value: formatDateTime(doc.createdAt) + by(doc.createdBy) },

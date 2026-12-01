@@ -7,6 +7,7 @@ import { AdminSelect } from '@/components/admin-select';
 import type { useActivityFilters } from '@/hooks/useActivityFilters';
 import { useAdminResource } from '@/hooks/useAdminResource';
 import type { AdminUserListItem } from '@/hooks/useAdminUsers';
+import { SEARCH_DEBOUNCE_MS } from '@/hooks/useDebouncedValue';
 import { FIELD } from '@/lib/field-styles';
 import { formatVnPhone } from '@/lib/user-list-format';
 import { DEFAULT_USER_FILTER, userListPath } from '@/lib/user-list-query';
@@ -24,7 +25,6 @@ const COHORT_OPTIONS = [
   { value: 'returning', label: 'Người cũ (đăng ký trước kỳ)' },
 ];
 
-// Bộ lọc thêm của G9 (cạnh kỳ + khu): thiết bị, người mới / cũ, và tìm 1 người cụ thể để xem riêng hoạt động của họ.
 export function ActivityFilterBar({ filters }: { filters: Filters }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -63,12 +63,12 @@ export function ActivityFilterBar({ filters }: { filters: Filters }) {
   );
 }
 
-/** Ô tìm 1 người (SĐT / tên, không dấu) — gợi ý tối đa 6 người, chọn thì mọi biểu đồ chỉ còn hoạt động của người đó. */
+/** Gợi ý tối đa 6 người; chọn thì mọi biểu đồ chỉ còn hoạt động của người đó. */
 function UserSearch({ onPick }: { onPick: (user: AdminUserListItem) => void }) {
   const [text, setText] = React.useState('');
   const [query, setQuery] = React.useState('');
   React.useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(text.trim()), 300);
+    const timer = window.setTimeout(() => setQuery(text.trim()), SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [text]);
   const { data, loading } = useAdminResource<{ items: AdminUserListItem[] }>(
@@ -121,7 +121,6 @@ function UserSearch({ onPick }: { onPick: (user: AdminUserListItem) => void }) {
   );
 }
 
-/** Khung xương 2 dòng gợi ý (tên · SĐT) trong lúc chờ kết quả tìm. */
 function SearchSkeleton() {
   return (
     <li role="status" aria-label="Đang tìm" className="flex flex-col">

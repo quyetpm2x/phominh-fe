@@ -10,7 +10,6 @@ import { num, type SocialStats } from './types';
 
 import { formatPercent } from '@/lib/fresh-feed';
 
-// Người quen & tin nhắn: số theo kỳ + biểu đồ tin nhắn / hội thoại mới mỗi ngày.
 export function SocialPanel() {
   const { days, state, picker } = usePeriodBlock<SocialStats>('social', 30);
   return (

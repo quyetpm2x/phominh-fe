@@ -2,9 +2,7 @@ import type * as React from 'react';
 
 import { CHAPTERS } from './chapter';
 
-// Thanh dính trên cùng khi cuộn: bộ lọc (tuần / tháng, khu) bên trái, mục lục 4 chương bên phải để nhảy nhanh.
-// -top-5 = bù đúng py-5 của <main> (vùng cuộn): trình duyệt tính mốc "dính" từ mép trong lớp đệm, nên top-0 để hở 1 dải
-// 20px phía trên — nội dung và bong bóng số liệu cuộn lộ ra trong dải đó.
+// -top-5 bù py-5 của <main>: mốc dính tính từ mép trong lớp đệm nên top-0 sẽ hở 1 dải 20px.
 export function GrowthToolbar({ children }: { children: React.ReactNode }) {
   return (
     <div className="sticky -top-5 z-20 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-200/80 bg-[#fff6f2]/85 px-4 py-2.5 backdrop-blur md:-mx-6 md:px-6">

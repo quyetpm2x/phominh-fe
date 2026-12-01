@@ -1,5 +1,5 @@
-// Tên CÔNG KHAI của tác giả — đúng thứ người dùng thấy trên app: bài / bình luận ẩn danh hiện biệt danh (chưa đặt thì
-// "Hàng xóm ẩn danh", khớp backend NICKNAME_FALLBACK), còn lại hiện tên thật.
+// Đúng tên người dùng thấy trên app: nội dung ẩn danh hiện biệt danh (chưa đặt thì "Hàng xóm ẩn danh",
+// khớp NICKNAME_FALLBACK ở backend), còn lại hiện tên thật.
 const NICKNAME_FALLBACK = 'Hàng xóm ẩn danh';
 const REAL_NAME_FALLBACK = 'Cư dân Phố Mình';
 

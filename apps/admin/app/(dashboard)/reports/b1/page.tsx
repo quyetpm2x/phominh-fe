@@ -3,7 +3,6 @@
 import { ReportPostPreview } from '@/components/report-post-preview';
 import { ReportQueueView } from '@/components/report-queue-view';
 
-// Report bài đăng — B1.
 export default function ReportsB1Page() {
   return (
     <ReportQueueView

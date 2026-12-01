@@ -9,8 +9,7 @@ import { OtpBoxes } from '@/components/otp-boxes';
 import { TotpQr } from '@/components/security/totp-qr';
 import { groupSecret, isCompleteOtp } from '@/lib/totp-format';
 
-// Modal cài xác thực 2 lớp, mọi thứ căn giữa theo 1 trục: quét QR (hoặc mở phần nhập khoá tay) → nhập mã đang hiện →
-// Bật. Bật xong backend thu hồi phiên → nơi gọi đưa admin về đăng nhập lại.
+// Bật xong backend thu hồi phiên nên nơi gọi đưa admin về đăng nhập lại.
 export function TwoFactorSetupDialog(props: {
   secret: string;
   uri: string;
@@ -82,7 +81,7 @@ function StepLabel({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
-// Không quét được: thu gọn sẵn, bấm mới hiện khoá (nhóm 4 ký tự cho dễ đọc) + nút sao chép khoá gốc.
+// Khoá nhóm 4 ký tự cho dễ đọc; nút sao chép lấy khoá gốc.
 function ManualKey({ secret }: { secret: string }) {
   const [copied, setCopied] = React.useState(false);
   const copy = async () => {

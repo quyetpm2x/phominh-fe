@@ -20,7 +20,6 @@ const SEND_PATH = '/api/admin/broadcasts';
 const TITLE_MAX = 80;
 const BODY_MAX = 300;
 
-// Thông báo hàng loạt: soạn bên trái, bên phải xem trước như trên điện thoại + tính số người nhận rồi mới gửi được.
 function useBroadcast() {
   const { call, pending, error } = useBroadcastRequest();
   const areas = useAdminResource<PilotAreaOption[]>(PILOT_AREA_OPTIONS_PATH);
@@ -28,7 +27,7 @@ function useBroadcast() {
   const [body, setBody] = React.useState('');
   const [preview, setPreview] = React.useState<number | null>(null);
   const [sent, setSent] = React.useState<number | null>(null);
-  // Đếm lần gửi thành công — lịch sử bên dưới tải lại mỗi lần.
+  // Đếm lần gửi thành công để lịch sử bên dưới tải lại.
   const [sentTimes, setSentTimes] = React.useState(0);
   const audience = useBroadcastAudience(() => setPreview(null));
   const runPreview = async () => {
@@ -72,7 +71,6 @@ function useBroadcast() {
   };
 }
 
-/** Hỏi xác nhận (kèm số người nhận đã tính) trước khi gửi thật. */
 function useConfirmSend(form: ReturnType<typeof useBroadcast>) {
   const [confirm, confirmDialog] = useConfirm();
   const confirmAndSend = async () => {
@@ -141,7 +139,7 @@ export default function BroadcastPage() {
   );
 }
 
-// Ô nhập kèm bộ đếm ký tự; tối thiểu 3 ký tự (khớp DTO backend) — dưới mức đó bộ đếm nhắc ngay dưới ô.
+// Tối thiểu 3 ký tự, khớp DTO backend.
 function CountedField(props: {
   label: string;
   value: string;

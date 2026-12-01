@@ -1,8 +1,8 @@
-// Định dạng số cho khối "Hiệu quả thưởng & giới thiệu" (G11).
+import { formatCount, formatVnd } from '@/lib/number-format';
 
-export const num = (value: number) => value.toLocaleString('vi-VN');
+export { formatCount as num };
 
-export const money = (value: number | null) => (value === null ? '—' : `${num(value)}đ`);
+export const money = (value: number | null) => (value === null ? '—' : formatVnd(value));
 
 export const factor = (value: number | null) =>
   value === null ? '—' : (Math.round(value * 100) / 100).toLocaleString('vi-VN');

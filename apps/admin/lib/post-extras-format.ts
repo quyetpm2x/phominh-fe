@@ -1,10 +1,9 @@
-// Khảo sát / sự kiện gắn vào bài đăng (J1, modal chi tiết, B1, E1): kiểu dữ liệu admin nhận + các hàm đổi thành chữ hiển thị.
 // Không import runtime file lib khác để node --test nạp trực tiếp được.
 import type { Tone } from './types';
 
 export type PostType = 'life' | 'poll' | 'event';
 
-/** Khối khảo sát trong chi tiết bài của admin. Bình chọn ẩn danh: chỉ có số đếm, không có ai bầu gì. */
+/** Bình chọn ẩn danh: chỉ có số đếm, không biết ai bầu gì. */
 export interface AdminPostPoll {
   multiple: boolean;
   closesAt: string;
@@ -34,7 +33,7 @@ const TYPE_LABEL: Record<Exclude<PostType, 'life'>, string> = {
   event: 'Sự kiện',
 };
 
-/** Nhãn loại bài; bài thường (và loại lạ / thiếu) không gắn nhãn. */
+/** Bài thường và loại lạ không gắn nhãn. */
 export function postTypeLabel(type: string | null | undefined): string | null {
   return type === 'poll' || type === 'event' ? TYPE_LABEL[type] : null;
 }
@@ -49,13 +48,11 @@ const DAY = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
-/** "19:00 Thứ Bảy, 5/12/2026" theo giờ Việt Nam. */
 export function eventMoment(iso: string): string {
   const date = new Date(iso);
   return `${TIME.format(date)} ${DAY.format(date)}`;
 }
 
-/** Cùng ngày: "19:00 – 21:00 Thứ Bảy, 5/12/2026"; khác ngày: ghi đủ cả 2 đầu. */
 export function eventWhen(startsAt: string, endsAt: string): string {
   const start = new Date(startsAt);
   const end = new Date(endsAt);
@@ -65,7 +62,6 @@ export function eventWhen(startsAt: string, endsAt: string): string {
   return `${eventMoment(startsAt)} – ${eventMoment(endsAt)}`;
 }
 
-/** % người bầu chọn 1 lựa chọn (làm tròn); chưa ai bầu thì 0, không chia cho 0. */
 export function pollOptionPercent(votes: number, total: number): number {
   if (total <= 0 || votes <= 0) return 0;
   return Math.min(100, Math.round((votes / total) * 100));
@@ -78,7 +74,7 @@ export function pollStatusText(poll: Pick<AdminPostPoll, 'closed' | 'closesAt'>)
 const NEW_VOTER_MIN_TOTAL = 4;
 const NEW_VOTER_RATIO = 0.5;
 
-/** Cảnh báo phiếu ảo: từ 4 người bầu trở lên mà ≥ 50% là tài khoản mới. Không đáng ngờ thì null. */
+/** Nghi phiếu ảo khi có từ 4 người bầu và ít nhất 50% là tài khoản mới. */
 export function pollNewAccountWarning(
   poll: Pick<AdminPostPoll, 'newAccountVoters' | 'totalVoters'>,
 ): string | null {
@@ -94,7 +90,6 @@ type EventState = Pick<
   'startsAt' | 'endsAt' | 'capacity' | 'attendeeCount' | 'canceled'
 >;
 
-/** Sự kiện đã huỷ hoặc đã qua giờ kết thúc: không còn huỷ được nữa. */
 export function eventIsOver(event: Pick<EventState, 'endsAt' | 'canceled'>, now: Date): boolean {
   return event.canceled || now.getTime() >= new Date(event.endsAt).getTime();
 }
@@ -110,7 +105,6 @@ export function eventStatusLabel(event: EventState, now: Date): { label: string;
   return { label: 'Sắp diễn ra', tone: 'ok' };
 }
 
-/** "12 / 30 người tham gia"; không giới hạn thì chỉ có số người. */
 export function eventAttendanceText(
   event: Pick<AdminPostEvent, 'attendeeCount' | 'capacity'>,
 ): string {

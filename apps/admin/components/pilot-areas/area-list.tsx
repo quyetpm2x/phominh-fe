@@ -18,8 +18,7 @@ import {
   type AreaSort,
 } from '@/lib/pilot-area-filter';
 
-// Bảng so sánh E2 kèm thanh lọc (nằm dưới bản đồ, sát trên bảng): tab Đang mở / Đã tắt, tìm tên khu (không cần gõ
-// dấu), sắp xếp. Lọc ngay trên danh sách đã tải; bản đồ phía trên vẫn hiện mọi khu.
+// Lọc ngay trên danh sách đã tải; bản đồ phía trên vẫn hiện mọi khu.
 export function AreaList(props: AreaTableProps) {
   const [filter, setFilter] = React.useState<AreaFilter>(DEFAULT_AREA_FILTER);
   const update = (patch: Partial<AreaFilter>) => setFilter((current) => ({ ...current, ...patch }));

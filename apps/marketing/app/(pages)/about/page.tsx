@@ -44,7 +44,6 @@ export default function AboutPage() {
         xa.
       </p>
 
-      {/* ===== Sứ mệnh ===== */}
       <section className="border-accent-soft-border-strong mt-11 rounded-[20px] border-[1.5px] bg-[linear-gradient(165deg,#FFFFFF,#FFF4D3)] p-8">
         <div className="text-accent-text font-mono text-[11px] tracking-[0.06em]">SỨ MỆNH</div>
         <p className="mt-3 text-[22px] font-bold leading-[1.4] tracking-[-0.01em] [text-wrap:pretty]">
@@ -53,7 +52,6 @@ export default function AboutPage() {
         </p>
       </section>
 
-      {/* ===== Câu chuyện khởi nguồn ===== */}
       <section className="mt-14">
         <h2 className="text-[26px] font-bold tracking-[-0.02em]">Câu chuyện khởi nguồn</h2>
         <div className="mt-4 flex flex-col gap-4 text-[17px] leading-[1.75] text-gray-900 [text-wrap:pretty]">
@@ -79,7 +77,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== 5 giá trị cốt lõi ===== */}
       <section className="mt-14">
         <h2 className="text-[26px] font-bold tracking-[-0.02em]">5 giá trị cốt lõi</h2>
         <p className="mt-2.5 max-w-[560px] text-[15px] leading-[1.6] text-gray-800 [text-wrap:pretty]">
@@ -93,7 +90,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== CTA ===== */}
       <section className="mt-14 flex flex-wrap gap-3 border-t border-gray-300 pt-9">
         <Link
           href="/contact"

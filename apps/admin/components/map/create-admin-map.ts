@@ -3,13 +3,10 @@ import maplibregl from 'maplibre-gl';
 import { mapStyleUrl, OPEN_FREE_MAP_STYLE_URL } from '@/lib/map-style';
 
 const STYLE_URL = mapStyleUrl(process.env.NEXT_PUBLIC_GOONG_MAPTILES_KEY);
-/** Chưa có dữ liệu thì mở bản đồ ở trung tâm Hà Nội — [kinh độ, vĩ độ]. */
+/** Trung tâm Hà Nội, [kinh độ, vĩ độ]. */
 export const HANOI_CENTER: [number, number] = [105.8542, 21.0285];
 
-/**
- * Bản đồ MapLibre chuẩn của admin: nền Goong (khoá NEXT_PUBLIC_GOONG_MAPTILES_KEY), khoá sai / hết hạn thì tự chuyển
- * OpenFreeMap thay vì để trắng; nút +/- phóng to thu nhỏ ở góc phải; ghi nguồn bản đồ thu gọn.
- */
+/** Nền Goong; khoá sai hoặc hết hạn thì tự chuyển OpenFreeMap thay vì để trắng. */
 export function createAdminMap(container: HTMLElement): maplibregl.Map {
   const map = new maplibregl.Map({
     container,

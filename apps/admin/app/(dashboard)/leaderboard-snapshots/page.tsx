@@ -10,19 +10,15 @@ import { LiveBoard } from '@/components/leaderboard/live-board';
 import { useLeaderboardPeriods } from '@/hooks/useAdminLeaderboard';
 import { currentVnPeriod, periodLabel, type LeaderboardFilter } from '@/lib/leaderboard-format';
 
-// Bảng xếp hạng thưởng (tai-lieu-chuc-nang.md #116, I2) — CHỈ XEM. Tab "đang chạy" = bảng sống (giống tab "Tháng này" trong
-// app); tab "đã chốt" chọn 1 tháng trước = kết quả LeaderboardSnapshot (cron ngày 1 hằng tháng). Bộ lọc tên / thưởng giữ
-// nguyên khi đổi tab hay đổi tháng để so cùng 1 người qua các kỳ.
+// Chỉ xem. Bộ lọc giữ nguyên khi đổi tab hay tháng để so cùng 1 người qua các kỳ.
 export default function LeaderboardSnapshotsPage() {
   const periods = useLeaderboardPeriods();
   const [mode, setMode] = React.useState<BoardMode>('live');
   const [month, setMonth] = React.useState<string | null>(null);
   const [filter, setFilter] = React.useState<LeaderboardFilter>({ search: '', reward: 'all' });
-  // Trang của bảng: đổi bộ lọc / tab / tháng thì về trang 1.
   const [page, setPage] = React.useState(1);
   const current = currentVnPeriod();
   const finalized = (periods.data ?? []).filter((p) => p.period !== current);
-  // Chưa chọn tháng → tháng chốt gần nhất.
   const meta = finalized.find((p) => p.period === month) ?? finalized[0];
   return (
     <section

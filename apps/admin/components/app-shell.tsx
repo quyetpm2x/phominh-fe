@@ -17,13 +17,9 @@ import type { ScreenId } from '@/lib/types';
 
 const APP_TITLE = 'Phố Mình Admin';
 
-// Sidebar + topbar dùng chung cho mọi trang trong (dashboard) — ported từ khung sườn
-// (sidebar nav + topbar) trong Admin.dc.html. Không còn lọc menu theo "vai trò demo" — phân quyền
-// thật nằm ở backend (AdminPermissionGuard), FE hiện đầy đủ menu và để backend từ chối thao tác
-// không đủ quyền.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Đọc ?tab= (thống kê G1–G8 chung 1 trang) cần Suspense; trong lúc chờ thì dựng khung theo pathname.
+  // Đọc ?tab= cần Suspense; trong lúc chờ thì dựng khung theo pathname.
   return (
     <AdminUserModalProvider>
       <a
@@ -68,8 +64,8 @@ function ShellFrame({
     setNavOpen(false);
   }, [pathname, screen]);
 
-  // Sang màn khác: cuộn về đầu. Sang TRANG khác: nội dung hiện dần (tab thống kê G1–G8 tự làm hiệu ứng riêng ở phần dưới
-  // thanh tab để thanh tab đứng yên). Đổi bộ lọc (?status=…) không tính.
+  // Đổi trang thì cuộn về đầu và hiện dần nội dung; tab thống kê tự làm hiệu ứng riêng để thanh tab đứng yên.
+  // Đổi bộ lọc (?status=) không tính.
   React.useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
   }, [pathname, screen]);

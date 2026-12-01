@@ -14,8 +14,8 @@ import {
   readRate,
   type BroadcastHistoryItem,
 } from '@/lib/broadcast-history';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
 const when = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -42,8 +42,7 @@ const STATE = {
 
 const REFRESH_MS = 5_000;
 
-// Lịch sử thông báo hàng loạt (mới nhất trước, 20 / trang): ai gửi, gửi tới ai, nội dung, bao nhiêu người đã nhận / đã
-// đọc. `refreshKey` đổi (vừa gửi xong) thì tải lại để đợt mới hiện ngay đầu bảng.
+// `refreshKey` đổi (vừa gửi xong) thì tải lại để đợt mới hiện ngay đầu bảng.
 export function BroadcastHistory({ refreshKey }: { refreshKey: number }) {
   const [page, setPage] = React.useState(1);
   const { data, error, loading, reload } = useAdminResource<Page>(
@@ -52,7 +51,7 @@ export function BroadcastHistory({ refreshKey }: { refreshKey: number }) {
   React.useEffect(() => {
     if (refreshKey > 0) void reload();
   }, [refreshKey, reload]);
-  // Có đợt đang gửi → tải lại mỗi 5 giây để thấy tiến độ; xong hết thì thôi.
+  // Có đợt đang gửi thì tải lại mỗi 5 giây để thấy tiến độ.
   const sending = data ? anySending(data.items) : false;
   React.useEffect(() => {
     if (!sending) return;
@@ -150,11 +149,11 @@ function HistoryRow({ item }: { item: BroadcastHistoryItem }) {
       <td className="py-2.5 pr-3 text-stone-700">{audienceLabel(item)}</td>
       <td className="whitespace-nowrap py-2.5 pr-3 text-right tabular-nums">
         <span className="text-stone-900">
-          {num(item.delivered)} / {num(item.recipients)}
+          {formatCount(item.delivered)} / {formatCount(item.recipients)}
         </span>
         <span className={cn('block text-xs', state.tone)}>
           {state.label}
-          {item.failed > 0 ? ` · ${num(item.failed)} lỗi` : ''}
+          {item.failed > 0 ? ` · ${formatCount(item.failed)} lỗi` : ''}
         </span>
         {!item.finished ? (
           <Progress value={item.delivered + item.failed} max={item.recipients} />
@@ -162,7 +161,7 @@ function HistoryRow({ item }: { item: BroadcastHistoryItem }) {
       </td>
       <td className="whitespace-nowrap py-2.5 text-right tabular-nums text-stone-900">
         {rate === null ? '—' : `${rate}%`}
-        <span className="block text-xs text-stone-500">{num(item.read)} người</span>
+        <span className="block text-xs text-stone-500">{formatCount(item.read)} người</span>
       </td>
     </tr>
   );
@@ -179,7 +178,7 @@ function Progress({ value, max }: { value: number; max: number }) {
       className="ml-auto mt-1 block h-1 w-24 overflow-hidden rounded-full bg-stone-100"
     >
       <span
-        className="block h-full rounded-full bg-[#b5305a] transition-[width] duration-500"
+        className="bg-admin-wine-raspberry block h-full rounded-full transition-[width] duration-500"
         style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }}
       />
     </span>

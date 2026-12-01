@@ -23,9 +23,6 @@ import { computeRange, todayValue, type RangeMode } from '@/lib/vn-date-range';
 const BUTTON_PRIMARY =
   'bg-primary hover:bg-admin-wine-dark rounded-lg px-4 py-2.5 text-sm font-semibold text-white';
 
-// Quản lý cộng tác viên — E4 (tài liệu bổ sung, thảo luận 2026-08-17, ngoài phạm vi 117 mục gốc). 1 khung: đầu khung
-// (giải thích + nút Thêm → hộp thoại 3 bước) → thanh lọc (tab tiến độ, tìm tên / SĐT, tài khoản admin, chọn kỳ KPI) →
-// bảng KPI.
 export default function ContentOpsE4Page() {
   const [mode, setMode] = React.useState<RangeMode>('month');
   const [value, setValue] = React.useState(() => todayValue('month'));
@@ -36,7 +33,7 @@ export default function ContentOpsE4Page() {
   const actions = useCollaboratorActions(reload, setError);
   const [filter, setFilter] = React.useState<CollaboratorFilter>(DEFAULT_COLLABORATOR_FILTER);
   const visible = items ? filterCollaborators(items, filter) : null;
-  // Lấy từ danh sách mới nhất → đổi kỳ / tải lại thì modal cập nhật theo; CTV vừa bị gỡ thì modal tự đóng.
+  // Lấy từ danh sách mới nhất để modal cập nhật khi tải lại; CTV vừa bị gỡ thì modal tự đóng.
   const opened = openId ? items?.find((item) => item.id === openId) : undefined;
 
   return (
@@ -116,7 +113,6 @@ function TableArea({
   actions,
 }: {
   items: CollaboratorStatsItem[] | null;
-  /** Dòng khớp bộ lọc; null khi chưa tải. */
   visible: CollaboratorStatsItem[] | null;
   narrowed: boolean;
   failed: boolean;

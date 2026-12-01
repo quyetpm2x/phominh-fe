@@ -1,6 +1,4 @@
-// MP4/MOV "faststart" ngay trên trình duyệt (E1): mục lục `moov` phải nằm TRƯỚC dữ liệu `mdat` để video phát khi mới tải
-// vài trăm KB. Video quay từ điện thoại / xuất từ phần mềm thường để moov ở cuối → dời moov lên trước mdat đầu tiên và
-// cộng thêm cỡ moov vào mọi offset chunk (stco / co64) — đúng cách qt-faststart làm, không nén lại, không giảm chất lượng.
+// Dời `moov` lên trước `mdat` đầu tiên để video phát được khi mới tải vài trăm KB, như qt-faststart, không nén lại.
 // Không import runtime file lib khác để node --test nạp trực tiếp được.
 
 export type Mp4Layout = 'faststart' | 'moov-at-end' | 'not-mp4';
@@ -16,7 +14,7 @@ const view = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset,
 const typeAt = (bytes: Uint8Array, at: number) =>
   String.fromCharCode(...bytes.subarray(at, at + 4));
 
-/** Các hộp liền nhau trong [from, to). Kích thước hỏng → null. */
+/** Các hộp liền nhau trong [from, to); kích thước hỏng thì null. */
 function boxes(bytes: Uint8Array, from: number, to: number): Box[] | null {
   const dv = view(bytes);
   const out: Box[] = [];
@@ -80,7 +78,7 @@ function shiftChunkOffsets(moov: Uint8Array, delta: number): void {
   walk(top[0].start + top[0].header, top[0].size);
 }
 
-/** Trả bản faststart (file đã faststart thì trả nguyên). File không phải MP4/MOV hợp lệ → ném lỗi. */
+/** File đã faststart thì trả nguyên; không phải MP4/MOV hợp lệ thì ném lỗi. */
 export function toFaststart(bytes: Uint8Array): Uint8Array {
   const layout = mp4Layout(bytes);
   if (layout === 'not-mp4') throw new Error('Tệp không phải video MP4/MOV hợp lệ');
@@ -98,7 +96,7 @@ export function toFaststart(bytes: Uint8Array): Uint8Array {
   };
   for (const box of top) {
     if (box.type === 'moov') continue;
-    // moov chèn ngay trước mdat ĐẦU TIÊN — mọi dữ liệu chunk nằm sau nó dời đúng bằng cỡ moov.
+    // Mọi dữ liệu chunk nằm sau moov nên dời đúng bằng cỡ moov.
     if (box.type === 'mdat' && !placed) {
       put(moov);
       placed = true;

@@ -42,7 +42,7 @@ test('pollOptionPercent: làm tròn, không chia cho 0', () => {
 test('eventMoment / eventWhen: luôn theo giờ Việt Nam', () => {
   assert.equal(eventMoment(EVENT.startsAt), '19:00 Thứ Bảy, 5/12/2026');
   assert.equal(eventWhen(EVENT.startsAt, EVENT.endsAt), '19:00 – 21:00 Thứ Bảy, 5/12/2026');
-  // 23:00 Thứ Bảy → 01:00 Chủ Nhật giờ Việt Nam (cùng ngày nếu tính theo UTC).
+  // 23:00 Thứ Bảy tới 01:00 Chủ Nhật giờ Việt Nam (cùng ngày nếu tính theo UTC).
   assert.equal(
     eventWhen('2026-12-05T16:00:00.000Z', '2026-12-05T18:00:00.000Z'),
     '23:00 Thứ Bảy, 5/12/2026 – 01:00 Chủ Nhật, 6/12/2026',

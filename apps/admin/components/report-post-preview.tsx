@@ -14,8 +14,6 @@ import { postTypeLabel } from '@/lib/post-extras-format';
 import { POST_TOPIC_LABELS } from '@/lib/post-topics';
 import { isAnonymous, publicName } from '@/lib/public-name';
 
-// Bài bị báo cáo, dạng gọn: tác giả + chủ đề, nội dung, ảnh nhỏ (bấm mở bài đầy đủ), dòng thông tin chỉ admin cần (mã
-// bài, giờ đăng, tên thật sau biệt danh…). Muốn xem đúng như app + bình luận thì mở modal chi tiết.
 export function ReportPostPreview({ post }: { post: ReportPost }) {
   const [open, setOpen] = React.useState(false);
   const name = publicName(post.displayMode, post.author.realName, post.author.nickname);
@@ -66,7 +64,7 @@ export function ReportPostPreview({ post }: { post: ReportPost }) {
   );
 }
 
-/** Tối đa 4 ảnh nhỏ (video hiện ảnh bìa + ▶); ảnh thứ 4 phủ "+N" khi còn nữa. Bấm ảnh nào cũng mở bài đầy đủ (xem ảnh lớn ở đó). */
+/** Ảnh thứ 4 phủ "+N" khi còn nữa; bấm ảnh nào cũng mở bài đầy đủ. */
 function PostThumbs({
   images,
   onOpen,
@@ -85,7 +83,7 @@ function PostThumbs({
           aria-label={`Xem ${image.kind === 'video' ? 'video' : 'ảnh'} ${index + 1} trong bài đầy đủ`}
           className="relative size-20 overflow-hidden rounded-lg bg-stone-100"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh từ storage, domain động */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- domain storage động */}
           <img
             src={image.thumbUrl ?? image.url}
             alt=""

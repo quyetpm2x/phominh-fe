@@ -10,8 +10,8 @@ import { LineChart } from '@/components/charts/line-chart';
 import type { UserActivityTrends } from '@/hooks/useUserActivityTrends';
 import { averageOf, GROWTH_RANGES, monthTick, monthTitle } from '@/lib/activity-trends-format';
 import { longDay } from '@/lib/fresh-feed';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
 const NOTE =
   'Theo ngày đăng ký, không tính cộng tác viên. Chỉ lọc theo khu — bộ lọc thiết bị / nhóm / 1 người không áp cho đăng ký.';
 
@@ -21,12 +21,11 @@ type Unit = UserActivityTrends['growthUnit'];
 interface GrowthProps {
   growth: GrowthRow[];
   unit: Unit;
-  /** Khoảng riêng của tăng trưởng ('' = theo kỳ đang xem), giữ trên URL. */
+  /** '' = theo kỳ đang xem; giữ trên URL. */
   range: string;
   onRange: (range: string) => void;
 }
 
-/** Điểm dữ liệu: cùng bong bóng chi tiết cho cả 2 biểu đồ; mốc ngày hoặc tháng. */
 function growthData(growth: GrowthRow[], unit: Unit, valueOf: (g: GrowthRow) => number) {
   const dayTick = ticksFor(growth.map((g) => g.day));
   return growth.map<ColumnDatum>((g, i) => ({
@@ -34,7 +33,10 @@ function growthData(growth: GrowthRow[], unit: Unit, valueOf: (g: GrowthRow) => 
     tick: unit === 'month' ? monthTick(g.day, i === 0) : dayTick(i),
     value: valueOf(g),
     title: unit === 'month' ? monthTitle(g.day) : longDay(g.day),
-    lines: [`${num(g.newUsers)} người đăng ký mới`, `Tổng ${num(g.totalUsers)} người dùng`],
+    lines: [
+      `${formatCount(g.newUsers)} người đăng ký mới`,
+      `Tổng ${formatCount(g.totalUsers)} người dùng`,
+    ],
   }));
 }
 
@@ -60,7 +62,6 @@ function Aside(props: Pick<GrowthProps, 'range' | 'onRange'> & { value: string; 
   );
 }
 
-// Đăng ký mới mỗi ngày / tháng (cột) — khung riêng, 1 hàng.
 export function SignupsPanel(props: GrowthProps) {
   const { growth, unit } = props;
   const added = growth.reduce((sum, g) => sum + g.newUsers, 0);
@@ -68,8 +69,8 @@ export function SignupsPanel(props: GrowthProps) {
   return (
     <ReportPanel
       title={`Đăng ký mới mỗi ${per}`}
-      description={`${NOTE} Trung bình ${num(averageOf(growth, (g) => g.newUsers))} người/${per}.`}
-      aside={<Aside {...props} value={`+${num(added)}`} caption="người mới trong khoảng" />}
+      description={`${NOTE} Trung bình ${formatCount(averageOf(growth, (g) => g.newUsers))} người/${per}.`}
+      aside={<Aside {...props} value={`+${formatCount(added)}`} caption="người mới trong khoảng" />}
     >
       <ColumnChart
         data={growthData(growth, unit, (g) => g.newUsers)}
@@ -79,7 +80,7 @@ export function SignupsPanel(props: GrowthProps) {
   );
 }
 
-// Tổng người dùng cộng dồn (đường, trục ôm sát dải số) — khung riêng, 1 hàng; khác thang nên không chung với cột.
+// Khác thang với cột đăng ký nên tách khung riêng.
 export function TotalUsersPanel(props: GrowthProps) {
   const { growth, unit } = props;
   const first = growth[0];
@@ -94,7 +95,7 @@ export function TotalUsersPanel(props: GrowthProps) {
       aside={
         <Aside
           {...props}
-          value={last ? num(last.totalUsers) : '—'}
+          value={last ? formatCount(last.totalUsers) : '—'}
           caption={rate === null ? 'người dùng' : `người dùng · tăng ${rate}% trong khoảng`}
         />
       }

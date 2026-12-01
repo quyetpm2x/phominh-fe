@@ -13,7 +13,7 @@ interface UploadTarget {
   contentType: string;
 }
 
-/** Ảnh: tải qua backend vào kho ảnh của tài khoản hệ thống đứng tên bài khởi động. */
+/** Ảnh tải vào kho của tài khoản hệ thống đứng tên bài khởi động. */
 export async function uploadSeedImage(file: File, size: { width?: number; height?: number }) {
   const body = new FormData();
   body.append('file', file);
@@ -22,8 +22,8 @@ export async function uploadSeedImage(file: File, size: { width?: number; height
 }
 
 /**
- * Video: đọc thời lượng + ảnh bìa, dời mục lục lên đầu (faststart) nếu cần, xin link ký rồi tải thẳng lên R2. Admin tải
- * 1 bản (không có bản 480p) — backend dùng luôn bản này làm bản xem trước.
+ * Video tải thẳng lên R2 bằng link ký, dời mục lục lên đầu (faststart) nếu cần.
+ * Admin chỉ tải 1 bản (không có 480p), backend dùng luôn làm bản xem trước.
  */
 export async function uploadSeedVideo(
   file: File,

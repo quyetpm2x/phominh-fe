@@ -7,16 +7,15 @@ const LEVEL = [
   'bg-stone-100',
   'bg-primary-soft-200',
   'bg-[#E0839F]',
-  'bg-[#C24366]',
-  'bg-[#881144]',
+  'bg-admin-wine-rose',
+  'bg-admin-wine',
 ];
 const WEEKDAY_LONG = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
 // Chữ trên ô: 2 mức đậm nhất dùng chữ trắng, còn lại chữ tối.
 const TEXT = ['', 'text-stone-800', 'text-stone-900', 'text-white', 'text-white'];
 
-// Bản đồ nhiệt lượt mở app theo thứ × giờ (giờ VN): biết lúc nào nên gửi thông báo / đăng bài khởi động. Mỗi ô ghi số lượt
-// (ô 0 để trống cho đỡ rối); chú giải ghi khoảng số của từng mức màu.
+// Ô 0 để trống cho đỡ rối.
 export function ActivityHeatmap({ cells }: { cells: UserActivityOverview['heatmap'] }) {
   const max = Math.max(0, ...cells.map((c) => c.count));
   const peak = cells.reduce<(typeof cells)[number] | undefined>(
@@ -102,7 +101,6 @@ function HeatRow(props: {
   );
 }
 
-/** Chú giải: ô màu kèm khoảng số lượt của từng mức (vd 1–3, 4–6…), đơn vị ghi rõ. */
 function Legend({ max }: { max: number }) {
   return (
     <div className="mt-3 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-stone-700">

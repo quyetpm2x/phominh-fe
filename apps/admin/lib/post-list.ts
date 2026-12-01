@@ -1,4 +1,4 @@
-// Hàm thuần cho danh sách bài J1 (phân trang con trỏ): đường dẫn theo bộ lọc, nối trang, sửa 1 dòng tại chỗ, nhãn tổng.
+import type { TotalKind } from './total-count';
 
 export interface PostFilters {
   status?: string;
@@ -8,8 +8,6 @@ export interface PostFilters {
   search?: string;
 }
 
-export type TotalKind = 'exact' | 'estimate' | 'atLeast';
-
 export interface PostPage<T> {
   items: T[];
   nextCursor: string | null;
@@ -17,7 +15,7 @@ export interface PostPage<T> {
   totalKind: TotalKind | null;
 }
 
-/** Bộ lọc → đường dẫn API (khoá cache). Thứ tự tham số cố định để 2 lần cùng bộ lọc trúng cùng 1 khoá. */
+/** Thứ tự tham số cố định để cùng bộ lọc trúng cùng khoá cache. */
 export function postsPath(filters: PostFilters, cursor?: string): string {
   const params = new URLSearchParams();
   for (const key of ['status', 'postType', 'topic', 'displayMode', 'search'] as const) {
@@ -29,7 +27,7 @@ export function postsPath(filters: PostFilters, cursor?: string): string {
   return query ? `/api/admin/posts?${query}` : '/api/admin/posts';
 }
 
-/** Nối trang kế vào danh sách đang có. Giữ tổng của trang đầu (trang sau không đếm lại); bỏ dòng trùng nếu có. */
+/** Giữ tổng của trang đầu vì trang sau không đếm lại; bỏ dòng trùng. */
 export function appendPage<T extends { id: string }>(
   current: PostPage<T>,
   next: PostPage<T>,
@@ -43,7 +41,7 @@ export function appendPage<T extends { id: string }>(
   };
 }
 
-/** Sửa 1 bài sau thao tác (ẩn, bỏ ẩn...). Không còn khớp bộ lọc trạng thái đang xem thì bỏ khỏi danh sách. */
+/** Bài không còn khớp bộ lọc trạng thái đang xem thì bỏ khỏi danh sách. */
 export function patchPost<T extends { id: string; status: string }>(
   page: PostPage<T>,
   updated: T,
@@ -64,7 +62,6 @@ export function patchPost<T extends { id: string; status: string }>(
   };
 }
 
-/** "504 bài đăng" · "khoảng 1,2 triệu bài đăng" · "hơn 10.000 bài đăng". */
 export function totalLabel(total: number | null, kind: TotalKind | null): string {
   if (total === null || kind === null) return '';
   if (kind === 'atLeast') return `hơn ${total.toLocaleString('vi-VN')} bài đăng`;
@@ -78,7 +75,6 @@ export function totalLabel(total: number | null, kind: TotalKind | null): string
   return `${total.toLocaleString('vi-VN')} bài đăng`;
 }
 
-/** Ngày đăng gọn: cùng năm thì bỏ năm ("29/11"), khác năm thì đủ ("29/11/2025"); giờ riêng. Giờ Việt Nam. */
 export function postedAt(value: string, now: Date = new Date()): { date: string; time: string } {
   const parts = (d: Date) =>
     Object.fromEntries(

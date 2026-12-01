@@ -11,8 +11,7 @@ const TOOL =
 const IDLE = 'text-stone-700 hover:bg-stone-100';
 const ON = 'bg-primary-soft-100 text-primary';
 
-// "Thêm vào bài" như thanh công cụ màn soạn bài của app: Ảnh/Video / Khảo sát / Sự kiện. Khảo sát và Sự kiện là công tắc —
-// bấm lần nữa để quay về bài thường.
+// Khảo sát và Sự kiện là công tắc: bấm lần nữa để quay về bài thường.
 export function ComposerToolbar({
   media,
   postType,

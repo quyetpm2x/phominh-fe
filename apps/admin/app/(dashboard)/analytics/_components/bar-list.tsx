@@ -1,16 +1,15 @@
+import { WINE_HEX } from '@/lib/chart-palette';
+
 export interface BarListItem {
   label: string;
-  /** Giá trị hiển thị bên phải (đã định dạng). */
   value: string;
-  /** Tỉ lệ 0–1 để vẽ thanh (so với mục lớn nhất / bước đầu). */
+  /** 0..1, so với mục lớn nhất hoặc bước đầu. */
   ratio: number;
-  /** Dòng phụ dưới nhãn (vd "62% sang bước sau"). */
   note?: string;
 }
 
-const BAR = '#B5305A';
+const BAR = WINE_HEX.raspberry;
 
-// Danh sách thanh ngang: nhãn trái, số phải, thanh mảnh bên dưới — chủ đề bài (G2), phễu (G3), cơ cấu chi phí (G8).
 export function BarList({ items, empty }: { items: BarListItem[]; empty: string }) {
   if (items.length === 0) return <p className="text-sm text-stone-600">{empty}</p>;
   return (

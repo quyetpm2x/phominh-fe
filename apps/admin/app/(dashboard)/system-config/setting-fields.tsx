@@ -6,9 +6,7 @@ import * as React from 'react';
 import { IntegerInput } from '@/components/integer-input';
 import { SaveActions } from '@/components/save-actions';
 import { FIELD, FIELD_HINT, FIELD_LABEL } from '@/lib/field-styles';
-
-// Khối dựng trang A5: Section (1 nhóm cấu hình, có id để mục lục nhảy tới) → SettingRow (nhãn + giải thích bên trái,
-// ô điều khiển bên phải) → InlineSetting (ô nhập + Lưu/Huỷ chỉ hiện khi đã sửa).
+import { formatCount } from '@/lib/number-format';
 
 export function SettingRow({
   label,
@@ -18,7 +16,6 @@ export function SettingRow({
 }: {
   label: string;
   hint?: React.ReactNode;
-  /** id của ô nhập để bấm nhãn là vào ô. */
   htmlFor?: string;
   children: React.ReactNode;
 }) {
@@ -35,14 +32,13 @@ export function SettingRow({
   );
 }
 
-/** Số cấu hình hiển thị có dấu chấm hàng nghìn — parseConfigInteger đọc lại được dạng này. */
-export const formatConfigNumber = (value: number) => value.toLocaleString('vi-VN');
+/** parseConfigInteger đọc lại được dạng có dấu chấm hàng nghìn. */
+export const formatConfigNumber = formatCount;
 
 export function InlineSetting(props: {
   label: string;
   hint?: React.ReactNode;
   value: string;
-  /** Đơn vị hiện ngay sau ô (người, tin, đ…). */
   suffix?: string;
   numeric?: boolean;
   saving: boolean;

@@ -1,6 +1,5 @@
 'use client';
 
-/** Nút phóng to / thu nhỏ toàn màn hình (biểu tượng + chữ). */
 export function FullscreenButton({ active, onToggle }: { active: boolean; onToggle: () => void }) {
   return (
     <button

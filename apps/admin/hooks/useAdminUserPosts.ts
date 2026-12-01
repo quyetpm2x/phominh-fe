@@ -22,7 +22,7 @@ export interface AdminUserPostPage {
   hasMore: boolean;
   nextCursor: string | null;
 }
-/** Tải nối tiếp theo cursor; unmount/đổi người dùng huỷ request và không nhận kết quả cũ. */
+/** Unmount hoặc đổi người dùng thì huỷ request và bỏ kết quả cũ. */
 export function useAdminUserPosts(userId: string) {
   const errorText = useAdminErrorText();
   const feed = React.useMemo(

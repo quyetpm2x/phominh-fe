@@ -4,7 +4,7 @@ import { AdminSkeleton, LoadingButton } from '@/components/admin-loading';
 import { Pill } from '@/components/pill';
 import type { AdminAccountItem } from '@/hooks/useAdminAccounts';
 
-/** Cột: thành viên · vai trò · quyền · 2FA · tạo lúc · hành động — dùng chung cho dòng tiêu đề và từng dòng. */
+/** Dùng chung cho dòng tiêu đề và từng dòng. */
 const COLUMNS =
   'grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_6rem_6rem_auto] items-center gap-3 px-5';
 
@@ -16,11 +16,9 @@ function initials(name: string): string {
     .join('');
 }
 
-// Bảng tài khoản admin (A8): mỗi dòng có trạng thái xác thực 2 lớp; ai đang bật thì có nút "Đặt lại 2FA" (dùng khi người đó
-// mất điện thoại). Xác nhận + gọi API do panel lo.
+// "Đặt lại 2FA" dùng khi người đó mất điện thoại; xác nhận và gọi API do panel lo.
 export function AdminAccountsTable(props: {
   admins: AdminAccountItem[] | null;
-  /** Chữ khi không có dòng nào (chưa có admin / không khớp bộ lọc). */
   emptyText: string;
   permissionTotal: number | null;
   resettingId: string | null;
@@ -73,7 +71,7 @@ function AdminRow(props: {
     <div className={`${COLUMNS} border-stone-75 border-b py-3 text-sm last:border-0`}>
       <AdminIdentity name={admin.name} email={admin.email} />
       <div>
-        {/* Vai trò không phải trạng thái tốt/xấu: Owner dùng màu thương hiệu (rượu vang), Admin trung tính. */}
+        {/* Vai trò không phải trạng thái tốt / xấu: Owner dùng màu thương hiệu, Admin trung tính. */}
         <Pill
           tone="neutral"
           className={admin.isOwner ? 'bg-primary-soft-200 text-primary' : undefined}

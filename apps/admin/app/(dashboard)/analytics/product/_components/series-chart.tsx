@@ -12,12 +12,10 @@ export interface ChartSeries {
   key: string;
   label: string;
   points: DailyCount[];
-  /** Số đầy đủ, vd "12 phiếu" / "300.000₫". */
   format: (value: number) => string;
 }
 
-// Biểu đồ theo ngày trong 1 khối G10. Nhiều chuỗi (vd phiếu mới / phiếu bị rút) thì chọn xem từng chuỗi — không chồng 2
-// chuỗi khác cỡ số lên cùng 1 trục. Góc phải: tổng của chuỗi đang xem trong kỳ.
+// Nhiều chuỗi thì chọn xem từng chuỗi, không chồng 2 chuỗi khác cỡ số lên cùng trục.
 export function SeriesChart({ series, days }: { series: ChartSeries[]; days: number }) {
   const [selected, setSelected] = React.useState(series[0]?.key ?? '');
   const current = series.find((item) => item.key === selected) ?? series[0];

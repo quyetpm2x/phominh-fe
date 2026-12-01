@@ -3,16 +3,14 @@ import type { Config } from 'tailwindcss';
 const config: Config = {
   // hover: chỉ áp dụng cho thiết bị có chuột, tránh trạng thái hover bị "dính" sau khi chạm trên màn cảm ứng.
   future: { hoverOnlyWhenSupported: true },
-  // Preset chung là CommonJS (module.exports) — Tailwind nạp config qua jiti nên require là cách chuẩn ở đây.
+  // Preset chung là CommonJS, Tailwind nạp config qua jiti nên dùng require.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   presets: [require('@pho-minh/ui/tailwind-preset')],
   theme: {
     extend: {
       colors: {
-        // Palette rượu vang của Admin Console (2026-11-27), chỉ dành cho admin, không đổi marketing. Dải gốc (đậm → nhạt):
-        // #800021 · #881144 · #B5305A · #C24366 · #FF69B4 · #FFE4D8 — cùng dải màu thương hiệu của app mobile.
-        // Vai trò: #881144 = màu chính (nút, link, mục đang chọn); #800021 = hover/đậm; #B5305A, #C24366 = nhấn phụ
-        // (focus, biểu đồ); #FF69B4 = CHỈ trang trí (quầng sáng), không làm nền/màu chữ; #FFE4D8 = nền giấy ấm.
+        // Palette chỉ dành cho admin: #881144 màu chính, #800021 hover, #B5305A/#C24366 nhấn phụ,
+        // #FF69B4 chỉ để trang trí (không làm nền hay màu chữ), #FFE4D8 nền giấy.
         primary: { dark: '#800021', darker: '#24050F' },
         'admin-wine': {
           DEFAULT: '#881144',
@@ -26,7 +24,7 @@ const config: Config = {
           deep: '#4A0A1E',
           midnight: '#24050F',
         },
-        // Xám trung tính ánh rượu (thay xám ánh tím). Chữ phụ dùng 600 trở lên (≥5.8:1 trên nền thẻ); 500 chỉ làm viền ô.
+        // Chữ phụ dùng 600 trở lên (đủ 5.8:1 trên nền thẻ); 500 chỉ làm viền ô.
         stone: {
           25: '#FFFBF9',
           50: '#FFF5F1',
@@ -43,7 +41,6 @@ const config: Config = {
         },
         'primary-soft': { 100: '#FCE8ED', 200: '#F7CEDA', border: '#EBA3B8' },
       },
-      // Phong cách "kính rượu vang" (2026-11-29): thẻ bo mềm hơn, bóng có độ lệch + nhoè, ánh rượu vang thay vì xám.
       borderRadius: {
         xl: '1.125rem',
         '2xl': '1.5rem',

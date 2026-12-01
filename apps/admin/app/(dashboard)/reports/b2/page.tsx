@@ -11,7 +11,6 @@ import type { ReportItem } from '@/hooks/useReportQueue';
 import { formatDateTime } from '@/lib/format-time';
 import { displayName, initials } from '@/lib/post-detail-labels';
 
-// Report bình luận — B2 (tai-lieu-chuc-nang.md #87).
 export default function ReportsB2Page() {
   return (
     <ReportQueueView

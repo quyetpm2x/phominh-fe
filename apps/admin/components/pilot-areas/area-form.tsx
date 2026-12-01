@@ -21,14 +21,13 @@ import {
   type PilotAreaValue,
 } from '@/lib/pilot-area-form';
 
-// Form dùng chung cho Thêm và Sửa khu (đặt cạnh bản đồ). Nội dung ô do nơi gọi giữ (`draft`) để bản đồ vẽ vòng xem
-// trước và bấm bản đồ đặt được tâm. Sửa: truyền `original` → nút Lưu chỉ bật khi có thay đổi, onSubmit nhận kèm
-// `patch` (chỉ trường đã đổi). Lỗi validate hiện dưới từng ô sau lần bấm Lưu đầu tiên.
+// Nội dung ô do nơi gọi giữ (`draft`) để bản đồ vẽ vòng xem trước và bấm bản đồ đặt được tâm.
+// Sửa: truyền `original` thì onSubmit nhận kèm `patch` chỉ gồm trường đã đổi.
 export function AreaForm(props: {
   title: string;
   draft: PilotAreaDraft;
   onDraftChange: (draft: PilotAreaDraft) => void;
-  /** Gõ / dán xong toạ độ → bản đồ bay tới tâm mới. */
+  /** Gõ / dán xong toạ độ thì bản đồ bay tới tâm mới. */
   onCenterEntered: () => void;
   original?: PilotAreaValue;
   submitLabel: string;
@@ -98,7 +97,7 @@ function CenterFields({
   onChange: (next: Partial<PilotAreaDraft>) => void;
   onEntered: () => void;
 }) {
-  // Dán "10.7769, 106.7009" từ Google Maps vào ô vĩ độ hoặc kinh độ → điền luôn cả hai ô.
+  // Dán "10.7769, 106.7009" từ Google Maps vào ô vĩ độ hoặc kinh độ thì điền luôn cả hai ô.
   const pastePair = (event: React.ClipboardEvent<HTMLInputElement>) => {
     const pair = splitCoordinatePair(event.clipboardData.getData('text'));
     if (!pair) return;
@@ -195,7 +194,7 @@ function RadiusField({
   );
 }
 
-/** Số dân ước tính (không bắt buộc) — mẫu số tỉ lệ thâm nhập ở Chỉ số tăng trưởng. */
+/** Không bắt buộc; là mẫu số tỉ lệ thâm nhập ở Chỉ số tăng trưởng. */
 function ResidentsField(props: {
   draft: PilotAreaDraft;
   errors: PilotAreaErrors;

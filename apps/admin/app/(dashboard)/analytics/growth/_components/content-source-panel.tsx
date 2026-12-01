@@ -8,10 +8,10 @@ import { Headline } from '@/components/user-activity/trends/headline';
 import { useGrowthBlock, type ContentSourceData, type SourceCounts } from '@/hooks/useGrowthHealth';
 import { SERIES_COLORS } from '@/lib/chart-palette';
 import { percent, periodTick, periodTitle } from '@/lib/growth-health-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
 const sources = (c: SourceCounts) =>
-  `${num(c.organic)} thật · ${num(c.collaborator)} CTV · ${num(c.team)} đội ngũ`;
+  `${formatCount(c.organic)} thật · ${formatCount(c.collaborator)} CTV · ${formatCount(c.team)} đội ngũ`;
 
 type Period = ContentSourceData['periods'][number];
 
@@ -21,8 +21,7 @@ const SOURCE_SERIES = [
   { id: 'team', label: 'Đội ngũ (bài mồi)', color: SERIES_COLORS[2] },
 ];
 
-// Nội dung tự nhiên: % bài + bình luận do người dùng thật tạo, so với cộng tác viên và đội ngũ (bài mồi, tài khoản hệ
-// thống). Nhà đầu tư trừ phần nội dung do đội tự tạo — tỉ lệ này cần tăng dần khi khu đủ đông.
+// Nhà đầu tư trừ phần nội dung do đội tự tạo, nên tỉ lệ này cần tăng dần.
 export function ContentSourcePanel({ filter }: { filter: Record<string, string> }) {
   const state = useGrowthBlock<ContentSourceData>('content-source', filter);
   const word = filter.unit === 'month' ? 'tháng' : 'tuần';

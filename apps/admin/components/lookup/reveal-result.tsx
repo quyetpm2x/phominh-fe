@@ -17,7 +17,7 @@ export interface RevealResult {
   realName: string | null;
   nickname: string | null;
   phoneNumber: string;
-  /** Bài đầy đủ (dạng thẻ bài B1); tra bình luận thì là bài chứa nó. */
+  /** Tra bình luận thì là bài chứa nó. */
   post: ReportPost | null;
   content: {
     type: 'post' | 'comment';
@@ -28,8 +28,6 @@ export interface RevealResult {
   };
 }
 
-// Kết quả tra cứu: trên là NỘI DUNG (để chắc đúng bài / bình luận), dưới là NGƯỜI VIẾT thật kèm mã, SĐT và lối tắt sang
-// hồ sơ / bài đầy đủ.
 export function RevealResultCard({ result }: { result: RevealResult }) {
   const openUser = useAdminUserModal();
   const [openPost, setOpenPost] = React.useState(false);
@@ -72,8 +70,6 @@ export function RevealResultCard({ result }: { result: RevealResult }) {
   );
 }
 
-// Phần nội dung: bài hiện đúng như thẻ bài ở B1 (tác giả, chủ đề, nội dung, ảnh, mã, giờ đăng). Tra bình luận thì bình
-// luận ở trên (kèm mã, nút mở đúng chỗ trong bài), bài chứa nó ở dưới.
 function ContentBlock({ result, onOpenPost }: { result: RevealResult; onOpenPost: () => void }) {
   const { content } = result;
   const isComment = content.type === 'comment';

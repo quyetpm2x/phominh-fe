@@ -13,8 +13,7 @@ import { FRESH_FEED_TARGET } from '@/lib/fresh-feed';
 
 export const G1_DEFAULT_DAYS = 7;
 
-// G1 — Tỉ lệ thấy bài mới: % lượt mở app thấy ít nhất 1 bài mới. Lọc theo khu = người dùng có Nhà trong bán kính khu.
-// Bố cục: tóm tắt (con số, mục tiêu, so với kỳ trước) bên trái biểu đồ cột theo ngày; bảng theo ngày thu gọn bên dưới.
+// Lọc theo khu là người dùng có Nhà trong bán kính khu.
 export function AnalyticsG1() {
   const { query } = useAnalyticsFilters(G1_DEFAULT_DAYS);
   const { data, error } = useAdminResource<FreshFeedRate>(

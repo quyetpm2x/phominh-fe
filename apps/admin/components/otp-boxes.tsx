@@ -11,14 +11,14 @@ const BOX = cn(
   'h-14 w-11 rounded-lg p-0 text-center text-2xl font-semibold tabular-nums sm:w-12',
 );
 
-// 6 ô nhập mã OTP: gõ là nhảy ô kế, Backspace lùi, ←/→ di chuyển, dán / trình duyệt tự điền (one-time-code) cả mã thì tự
-// tách vào từng ô. Đủ 6 số thì gọi onComplete (nơi gọi tự gửi luôn, khỏi bấm nút). Logic chèn / xoá ở lib/totp-format.
+// Dán hoặc trình duyệt tự điền (one-time-code) cả mã thì tách vào từng ô; đủ 6 số thì gọi onComplete.
+// Logic chèn / xoá ở lib/totp-format.
 export function OtpBoxes(props: {
   value: string;
   onChange: (value: string) => void;
   onComplete?: (value: string) => void;
   label: string;
-  /** Hiện `label` thành chữ phía trên các ô (mặc định chỉ đọc cho trình đọc màn hình). */
+  /** Hiện `label` thành chữ phía trên (mặc định chỉ cho trình đọc màn hình). */
   showLabel?: boolean;
   autoFocus?: boolean;
   invalid?: boolean;
@@ -54,7 +54,7 @@ export function OtpBoxes(props: {
             }}
             value={props.value[index] ?? ''}
             inputMode="numeric"
-            // Chỉ ô đầu nhận gợi ý mã từ trình duyệt — điền vào đó là tách ra đủ 6 ô.
+            // Chỉ ô đầu nhận gợi ý mã từ trình duyệt, điền vào đó là tách ra đủ 6 ô.
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             autoFocus={props.autoFocus && index === 0}
             disabled={props.disabled}

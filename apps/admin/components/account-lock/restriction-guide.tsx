@@ -1,4 +1,3 @@
-// Giải thích 3 mức xử lý tài khoản — để admin chọn đúng mức, khỏi phải nhớ "hạn chế" chặn những gì.
 const LEVELS = [
   {
     title: 'Hạn chế',

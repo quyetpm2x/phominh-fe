@@ -12,7 +12,7 @@ export function TopicSelect({
 }: {
   value: string;
   onChange: (id: string) => void;
-  /** Ô nhỏ không nhãn (đặt trong dòng tên tác giả của khung soạn bài E1). */
+  /** Ô nhỏ không nhãn, đặt trong dòng tên tác giả của khung soạn bài. */
   compact?: boolean;
 }) {
   const { data, error } = useAdminResource<AdminTopic[]>('/api/admin/post-topics');

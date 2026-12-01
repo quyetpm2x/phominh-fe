@@ -24,8 +24,7 @@ export interface LatestSnapshotItem {
   metrics: DailySnapshotMetrics;
 }
 
-// Sức khỏe theo khu vực G2-G4 (tai-lieu-chuc-nang.md #107) — 1 dòng/khu (+ "Toàn hệ thống"), bản
-// mới nhất DailyMetricsSnapshotCronService đã tính (chạy hàng ngày 3h sáng).
+// Bản mới nhất do cron tính lúc 3h sáng mỗi ngày, 1 dòng mỗi khu kèm dòng "Toàn hệ thống".
 export function useLatestSnapshots() {
   const { data, ...state } = useAdminResource<LatestSnapshotItem[]>(
     '/api/admin/analytics/latest-snapshots',

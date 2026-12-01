@@ -1,4 +1,4 @@
-// Định dạng / dữ liệu cho tab Chi phí (G8). Thuần, không import gì — test chạy thẳng bằng node --test.
+// Không import gì để node --test nạp trực tiếp được.
 
 export interface CostEntry {
   sms: number;
@@ -13,7 +13,7 @@ export const COST_FIELDS: readonly { key: keyof CostEntry; label: string; hint: 
   { key: 'maps', label: 'Bản đồ Goong', hint: 'Hoá đơn Goong Maps' },
 ];
 
-/** Tỉ trọng để đọc: tổng 0 → "—", phần nhỏ hơn 1% nhưng khác 0 → "<1%" (không làm tròn thành 0%). */
+/** Phần khác 0 mà dưới 1% hiện "<1%", không làm tròn thành 0%. */
 export function shareLabel(part: number, total: number): string {
   if (total <= 0) return '—';
   const percent = (part / total) * 100;
@@ -22,12 +22,10 @@ export function shareLabel(part: number, total: number): string {
   return `${Math.round(percent)}%`;
 }
 
-/** Tháng hiện tại theo giờ Việt Nam (UTC+7): "2026-11". */
 export function currentVnMonth(now: Date = new Date()): string {
   return new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 7);
 }
 
-/** "2026-11" → "Tháng 11/2026". */
 export function monthLabel(month: string): string {
   const [year, value] = month.split('-');
   return `Tháng ${Number(value)}/${year}`;
@@ -40,13 +38,12 @@ export function sortMonthsDesc<T extends { month: string }>(rows: readonly T[]):
 
 const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-/** Số đã lưu → chữ trong ô (có dấu chấm hàng nghìn); chưa có tháng đó → ô trống. */
 export function toFormValues(entry?: CostEntry): CostFormValues {
   if (!entry) return { sms: '', storage: '', maps: '' };
   return { sms: grouped(entry.sms), storage: grouped(entry.storage), maps: grouped(entry.maps) };
 }
 
-/** Ô trống / không phải số nguyên ≥ 0 → null (không gửi lên server: Number('') = 0 từng gây lỗi ở màn cấu hình). */
+/** Không phải số nguyên không âm thì null để không gửi lên server: Number('') = 0 từng gây lỗi. */
 export function parseCostForm(values: CostFormValues): CostEntry | null {
   const entry: Partial<CostEntry> = {};
   for (const { key } of COST_FIELDS) {
@@ -59,7 +56,7 @@ export function parseCostForm(values: CostFormValues): CostEntry | null {
   return entry as CostEntry;
 }
 
-/** Giá trị cấu hình monthlyActualCosts sau khi ghi (đè) 1 tháng — backend lưu nguyên map, nên phải gửi cả tháng cũ. */
+/** Backend lưu nguyên map nên phải gửi kèm các tháng cũ. */
 export function upsertMonth(
   rows: readonly ({ month: string } & CostEntry)[],
   month: string,

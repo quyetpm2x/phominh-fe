@@ -14,7 +14,7 @@ import {
   type LeaderboardFilter,
 } from '@/lib/leaderboard-format';
 
-// Bảng SỐNG tháng đang chạy — đúng bảng app hiện ở tab "Tháng này" (cùng phép xếp hạng, trễ tối đa 1 phút).
+// Cùng phép xếp hạng với tab "Tháng này" trên app, trễ tối đa 1 phút.
 export function LiveBoard(props: {
   filter: LeaderboardFilter;
   page: number;

@@ -33,7 +33,7 @@ export function HomeHero() {
           <div className="animate-pmup mt-[30px] flex flex-wrap gap-3 [animation-delay:0.24s]">
             <a
               href="#tai-app"
-              className="from-primary relative overflow-hidden rounded-2xl bg-gradient-to-br to-[#1A4794] px-[26px] py-4 text-base font-bold text-white no-underline shadow-[0_10px_24px_rgba(255,201,60,.28)] transition-[transform,box-shadow] hover:shadow-[0_14px_30px_rgba(255,201,60,.36)] motion-safe:hover:-translate-y-0.5"
+              className="from-primary to-primary-dark relative overflow-hidden rounded-2xl bg-gradient-to-br px-[26px] py-4 text-base font-bold text-white no-underline shadow-[0_10px_24px_rgba(255,201,60,.28)] transition-[transform,box-shadow] hover:shadow-[0_14px_30px_rgba(255,201,60,.36)] motion-safe:hover:-translate-y-0.5"
             >
               Tải app — dành cho cư dân
               <span
@@ -86,7 +86,7 @@ export function HomeHero() {
 
 function HeroPhoneMockup() {
   return (
-    // Ảnh minh hoạ giao diện app (dữ liệu mẫu) — ẩn khỏi trình đọc màn hình để không bị đọc như tin thật.
+    // Ảnh minh hoạ dùng dữ liệu mẫu, ẩn khỏi trình đọc màn hình để không bị đọc như tin thật.
     <div aria-hidden="true" className="gap-4.5 relative flex flex-col items-center">
       <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(45,108,223,.16),rgba(45,108,223,0)_70%)]" />
       <div className="animate-pmup absolute left-1/2 top-[118px] z-[2] ml-[-268px] flex -rotate-[5deg] items-center gap-2 rounded-full border border-[#C9E2CE] bg-white px-3.5 py-2.5 shadow-[0_10px_26px_rgba(32,36,43,.14)] [animation-delay:0.5s]">
@@ -156,7 +156,7 @@ function HeroPhoneMockup() {
           <span className="border-border flex h-11 flex-1 items-center rounded-full border bg-white px-4 text-[13px] text-gray-800">
             Có gì mới quanh đây?
           </span>
-          <span className="from-primary flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br to-[#1A4794] text-xl font-semibold text-white shadow-[0_8px_18px_rgba(45,108,223,.34)]">
+          <span className="from-primary to-primary-dark flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br text-xl font-semibold text-white shadow-[0_8px_18px_rgba(45,108,223,.34)]">
             +
           </span>
         </div>

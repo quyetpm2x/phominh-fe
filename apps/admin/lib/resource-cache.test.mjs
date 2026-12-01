@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import {
   cacheClear,
-  cacheDelete,
+  cacheDeleteWhere,
   cacheGet,
   cacheSet,
   cacheSize,
@@ -23,7 +23,7 @@ test('lưu / đọc / xoá sạch', () => {
 test('giữ tối đa 100 mục, bỏ mục lâu không dùng nhất', () => {
   cacheClear();
   for (let i = 0; i < 100; i += 1) cacheSet(`/k${i}`, i);
-  cacheGet('/k0'); // vừa dùng → không bị bỏ
+  cacheGet('/k0'); // vừa dùng nên không bị bỏ
   cacheSet('/k100', 100);
   assert.equal(cacheSize(), 100);
   assert.equal(cacheGet('/k0'), 0);
@@ -49,12 +49,13 @@ test('request lỗi cũng được gỡ khỏi danh sách đang chạy', async (
   assert.equal(inflightSize(), 0);
 });
 
-test('cacheDelete chỉ bỏ đúng 1 mục', () => {
+test('cacheDeleteWhere chỉ bỏ các mục khớp điều kiện', () => {
   cacheClear();
-  cacheSet('/a', 1);
-  cacheSet('/b', 2);
-  cacheDelete('/a');
-  cacheDelete('/khong-co');
-  assert.equal(cacheGet('/a'), undefined);
-  assert.equal(cacheGet('/b'), 2);
+  cacheSet('/posts?page=1', 1);
+  cacheSet('/posts?page=2', 2);
+  cacheSet('/users', 3);
+  cacheDeleteWhere((key) => key.startsWith('/posts'));
+  assert.equal(cacheGet('/posts?page=1'), undefined);
+  assert.equal(cacheGet('/posts?page=2'), undefined);
+  assert.equal(cacheGet('/users'), 3);
 });

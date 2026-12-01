@@ -3,7 +3,7 @@ import { cn } from '@pho-minh/ui';
 import { AdminError } from '@/components/admin-error';
 import { AdminSkeleton } from '@/components/admin-loading';
 
-// Thân 1 khối: lỗi / khung xương lần đầu / dữ liệu. Đang tải bộ lọc mới thì số cũ mờ đi (không nhảy layout).
+// Đang tải bộ lọc mới thì số cũ mờ đi, không nhảy layout.
 export function BlockBody<T>({
   state,
   rows = 2,

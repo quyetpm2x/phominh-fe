@@ -1,5 +1,3 @@
-// Thẻ/hàng dùng trong trang chủ (app/(pages)/page.tsx) — tách riêng để trang không vượt 250 dòng.
-
 export function OldWayItem({ title, desc }: { title: string; desc: string }) {
   return (
     <div className="flex gap-3">

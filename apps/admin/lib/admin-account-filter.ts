@@ -1,5 +1,4 @@
-// Lọc tại chỗ cho A3 (Tài khoản & phân quyền). Danh sách admin tải 1 lần (ít dòng) nên lọc ngay trên client. Hàm thuần —
-// test chạy thẳng bằng node --test.
+// Danh sách admin ít dòng, tải 1 lần nên lọc ngay trên client.
 
 import { foldText } from './select-nav.ts';
 
@@ -21,7 +20,7 @@ interface FilterableAdmin {
   twoFactorEnabled: boolean;
 }
 
-/** Đang thu hẹp bằng bộ lọc phụ (tìm / 2FA) — tab vai trò không tính, để quyết định hiện "Xoá bộ lọc". */
+/** Tab vai trò không tính là đang lọc. */
 export function isAdminFilterNarrowed(filter: AdminAccountFilter): boolean {
   return filter.search.trim() !== '' || filter.twoFactor !== 'all';
 }
@@ -38,7 +37,7 @@ function matchesTwoFactor(admin: FilterableAdmin, twoFactor: TwoFactorFilter): b
   return true;
 }
 
-/** Tìm theo tên hoặc email (không cần gõ dấu, không phân biệt hoa thường) + vai trò + trạng thái 2FA. Giữ thứ tự gốc. */
+/** Tìm tên hoặc email không cần dấu. Giữ thứ tự gốc. */
 export function filterAdminAccounts<T extends FilterableAdmin>(
   admins: readonly T[],
   filter: AdminAccountFilter,
@@ -52,7 +51,7 @@ export function filterAdminAccounts<T extends FilterableAdmin>(
   );
 }
 
-/** Số tài khoản theo từng tab vai trò, đếm trên kết quả đã qua tìm + lọc 2FA để số trên tab khớp cái sẽ thấy. */
+/** Đếm trên kết quả đã qua tìm và lọc 2FA để số trên tab khớp cái sẽ thấy. */
 export function countAdminRoles(
   admins: readonly FilterableAdmin[],
   filter: AdminAccountFilter,

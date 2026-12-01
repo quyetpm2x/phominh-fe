@@ -3,9 +3,8 @@
 import QRCode from 'qrcode';
 import * as React from 'react';
 
-// Mã QR của link otpauth:// — tự vẽ SVG từ ma trận điểm (QRCode.create), không xuất ảnh: nét sắc ở mọi cỡ, màu theo
-// token (currentColor), và khoá bí mật không thành file ảnh nằm trong cache trình duyệt. Viền trắng 4 ô theo chuẩn QR
-// để app xác thực quét chắc chắn.
+// Tự vẽ SVG thay vì xuất ảnh: nét sắc mọi cỡ, theo currentColor, và khoá bí mật không nằm trong cache trình duyệt.
+// Viền trắng 4 ô theo chuẩn QR để app xác thực quét chắc chắn.
 const QUIET_ZONE = 4;
 
 export function TotpQr({ uri, label }: { uri: string; label: string }) {

@@ -31,7 +31,7 @@ test('chỉ Mở lại là không cần lý do', () => {
   }
 });
 
-// Ngày hết hạn cụ thể tính lúc gửi — xem user-action-request.test.mjs.
+// Ngày hết hạn cụ thể tính lúc gửi, xem user-action-request.test.mjs.
 test('hạn chế có số ngày; khoá và mở lại không có thời hạn', () => {
   const [seven, thirty, ban, reopen] = lockActions('restricted');
   assert.equal(seven.restrictDays, 7);

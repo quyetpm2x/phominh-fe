@@ -7,8 +7,7 @@ import { StepCard } from './step-card';
 
 import { formatLatLng, mapsUrl, parseLatLng } from '@/lib/seed-location';
 
-// Bước 1 — đăng ở đâu. Đã có toạ độ hợp lệ thì gọn lại thành 1 dòng tóm tắt + nút Đổi, để khung soạn bài là trọng tâm
-// khi đăng liên tiếp nhiều bài cho cùng 1 chỗ.
+// Đã có toạ độ hợp lệ thì gọn lại thành 1 dòng để khung soạn bài là trọng tâm khi đăng nhiều bài cùng chỗ.
 export function LocationSection(props: LocationPickerProps) {
   const coords = parseLatLng(props.coordsText);
   const [editing, setEditing] = React.useState(true);

@@ -9,7 +9,7 @@ const MIN_SPACE_BELOW = 280;
 
 export type SelectOptionLike = SelectNavOption & { value: string };
 
-// State của AdminSelect: mở/đóng, lựa chọn đang trỏ, hướng mở. Focus luôn ở nút; bàn phím ở useSelectKeys.
+// Focus luôn ở nút; bàn phím xử lý ở useSelectKeys.
 export function useAdminSelect(
   options: readonly SelectOptionLike[],
   value: string,
@@ -42,7 +42,7 @@ export function useAdminSelect(
     close();
   };
 
-  // Bấm ra ngoài thì đóng (không kéo focus về nút — người dùng đang bấm chỗ khác).
+  // Không kéo focus về nút vì người dùng đang bấm chỗ khác.
   usePointerOutside(rootRef, open, () => setOpen(false));
 
   const onKeyDown = useSelectKeys({
@@ -70,7 +70,6 @@ export function useAdminSelect(
   };
 }
 
-/** Gọi `onOutside` khi bấm/chạm ra ngoài `ref` trong lúc `active`. */
 function usePointerOutside(
   ref: React.RefObject<HTMLElement | null>,
   active: boolean,

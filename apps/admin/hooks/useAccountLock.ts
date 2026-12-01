@@ -20,9 +20,8 @@ export interface AdminUserLookupResult {
   createdAt: string;
 }
 
-// Tra cứu 1 tài khoản để khoá / hạn chế / mở lại (thao tác chạy qua useUserAction) (tai-lieu-chuc-nang.md #95).
-// Không gọi API thừa: tìm lại đúng người đang hiện (cùng SĐT / mã) thì bỏ qua — chỉ `refresh` (sau khi xử lý) mới tải lại;
-// bấm nhanh nhiều người thì chỉ nhận kết quả của lần bấm cuối.
+// Tìm lại đúng người đang hiện thì bỏ qua, chỉ `refresh` mới tải lại.
+// Bấm nhanh nhiều người thì chỉ nhận kết quả của lần bấm cuối.
 export function useAccountLock() {
   const errorText = useAdminErrorText();
   const [result, setResult] = React.useState<AdminUserLookupResult | null>(null);
@@ -48,14 +47,12 @@ export function useAccountLock() {
     }
   }
 
-  /** Tìm 1 người; trùng người đang hiện thì không gọi lại. */
   function lookup(query: string): Promise<void> {
     const trimmed = query.trim();
     if (!trimmed || (result && queryMatchesUser(trimmed, result))) return Promise.resolve();
     return fetchUser(trimmed);
   }
 
-  /** Tải lại người đang hiện (vừa bị xử lý ở đây hoặc ở modal hồ sơ). */
   function refresh(): Promise<void> {
     return result ? fetchUser(result.id) : Promise.resolve();
   }

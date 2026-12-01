@@ -1,30 +1,18 @@
 'use client';
 
 import { cn } from '@pho-minh/ui';
-import * as React from 'react';
 
+import { useCopyFeedback } from '@/hooks/useCopyFeedback';
 import { shortId } from '@/lib/action-log-format';
 
-function useCopy(id: string) {
-  const [copied, setCopied] = React.useState(false);
-  const copy = () =>
-    void navigator.clipboard?.writeText(id).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
-  return { copied, copy };
-}
-
-// 1 mã (UUID) rút gọn trong 1 ô riêng: "Bài 161ef495 ⧉". Nhãn nhạt, mã font đơn cách cho dễ đối chiếu, icon chép nhạt
-// (đậm lên khi rê), chép xong hiện dấu tích. Rê chuột xem mã đầy đủ.
 export function IdChip({ label, id }: { label: string; id: string }) {
-  const { copied, copy } = useCopy(id);
+  const { copied, copy } = useCopyFeedback();
   return (
     <button
       type="button"
       title={`${id} — bấm để sao chép`}
       aria-label={`Sao chép mã ${label.toLowerCase()} ${id}`}
-      onClick={copy}
+      onClick={() => void copy(id)}
       className="group inline-flex items-center gap-1.5 rounded-lg bg-stone-50 px-2 py-1 text-xs ring-1 ring-inset ring-stone-200 transition-colors hover:bg-white hover:ring-stone-300 focus-visible:bg-white"
     >
       <span className="text-stone-600">{label}</span>
@@ -55,7 +43,6 @@ export function IdChip({ label, id }: { label: string; id: string }) {
   );
 }
 
-// Nhiều mã cạnh nhau: mỗi mã 1 ô riêng, cách nhau 1 khoảng — tách khỏi dòng thông tin (giờ đăng, ảnh thư viện…).
 export function IdGroup({
   items,
   className,

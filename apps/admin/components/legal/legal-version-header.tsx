@@ -16,8 +16,6 @@ interface HeaderProps {
   onDuplicate?: () => void;
 }
 
-// Đầu khối chi tiết: phiên bản + trạng thái + mốc thời gian; bên phải là hành động chính của trạng thái đó (Lưu nháp khi
-// đang có thay đổi, hoặc "Tạo bản nháp mới từ bản này" với bản đã phát hành).
 export function LegalVersionHeader(props: HeaderProps) {
   const { doc } = props;
   const status = doc ? LEGAL_STATUS[doc.status] : null;

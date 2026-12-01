@@ -7,15 +7,14 @@ import { AdminSelect } from '@/components/admin-select';
 import { ColumnChart, type ColumnDatum } from '@/components/charts/column-chart';
 import type { TrendBucket, UserActivityTrends } from '@/hooks/useUserActivityTrends';
 import { MONTH_SHORT, peakOf, recentMonths, recentYears } from '@/lib/activity-trends-format';
+import { formatCount } from '@/lib/number-format';
 
-const num = (value: number) => value.toLocaleString('vi-VN');
 const lines = (b: TrendBucket) => [
-  `${num(b.users)} người hoạt động`,
-  `${num(b.sessions)} lượt mở app`,
+  `${formatCount(b.users)} người hoạt động`,
+  `${formatCount(b.sessions)} lượt mở app`,
 ];
 
-// Người hoạt động theo GIỜ trong ngày (gộp cả kỳ), NGÀY trong tháng và THÁNG trong năm. "Người" = số người khác nhau có
-// mở app trong cột đó; lượt mở nằm trong bong bóng.
+// "Người" = số người khác nhau có mở app trong cột đó; lượt mở nằm trong bong bóng.
 export function TimeOfUse(props: {
   trends: UserActivityTrends;
   onMonth: (month: string) => void;
@@ -73,7 +72,7 @@ function DayOfMonthPanel(props: {
       title="Theo ngày trong tháng"
       description={
         peak
-          ? `Đông nhất ngày ${peak.key}/${month} (${num(peak.users)} người).`
+          ? `Đông nhất ngày ${peak.key}/${month} (${formatCount(peak.users)} người).`
           : 'Tháng này chưa có ai mở app.'
       }
       aside={
@@ -102,12 +101,12 @@ function MonthPanel(props: {
     tick: MONTH_SHORT[m.key - 1] ?? '',
     value: m.users,
     title: `Tháng ${m.key}/${props.data.year}`,
-    lines: [...lines(m), `${num(m.newUsers)} người đăng ký mới`],
+    lines: [...lines(m), `${formatCount(m.newUsers)} người đăng ký mới`],
   }));
   return (
     <ReportPanel
       title="Theo tháng trong năm"
-      description={`Người hoạt động mỗi tháng. Cả năm ${num(signups)} người đăng ký mới.`}
+      description={`Người hoạt động mỗi tháng. Cả năm ${formatCount(signups)} người đăng ký mới.`}
       aside={
         <AdminSelect
           size="sm"

@@ -53,7 +53,6 @@ function AreaHealthRow({ area }: { area: AreaHealth }) {
 
 const HEADERS = ['Khu vực', 'Bài mới/ngày', 'Dòng tin trống', 'Tuổi TB khi xem', 'Trạng thái'];
 
-// G2 — sức khoẻ nội dung từng khu vực (bản tổng hợp ngày gần nhất).
 export function AreaHealthTable() {
   const { data, error } = useAdminResource<AreaHealth[]>('/api/admin/analytics/area-health');
 

@@ -13,11 +13,9 @@ import { useAccountLock } from '@/hooks/useAccountLock';
 import { useOnUserChanged } from '@/hooks/useUserAction';
 import { FIELD } from '@/lib/field-styles';
 
-// Khoá / hạn chế / mở lại tài khoản — C5 (tai-lieu-chuc-nang.md #95). Tìm đúng 1 người theo SĐT hoặc mã → xem tình
-// trạng → chọn mức xử lý + lý do → xác nhận. Bên phải luôn có bảng giải thích các mức để chọn đúng.
 export default function UsersC5Page() {
   const { result, error, loading, lookup, refresh } = useAccountLock();
-  // Xử lý xong (ở form dưới hay ở modal hồ sơ mở từ đây) đều phát sự kiện "người dùng đổi" → tải lại thẻ đúng 1 lần.
+  // Xử lý ở form hay modal hồ sơ đều phát sự kiện "người dùng đổi", tải lại thẻ đúng 1 lần.
   useOnUserChanged(result?.id ?? '', () => void refresh());
   return (
     <div className="grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -45,7 +43,6 @@ export default function UsersC5Page() {
         <LockedUsersList
           selectedId={result?.id ?? null}
           onSelect={(id) => {
-            // Đang chọn sẵn người này thì chỉ cuộn lên, không tải lại.
             if (id !== result?.id) void lookup(id);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}

@@ -8,7 +8,6 @@ export default function HomePage() {
     <main>
       <HomeHero />
 
-      {/* ===== Cách cũ / cách mới ===== */}
       <section className="mx-auto max-w-[1120px] px-6 py-[84px]">
         <h2 className="max-w-[640px] text-4xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:pretty]">
           Chuyện quanh nhà thì nhiều, chỗ để xem thì lộn xộn
@@ -57,7 +56,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== Ba bước ===== */}
       <section className="border-border border-y bg-[linear-gradient(180deg,#FAFBFC,#EDEFF2_40%,#E7EAEE)]">
         <div className="mx-auto max-w-[1120px] px-6 py-20">
           <h2 className="text-4xl font-bold tracking-[-0.02em]">Ba bước, xong trong một phút</h2>
@@ -118,7 +116,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== Tin cậy ===== */}
       <section className="mx-auto max-w-[1120px] px-6 py-[84px]">
         <h2 className="max-w-[600px] text-4xl font-bold tracking-[-0.02em] [text-wrap:pretty]">
           Để hàng xóm tin nhau, app phải làm vài việc cẩn thận
@@ -135,14 +132,13 @@ export default function HomePage() {
           </TrustCard>
           <TrustCard dot="bg-gray-250" title="Vị trí chỉ lấy khi mở app">
             Không theo dõi chạy nền. Bạn xóa dữ liệu cá nhân bất cứ lúc nào.{' '}
-            <Link href="/legal#qrt2" className="text-accent-text hover:text-[#6E3018]">
+            <Link href="/legal#qrt2" className="text-accent-text hover:text-accent-text-hover">
               Xem chính sách quyền riêng tư
             </Link>
           </TrustCard>
         </div>
       </section>
 
-      {/* ===== Đang chạy thí điểm ===== */}
       <section className="border-border border-t bg-[linear-gradient(180deg,#EDEFF2,#EBEEF1)]">
         <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-6 py-20 lg:grid-cols-2">
           <div>

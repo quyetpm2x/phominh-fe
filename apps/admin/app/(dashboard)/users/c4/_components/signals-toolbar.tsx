@@ -26,8 +26,7 @@ const SEVERITY_OPTIONS: { value: FraudSeverityFilter; label: string }[] = [
   { value: 'warn', label: 'Cần để ý' },
 ];
 
-// Đầu danh sách C4, cùng khuôn với "Yêu cầu rút tiền": hàng trên là tab nhóm tín hiệu (kèm số) + tổng số khớp; hàng dưới
-// tìm theo tên / SĐT người liên quan, lọc loại tín hiệu và mức độ. API trả cả danh sách nên lọc ngay trên dữ liệu đã tải.
+// API trả cả danh sách nên lọc ngay trên dữ liệu đã tải.
 export function SignalsToolbar(props: {
   filter: FraudSignalFilter;
   onChange: (filter: FraudSignalFilter) => void;

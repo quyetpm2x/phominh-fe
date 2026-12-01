@@ -20,28 +20,27 @@ interface AdminSelectProps {
   value: string;
   onChange: (value: string) => void;
   options: readonly AdminSelectOption[];
-  /** Nhãn hiện phía trên. Không có nhãn hiện thì bắt buộc truyền `ariaLabel`. */
+  /** Không có nhãn hiện thì bắt buộc truyền `ariaLabel`. */
   label?: string;
-  /** Dòng gợi ý dưới nhãn, gắn vào nút bằng aria-describedby. */
+  /** Gợi ý dưới nhãn, gắn vào nút bằng aria-describedby. */
   hint?: string;
   ariaLabel?: string;
-  /** Chữ hiện khi `value` không khớp lựa chọn nào. */
   placeholder?: string;
   size?: AdminSelectSize;
   disabled?: boolean;
-  /** Danh sách lựa chọn đang tải → khung xương đúng cỡ ô thay cho nút (giữ nhãn / gợi ý, không nhảy layout). */
+  /** Đang tải lựa chọn: khung xương đúng cỡ ô thay cho nút để không nhảy layout. */
   loading?: boolean;
   className?: string;
 }
 
-/** Cao đúng bằng nút ở từng cỡ (padding + 1 dòng chữ + viền) để thay vào không xê dịch. */
+/** Cao đúng bằng nút ở từng cỡ để thay vào không xê dịch. */
 const SKELETON_HEIGHT: Record<AdminSelectSize, string> = {
   md: 'h-[2.625rem] rounded-lg',
   sm: 'h-[1.875rem] rounded-md',
 };
 
-// Ô chọn dùng chung cho mọi màn admin, thay <select> gốc (danh sách gốc của trình duyệt không theo được giao diện admin).
-// Theo mẫu "select-only combobox" của WAI-ARIA: nút giữ focus, danh sách là listbox, bàn phím như select gốc + gõ chữ để nhảy.
+// Thay <select> gốc vì danh sách gốc của trình duyệt không theo được giao diện admin.
+// Theo mẫu "select-only combobox" của WAI-ARIA: nút giữ focus, danh sách là listbox.
 export function AdminSelect(props: AdminSelectProps) {
   const { label, hint, size = 'md', className } = props;
   const id = React.useId();
@@ -126,7 +125,6 @@ function SelectTrigger(
         FIELD_BASE,
         FIELD_SIZE[props.size],
         'flex items-center justify-between gap-2 text-left',
-        // Danh sách đang mở thì giữ viền màu chính như lúc ô đang nhập.
         select.open && 'border-primary ring-primary-soft-200 ring-2',
       )}
     >

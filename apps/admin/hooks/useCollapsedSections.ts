@@ -15,14 +15,13 @@ function save(ids: Set<string>) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify([...ids]));
   } catch {
-    // Trình duyệt chặn lưu (chế độ riêng tư…) — menu vẫn chạy, chỉ không nhớ lần sau.
+    // Trình duyệt chặn lưu (chế độ riêng tư): menu vẫn chạy, chỉ không nhớ lần sau.
   }
 }
 
 /**
- * Mục menu đang THU GỌN (mặc định trống = mở hết). Nhớ trong trình duyệt để lần sau mở admin giữ nguyên. Mục chứa trang
- * đang mở luôn được mở ra khi chuyển trang. `toggleAll`: còn mục nào đóng thì mở hết, không thì thu gọn hết (trừ mục đang
- * mở trang để không mất chỗ đang đứng).
+ * Mục chứa trang đang mở luôn được mở ra khi chuyển trang. `toggleAll`: còn mục nào đóng thì mở hết,
+ * không thì thu gọn hết trừ mục đang mở trang.
  */
 export function useCollapsedSections(allIds: readonly string[], activeId: string | undefined) {
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());

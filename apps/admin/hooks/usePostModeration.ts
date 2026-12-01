@@ -4,7 +4,7 @@ import { AdminApiError, adminFetch } from '@/lib/adminApi';
 
 export type ModerationTarget = { kind: 'post' } | { kind: 'comment'; commentId: string };
 export type ModerationOp = 'hide' | 'unhide';
-/** Thao tác riêng của bài khảo sát / sự kiện — chỉ áp dụng cho bài, không cho bình luận, không hoàn tác được. */
+/** Chỉ áp dụng cho bài, không hoàn tác được. */
 export type PostExtraOp = 'close_poll' | 'cancel_event';
 export type ModerationRequest =
   { target: ModerationTarget; op: ModerationOp } | { target: { kind: 'post' }; op: PostExtraOp };
@@ -25,8 +25,6 @@ const EXTRA: Record<PostExtraOp, { path: string; body: object; failed: string }>
 
 export const isPostExtraOp = (op: ModerationRequest['op']): op is PostExtraOp => op in EXTRA;
 
-/** Lời gọi API (đều PATCH) + câu báo lỗi dự phòng của 1 yêu cầu: ẩn / bỏ ẩn gửi `hidden` lên chính bài / bình luận,
- *  đóng khảo sát / huỷ sự kiện gửi trạng thái mới lên khối `poll` / `event` của bài. */
 function requestCall(postId: string, { target, op }: ModerationRequest) {
   if (isPostExtraOp(op)) {
     const { path, body, failed } = EXTRA[op];
@@ -39,9 +37,8 @@ function requestCall(postId: string, { target, op }: ModerationRequest) {
   return { path, body: { hidden: op === 'hide' }, failed: FAILED[op][target.kind] };
 }
 
-// Ẩn / bỏ ẩn bài hoặc bình luận, đóng khảo sát, huỷ sự kiện (đều bắt buộc lý do). Xong thì tải lại chi tiết thay vì tự mô phỏng ở client — backend ẩn
-// theo cả nhánh và bỏ ẩn chỉ đúng phần đã ẩn, tự đoán dễ lệch. Lỗi từ backend (vd "gỡ theo report — hoàn tác ở B1")
-// hiện nguyên văn.
+// Xong thì tải lại chi tiết thay vì mô phỏng ở client: backend ẩn cả nhánh và bỏ ẩn chỉ đúng phần đã ẩn.
+// Lỗi backend hiện nguyên văn.
 export function usePostModeration(
   postId: string | null,
   setError: (message: string | null) => void,

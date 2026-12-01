@@ -19,11 +19,9 @@ interface UserSession {
 const KIND_LABEL = { session: 'Phiên đăng nhập', quick_login: 'Đăng nhập nhanh (7 ngày)' } as const;
 const time = (value: string) =>
   new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-/** Đích thu hồi: 1 phiên, hoặc tất cả. */
 type Target = { kind: 'one'; session: UserSession } | { kind: 'all' };
 
-// Phiên còn hiệu lực của 1 người (tab trong modal hồ sơ): thu hồi từng phiên hoặc tất cả, mỗi lần hỏi lý do riêng, ghi
-// nhật ký thao tác (A4). Thu hồi xong máy đó dùng tiếp được tới khi access token hết hạn (tối đa 30 phút).
+// Thu hồi xong máy đó vẫn dùng được tới khi access token hết hạn (tối đa 30 phút).
 export function UserSessionsPanel({ userId }: { userId: string }) {
   const base = `/api/admin/users/${userId}/sessions`;
   const { data, error, reload } = useAdminResource<UserSession[]>(base);

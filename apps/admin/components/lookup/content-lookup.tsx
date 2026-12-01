@@ -13,8 +13,7 @@ import { FIELD, FIELD_HINT, FIELD_LABEL } from '@/lib/field-styles';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Tra người viết thật của 1 bài / bình luận theo mã: bắt buộc lý do, mỗi lần tra ghi vào Log truy cập dữ liệu (F3).
-/** Gọi API tra người viết thật; mỗi lần tra xoá kết quả cũ. */
+// Mỗi lần tra bắt buộc có lý do và được ghi vào log truy cập dữ liệu; kết quả cũ bị xoá.
 function useReveal(type: 'post' | 'comment') {
   const errorText = useAdminErrorText();
   const [result, setResult] = React.useState<RevealResult | null>(null);

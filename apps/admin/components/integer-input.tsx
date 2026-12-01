@@ -9,7 +9,7 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChan
   onChange: (text: string) => void;
 };
 
-// Ô số nguyên tự chèn dấu chấm hàng nghìn khi gõ (1200000 → 1.200.000) mà con trỏ không nhảy về cuối.
+// Chèn dấu chấm hàng nghìn khi gõ mà vẫn giữ vị trí con trỏ.
 export function IntegerInput({ value, onChange, ...rest }: Props) {
   const ref = React.useRef<HTMLInputElement>(null);
   const caret = React.useRef<number | null>(null);

@@ -10,7 +10,6 @@ import { IntegerInput } from '@/components/integer-input';
 import { useAdminErrorText } from '@/hooks/useAdminResource';
 import type { ActualCostRow } from '@/hooks/useCostEstimate';
 import { adminFetch } from '@/lib/adminApi';
-import { formatVnd } from '@/lib/analytics-format';
 import {
   COST_FIELDS,
   type CostEntry,
@@ -21,8 +20,9 @@ import {
   upsertMonth,
 } from '@/lib/cost-format';
 import { FIELD, FIELD_HINT, FIELD_LABEL } from '@/lib/field-styles';
+import { formatVnd } from '@/lib/number-format';
 
-// Nhập / sửa chi phí thật của 1 tháng. Đổi tháng sang tháng đã có số thì điền sẵn số cũ và báo sẽ ghi đè.
+// Chọn tháng đã có số thì điền sẵn và báo sẽ ghi đè.
 export function ActualCostDialog(props: {
   initialMonth: string;
   rows: ActualCostRow[];
@@ -109,7 +109,7 @@ function CostFields(props: {
   ));
 }
 
-/** Ghi 1 tháng (gửi lại cả map vì backend lưu nguyên cấu hình), xong thì đóng hộp thoại có hiệu ứng rồi báo đã lưu. */
+/** Gửi lại cả map vì backend lưu nguyên cấu hình. */
 function useSaveMonth(rows: ActualCostRow[], onDone: () => void) {
   const errorText = useAdminErrorText();
   const [saving, setSaving] = React.useState(false);

@@ -23,8 +23,8 @@ export interface AdminBankAccountItem {
 const BASE = '/api/admin/bank-accounts';
 type BankAction = 'verify' | 'reject' | 'reveal';
 
-// Hàng đợi duyệt tài khoản ngân hàng: chỉ tài khoản đã duyệt mới rút được tiền. Danh sách lấy từ cache (chỉ tải khi chưa
-// có hoặc bấm Tải lại); duyệt / từ chối xong thì bỏ dòng đó tại chỗ, không tải lại cả danh sách.
+// Chỉ tài khoản đã duyệt mới rút được tiền. Duyệt / từ chối xong thì bỏ dòng tại chỗ,
+// không tải lại cả danh sách.
 export function useAdminBankAccounts() {
   const errorText = useAdminErrorText();
   const query = useCachedQuery<AdminBankAccountItem[]>(`${BASE}?status=pending`);
@@ -42,7 +42,7 @@ export function useAdminBankAccounts() {
         await task();
       } catch (err) {
         setActionError(errorText(err));
-        // Admin khác có thể đã xử lý tài khoản này — tải lại để thấy đúng hàng đợi.
+        // Admin khác có thể đã xử lý tài khoản này nên tải lại hàng đợi.
         if (action !== 'reveal') void reload();
       } finally {
         setPending(null);

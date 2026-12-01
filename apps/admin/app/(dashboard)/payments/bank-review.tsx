@@ -15,8 +15,7 @@ import { bankName, matchesBankSearch } from '@/lib/payout-display';
 const HEADERS = ['Gửi lúc', 'Người dùng', 'Tài khoản liên kết'];
 const TH = 'px-4 py-2.5 text-xs font-semibold text-stone-600';
 
-// Duyệt tài khoản ngân hàng user liên kết: đối chiếu số tài khoản và tên chủ tài khoản với ngân hàng rồi duyệt hoặc từ chối.
-// Từ chối = xoá liên kết và báo user nhập lại. Mỗi lần xem số đầy đủ đều ghi nhật ký.
+// Từ chối là xoá liên kết và báo user nhập lại. Mỗi lần xem số đầy đủ đều ghi nhật ký.
 export function BankReview({ bank }: { bank: ReturnType<typeof useAdminBankAccounts> }) {
   const { accounts, error } = bank;
   const [confirm, confirmDialog] = useConfirm();
@@ -82,7 +81,6 @@ function BankReviewHeader({
   query,
   onQuery,
 }: {
-  /** Số tài khoản chờ duyệt; null = đang tải. */
   count: number | null;
   query: string;
   onQuery: (query: string) => void;

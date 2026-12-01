@@ -1,4 +1,4 @@
-// Đọc metadata của 1 dòng nhật ký thành các dòng chi tiết dễ đọc (lý do hiện riêng nên không lặp ở đây).
+// Lý do hiện riêng nên không lặp trong chi tiết.
 
 type Metadata = Record<string, unknown> | null;
 
@@ -27,7 +27,7 @@ const GROUP_DECISION: Record<string, string> = {
   dismissed: 'Bác báo cáo',
 };
 
-/** Mã thao tác → cách đọc metadata của nó. Thao tác không có ở đây thì không hiện chi tiết. */
+/** Thao tác không có ở đây thì không hiện chi tiết. */
 const READERS: Record<string, Reader> = {
   set_account_status: (meta) =>
     meta.restrictedUntil ? [{ label: 'Hạn chế đến', value: dateTime(meta.restrictedUntil) }] : [],
@@ -62,7 +62,7 @@ const READERS: Record<string, Reader> = {
     { label: 'Văn bản', value: text(meta.docType) },
     { label: 'Phiên bản', value: text(meta.version) },
   ],
-  // "Xử lý cả nhóm" (B1/B2/B6): 1 dòng cho cả nhóm report về cùng nội dung.
+  // "Xử lý cả nhóm": 1 dòng cho mọi report về cùng nội dung.
   report_group_decision: (meta) => [
     { label: 'Quyết định', value: GROUP_DECISION[String(meta.status)] ?? text(meta.status) },
     { label: 'Số báo cáo khác trong nhóm', value: text(meta.groupCount) },
